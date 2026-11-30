@@ -808,28 +808,38 @@ static formatPrice(price, digits) {
 }
 
 static getPipAndPointSizes(symbol, digits) {
-  const pointSize = Math.pow(10, -digits);
   const sym = String(symbol || '').toUpperCase().trim();
+  const clean = sym.split(':').pop().replace(/[^A-Z0-9]/g, '');
+  let pointSize = Math.pow(10, -digits);
   let pipSize = pointSize;
-  let prefersPips = false;
+  let isForex = false;
 
-  const isCryptoOrIndex = /^(BTC|ETH|SOL|BNB|XRP|US30|NAS100|SPX500|GER40|UK100|JP225|SET50|S50)/.test(sym);
-  if (!isCryptoOrIndex) {
-    if (sym.includes('XAU') || sym.includes('GOLD')) {
-      pipSize = 0.1;
-      prefersPips = true;
-    } else if (sym.includes('XAG') || sym.includes('SILVER')) {
-      pipSize = 0.01;
-      prefersPips = true;
-    } else if (sym.includes('JPY') && digits === 3) {
-      pipSize = 0.01;
-      prefersPips = true;
-    } else if (digits === 5 || (digits === 4 && /^[A-Z]{6}$/.test(sym))) {
-      pipSize = 0.0001;
-      prefersPips = true;
-    }
+  const isCrypto = /(BTC|ETH|SOL)/.test(clean);
+  const isIndex = /(NAS|US30|SPX|GER|DAX|HK50|DOW|JPN|JP225|UK100|US500|US100|USTEC|AUS200|EU50|FRA40|SET50|S50)/.test(clean);
+  const isOil = /(USOIL|UKOIL|CRUDE|BRENT|WTI|XTI|XBR|OIL)/.test(clean);
+
+  if (clean.includes('XAU') || clean.includes('GOLD')) {
+    pointSize = 0.01;
+    pipSize = 0.1;
+  } else if (clean.includes('XAG') || clean.includes('SILVER')) {
+    pointSize = 0.001;
+    pipSize = 0.01;
+  } else if (isCrypto || isIndex || isOil) {
+    pointSize = 0.01;
+    pipSize = 0.01;
+  } else if (clean.includes('JPY')) {
+    pointSize = 0.001;
+    pipSize = 0.01;
+    isForex = true;
+  } else if (
+    (clean.length >= 6 && /^(USD|EUR|GBP|AUD|CAD|CHF|NZD|SGD|CNH|HKD|THB|SEK|NOK|DKK|ZAR|MXN|PLN|TRY)/.test(clean)) ||
+    /(EUR|GBP|AUD|CAD|CHF|NZD)/.test(clean)
+  ) {
+    pointSize = 0.00001;
+    pipSize = 0.0001;
+    isForex = true;
   }
-  return { pointSize, pipSize, prefersPips };
+  return { pointSize, pipSize, isForex };
 }
 ```
 
