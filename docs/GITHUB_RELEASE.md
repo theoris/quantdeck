@@ -1,4 +1,4 @@
-# QuantDeck v2.4.29 — Institutional Charting & Multi-Broker Trading Workstation
+# QuantDeck v2.4.30 — Institutional Charting & Multi-Broker Trading Workstation
 
 > **One desktop workstation for charting, backtesting, and automated execution.** Covers Forex, Gold, Crypto, Indices, US Equities, and Thai SET/TFEX.
 > Connect **MT5, cTrader, and SimpleFX** simultaneously. Draw with 70+ institutional tools, run visual backtests with Optuna optimization, operate 24/7 live bots, and manage your portfolio from a centralized Execution Toolbox.
@@ -126,8 +126,8 @@
 ### 🔐 Cryptographic Verification (SHA-256)
 
 ```text
-F4835B8009ABB06DE40DF1E6EEE36A59F334DFB23D615BC18CD586B63DE2BEC1  QuantDeck_Standalone_Release.zip
-6CA7B6A83BCF2A635792AE1B73E7E77ECF5F2169682B8CFE7B721447EAE6547C  QuantDeck_Standalone_Setup.exe
+47659B02F020E6350AABD70DF00B9262776024D2A6DBD8A2948988F7986BA7E6  QuantDeck_Standalone_Release.zip
+0FAC930BB7688F8AA25C5BF1E2EFFE9E0A470B8ABE8A8E97E10B1CAC3A45E992  QuantDeck_Standalone_Setup.exe
 ```
 
 To verify the file integrity in Windows PowerShell:
