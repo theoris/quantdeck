@@ -222,7 +222,7 @@ Before running `generate_signals(df)`, QuantDeck automatically calls `strategy.s
 | `self.is_live` | `bool` | `False` | `True` when running in Live Auto-Trading; `False` during Backtest / Optimization. |
 | `self.open_positions_count` | `int` | `0` | Live broker open positions count for this symbol (only populated when `self.is_live == True`). |
 | `self.open_positions` | `list` | `[]` | List of active live broker position dicts (only populated when `self.is_live == True`). |
-| `self.multiplier` | `float` | Auto | Contract value per 1.0 lot per $1.00 price move (`100` for XAUUSD, `100000` for Forex, `1000` for JPY, `1` for Crypto/Indices/Stocks). |
+| `self.multiplier` | `float` | Auto | USD value per 1.0 lot per 1.00 price move (`100` for XAUUSD, `100000` for `*USD`, `100000 / ref_price` for `USD*` e.g. `USDCAD`/`USDJPY`/`USDCHF`, `1` for Crypto). |
 | `self.context.get("digits")` | `int` | Auto | Price decimal precision (`2` for Gold/Stocks/Crypto, `3` for JPY/Silver, `5` for Forex). |
 
 ### 3.2 Dynamic Price Rounding Helper (`_get_digits`)
@@ -243,9 +243,35 @@ def _get_digits(self) -> int:
 ```
 
 ### 3.3 Dynamic Lot Sizing Helper (`_calculate_lot`)
-Always set `custom_sizing = True` on the strategy class and include `_calculate_lot` so both UI sizing modes (`Fixed Lot` and `% Risk per Trade`) work seamlessly across Forex, Metals, Crypto, Indices, and Stocks:
+Always set `custom_sizing = True` on the strategy class and include `_calculate_lot` so both UI sizing modes (`Fixed Lot` and `% Risk per Trade`) work accurately across Direct Quote (`*USD`), Indirect Quote (`USD*` like `USDCAD`, `USDJPY`, `USDCHF`), Cross Pairs, Metals, Crypto, Indices, and Stocks:
 
 ```python
+def _usd_value_per_unit(self, ref_price: float = 0.0, quote_to_usd: Optional[float] = None) -> float:
+    """Return USD P&L per 1.0 price unit move per 1.0 standard lot at ref_price."""
+    import re
+    sym = getattr(self, "symbol", "XAUUSD").upper()
+    clean = re.sub(r"[^A-Z]", "", sym)
+    FIATS = {"USD", "EUR", "GBP", "JPY", "AUD", "CAD", "CHF", "NZD", "SGD", "HKD", "CNH", "SEK", "NOK"}
+    if len(clean) >= 6 and clean[:3] in FIATS and clean[3:6] in FIATS:
+        base, quote = clean[:3], clean[3:6]
+        cs = 100000.0
+        if quote == "USD":
+            return cs
+        if base == "USD":
+            return (cs / float(ref_price)) if ref_price > 0 else (cs / 150.0 if quote == "JPY" else cs)
+        if quote_to_usd and quote_to_usd > 0:
+            return cs * float(quote_to_usd)
+        cross_rates = {"EUR": 1.08, "GBP": 1.27, "AUD": 0.66, "NZD": 0.60, "CAD": 1 / 1.38, "CHF": 1 / 0.88, "JPY": 1 / 150.0}
+        return cs * cross_rates.get(quote, 1.0)
+    if "XAU" in sym or "GOLD" in sym:
+        return 100.0
+    if "XAG" in sym or "SILVER" in sym:
+        return 5000.0
+    if any(c in sym for c in ("BTC", "ETH", "SOL", "BNB", "XRP")):
+        return 1.0
+    ctx_mult = float(self.context.get("multiplier", 0.0) or 0.0)
+    return ctx_mult if ctx_mult > 0 else 100.0
+
 def _calculate_lot(self, entry_price: float, sl_price: float) -> float:
     """Calculate position size in Lots respecting UI Sizing Mode ('fixed', 'risk_pct', or 'strategy')."""
     default_mode = "strategy" if getattr(self, "custom_sizing", False) else "fixed"
@@ -253,22 +279,9 @@ def _calculate_lot(self, entry_price: float, sl_price: float) -> float:
     if mode in ("risk_pct", "strategy") and sl_price > 0:
         sl_dist = abs(entry_price - sl_price)
         if sl_dist > 1e-9:
-            multiplier = float(getattr(self, "multiplier", 0.0) or self.context.get("multiplier", 0.0))
-            if multiplier <= 0:
-                sym = getattr(self, "symbol", "XAUUSD").upper()
-                if "XAU" in sym or "GOLD" in sym:
-                    multiplier = 100.0
-                elif "XAG" in sym or "SILVER" in sym:
-                    multiplier = 5000.0
-                elif "JPY" in sym:
-                    multiplier = 1000.0
-                elif any(c in sym for c in ("EUR", "GBP", "AUD", "NZD", "CAD", "CHF")):
-                    multiplier = 100000.0
-                else:
-                    # Crypto (BTC, ETH, SOL, etc.), Indices (US30, NAS100), and Stocks
-                    multiplier = 1.0
+            usd_per_unit = self._usd_value_per_unit(ref_price=entry_price)
             risk_dollars = float(self.initial_capital) * (float(self.risk_pct) / 100.0)
-            lot = risk_dollars / (sl_dist * multiplier)
+            lot = risk_dollars / (sl_dist * usd_per_unit)
             return max(0.01, round(lot, 2))
     return max(0.01, round(float(getattr(self, "lot_size", 1.0)), 2))
 ```
@@ -703,20 +716,34 @@ except ImportError:
         def open_positions(self) -> list:
             return list(self.context.get("open_positions", []))
 
+        def usd_value_per_unit(self, ref_price: float = 0.0, quote_to_usd: Optional[float] = None) -> float:
+            import re
+            sym = self.symbol.upper()
+            clean = re.sub(r"[^A-Z]", "", sym)
+            FIATS = {"USD", "EUR", "GBP", "JPY", "AUD", "CAD", "CHF", "NZD", "SGD", "HKD", "CNH", "SEK", "NOK"}
+            if len(clean) >= 6 and clean[:3] in FIATS and clean[3:6] in FIATS:
+                base, quote = clean[:3], clean[3:6]
+                cs = 100000.0
+                if quote == "USD":
+                    return cs
+                if base == "USD":
+                    return (cs / float(ref_price)) if ref_price > 0 else (cs / 150.0 if quote == "JPY" else cs)
+                if quote_to_usd and quote_to_usd > 0:
+                    return cs * float(quote_to_usd)
+                return cs / 150.0 if quote == "JPY" else cs
+            if "XAU" in sym or "GOLD" in sym:
+                return 100.0
+            if "XAG" in sym or "SILVER" in sym:
+                return 5000.0
+            if any(c in sym for c in ("BTC", "ETH", "USDT", "SOL", "BNB", "XRP")):
+                return 1.0
+            return 100.0
+
         @property
         def multiplier(self) -> float:
             if "multiplier" in self.context and self.context["multiplier"]:
                 return float(self.context["multiplier"])
-            sym = self.symbol.upper()
-            if "XAU" in sym or "GOLD" in sym:
-                return 100.0
-            elif "XAG" in sym or "SILVER" in sym:
-                return 5000.0
-            elif "JPY" in sym:
-                return 1000.0
-            elif any(c in sym for c in ("EUR", "GBP", "AUD", "NZD", "CAD", "CHF")):
-                return 100000.0
-            return 1.0
+            return self.usd_value_per_unit(ref_price=0.0)
 
         @classmethod
         def get_param_defs(cls) -> List[Dict[str, Any]]:
@@ -826,27 +853,18 @@ class EmaRsiTrendStrategy(BaseStrategy):
         return 5
 
     def _calculate_lot(self, entry_price: float, sl_price: float) -> float:
-        """Calculate lot size respecting UI Sizing Mode ('fixed', 'risk_pct', or 'strategy')."""
+        """Calculate lot size respecting UI Sizing Mode and true USD conversion for USD/XXX pairs."""
         default_mode = "strategy" if getattr(self, "custom_sizing", False) else "fixed"
         mode = getattr(self, "sizing_mode", default_mode)
         if mode in ("risk_pct", "strategy") and sl_price > 0:
             sl_dist = abs(entry_price - sl_price)
             if sl_dist > 1e-9:
-                multiplier = float(getattr(self, "multiplier", 0.0) or self.context.get("multiplier", 0.0))
-                if multiplier <= 0:
-                    sym = getattr(self, "symbol", "XAUUSD").upper()
-                    if "XAU" in sym or "GOLD" in sym:
-                        multiplier = 100.0
-                    elif "XAG" in sym or "SILVER" in sym:
-                        multiplier = 5000.0
-                    elif "JPY" in sym:
-                        multiplier = 1000.0
-                    elif any(c in sym for c in ("EUR", "GBP", "AUD", "NZD", "CAD", "CHF")):
-                        multiplier = 100000.0
-                    else:
-                        multiplier = 1.0
+                if hasattr(self, "usd_value_per_unit"):
+                    usd_per_unit = self.usd_value_per_unit(ref_price=entry_price)
+                else:
+                    usd_per_unit = float(getattr(self, "multiplier", 0.0) or self.context.get("multiplier", 100.0))
                 risk_dollars = float(self.initial_capital) * (float(self.risk_pct) / 100.0)
-                lot = risk_dollars / (sl_dist * multiplier)
+                lot = risk_dollars / (sl_dist * usd_per_unit)
                 return max(0.01, round(lot, 2))
         return max(0.01, round(float(getattr(self, "lot_size", 1.0)), 2))
 
