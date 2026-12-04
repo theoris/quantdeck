@@ -30,9 +30,10 @@ Create a QuantDeck Custom Python Strategy (.py) strictly following every rule in
 
 [Strict Output Requirements]
 - Subclass BaseStrategy with the try/except fallback (including multi_position, balance, equity, on_bar, check_intrabar_basket, and coerce_bool fallback), implement get_param_defs() & get_default_params().
-- Use only pandas, numpy, math, and Python stdlib (do NOT import talib, pandas_ta, or custom news/HTTP libraries).
+- Use pandas, numpy, math, Python stdlib (plus Tier 1 bundled libs `sklearn`, `joblib`, `hmmlearn`, `arch`, `scipy`, `ta` via lazy import + batch inference if needed; NEVER import `talib`, `pandas_ta`, or custom news/HTTP libraries).
+- If this strategy uses ML / RL models: set `has_model = True` + `get_train_param_defs()` (with English `"recommended"` and `"help"` strings) + `get_train_guide()` (English `summary`, per-timeframe `recommended_horizon`, `tips`, and 1-click `presets`), output BOTH `custom_strategies/<strategy_id>.py` (pure-NumPy `.pkl` inference) AND its companion trainer `custom_strategies/trainers/train_<strategy_id>.py` per Section 11 so QuantDeck's floating "🧠 Train Model" window works automatically, and tell me exact folder placement for both `.py` files.
 - Keep tunable parameters concise (avoid unnecessary unfixed select dropdowns for Optuna efficiency) and do NOT declare reserved platform or News Guard keys in get_param_defs().
-- Verify against Section 9 (and Section 10 if multi_position = True) before outputting.
+- Verify against Section 9 (and Section 10 if multi_position = True, Section 11 if ML/RL) before outputting.
 ```
 
 ---
@@ -61,9 +62,10 @@ Create a QuantDeck Custom Python Strategy (.py) strictly following every rule in
 
 [ข้อกำหนดไฟล์ผลลัพธ์]
 - สืบทอดจาก BaseStrategy พร้อม try/except fallback ฉบับเต็ม (มี multi_position, balance, equity, on_bar, check_intrabar_basket, coerce_bool fallback) และสร้าง get_param_defs() + get_default_params()
-- ใช้ได้เฉพาะ pandas, numpy, math และ Python stdlib เท่านั้น (ห้าม import talib, pandas_ta หรือไลบรารีข่าว/HTTP)
+- ใช้ pandas, numpy, math, Python stdlib (รวมถึง Tier 1 ในแอปอย่าง `sklearn`, `joblib`, `hmmlearn`, `arch`, `scipy`, `ta` แบบ lazy import + batch inference นอกลูปได้; ห้าม import `talib`, `pandas_ta` หรือไลบรารีข่าว/HTTP)
+- หากกลยุทธ์มีการใช้ ML / RL Model: ให้ตั้ง `has_model = True` + `get_train_param_defs()` (ใส่คำอธิบาย `"help"` และ `"recommended"` เป็นภาษาอังกฤษ) + `get_train_guide()` (สรุป, ระยะเวลา/จำนวนแท่งแนะนำตาม Timeframe, tips และ presets เป็นภาษาอังกฤษ) พร้อมสร้างไฟล์คู่กันทั้ง `custom_strategies/<strategy_id>.py` (รัน .pkl ด้วย Pure NumPy) และ `custom_strategies/trainers/train_<strategy_id>.py` ตาม Section 11 และอธิบายตำแหน่งโฟลเดอร์วางไฟล์ทั้งสองให้ชัดเจน
 - คุมจำนวนพารามิเตอร์ให้เหมาะสมกับการ Optimize (ไม่สร้าง select dropdown ที่ไม่จำเป็นเยอะเกินไป) และห้ามประกาศ key ที่ระบบสงวนไว้หรือ key ของ News Guard
-- ตรวจสอบครบตาม Section 9 (และ Section 10 หากใช้ multi_position = True) ก่อนส่งผลลัพธ์
+- ตรวจสอบครบตาม Section 9 (และ Section 10 หากใช้ multi_position = True, Section 11 หากใช้ ML/RL) ก่อนส่งผลลัพธ์
 ```
 
 ---
@@ -92,7 +94,7 @@ Create a QuantDeck Custom Python Strategy (.py) strictly following every rule in
 
 [严格输出要求]
 - 继承 BaseStrategy（包含 Section 8 完整 try/except fallback），并实现 get_param_defs() 和 get_default_params()。
-- 仅使用 pandas、numpy、math 和 Python 标准库（禁止导入 talib、pandas_ta 或外部新闻/HTTP 库）。
+- 仅使用 pandas、numpy、math 和 Python 标准库（若为 ML/RL 策略，可通过延迟导入 + 循环外批量推理使用内置 Tier 1 库 `sklearn`、`joblib`、`hmmlearn`、`arch`、`scipy`、`ta`，并同步输出 `has_model = True` 的 `<strategy_id>.py` 与配套训练脚本 `custom_strategies/trainers/train_<strategy_id>.py` 以支持 Section 11 的“🧠 Train Model”按钮；禁止导入 `talib`、`pandas_ta` 或外部新闻/HTTP 库）。
 - 控制可调参数数量以利于 Optuna 优化（避免非必要的多选 select 下拉框），禁止声明平台保留键或 News Guard 保留键。
 - 输出前请逐项对照 Section 9（若启用 multi_position = True 则并核对 Section 10）。
 ```
@@ -123,7 +125,7 @@ Create a QuantDeck Custom Python Strategy (.py) strictly following every rule in
 
 [厳守すべき出力要件]
 - Section 8 の完全な try/except フォールバック付きで BaseStrategy を継承し、get_param_defs() と get_default_params() を実装すること。
-- pandas、numpy、math、Python 標準ライブラリのみを使用すること（talib、pandas_ta、外部ニュース/HTTP ライブラリは禁止）。
+- pandas、numpy、math、Python 標準ライブラリのみを使用すること（ML/RL 戦略では組み込み Tier 1 の `sklearn`、`joblib`、`hmmlearn`、`arch`、`scipy`、`ta` を遅延インポート＋一括推論で利用可能。Section 11 に従い `has_model = True` の `<strategy_id>.py` と学習用 `custom_strategies/trainers/train_<strategy_id>.py` の両方を出力すること。`talib`、`pandas_ta`、外部ニュース/HTTP ライブラリは禁止）。
 - Optuna 最適化効率のため不要な select ドロップダウンを増やしすぎず、予約キーも定義しないこと。
 - 出力前に Section 9（multi_position = True の場合は Section 10 も）を確認すること。
 ```
@@ -154,7 +156,7 @@ Create a QuantDeck Custom Python Strategy (.py) strictly following every rule in
 
 [엄격한 출력 요구사항]
 - Section 8의 완전한 try/except 폴백이 포함된 BaseStrategy를 상속하고 get_param_defs() 및 get_default_params()를 구현할 것.
-- pandas, numpy, math 및 Python 표준 라이브러리만 사용할 것 (talib, pandas_ta, 외부 뉴스/HTTP 라이브러리 사용 금지).
+- pandas, numpy, math 및 Python 표준 라이브러리만 사용할 것 (ML/RL 전략은 내장 Tier 1 라이브러리 `sklearn`, `joblib`, `hmmlearn`, `arch`, `scipy`, `ta`를 지연 임포트 + 배치 추론으로 사용할 수 있으며, Section 11에 따라 `has_model = True`인 `<strategy_id>.py`와 학습 스크립트 `custom_strategies/trainers/train_<strategy_id>.py`를 함께 출력할 것. `talib`, `pandas_ta`, 외부 뉴스/HTTP 라이브러리 사용 금지).
 - Optuna 효율을 위해 불필요한 select 드롭다운 남발을 피하고 예약 키를 선언하지 말 것.
 - 출력 전 Section 9(다중 포지션은 Section 10 포함) 체크리스트를 검증할 것.
 ```
@@ -185,7 +187,7 @@ Hãy tạo một QuantDeck Custom Python Strategy (.py) tuân thủ nghiêm ng�
 
 [Yêu cầu đầu ra bắt buộc]
 - Kế thừa BaseStrategy kèm try/except fallback đầy đủ (Section 8), triển khai đủ get_param_defs() và get_default_params().
-- Chỉ dùng pandas, numpy, math và thư viện chuẩn Python (KHÔNG import talib, pandas_ta hay thư viện tin tức/HTTP).
+- Chỉ dùng pandas, numpy, math và thư viện chuẩn Python (với chiến lược ML/RL, có thể lazy-import thư viện Tier 1 có sẵn như `sklearn`, `joblib`, `hmmlearn`, `arch`, `scipy`, `ta` kèm suy luận theo lô ngoài vòng lặp, đồng thời xuất CẢ `<strategy_id>.py` có `has_model = True` lẫn `custom_strategies/trainers/train_<strategy_id>.py` theo Section 11; KHÔNG import `talib`, `pandas_ta` hay thư viện tin tức/HTTP).
 - Giữ số lượng tham số gọn cho Optuna (tránh lạm dụng select dropdown không cần thiết) và không khai báo khóa hệ thống hoặc khóa News Guard.
 - Kiểm tra đối chiếu theo Section 9 (và Section 10 nếu multi_position = True) trước khi xuất mã.
 ```
@@ -216,7 +218,7 @@ Crea una Estrategia Personalizada en Python para QuantDeck (.py) siguiendo estri
 
 [Requisitos Estrictos de Salida]
 - Hereda de BaseStrategy con el fallback completo try/except (Section 8) e implementa get_param_defs() y get_default_params().
-- Usa solo pandas, numpy, math y la librería estándar de Python (NO importes talib, pandas_ta ni librerías externas de noticias/HTTP).
+- Usa solo pandas, numpy, math y la librería estándar de Python (para estrategias ML/RL, puedes usar las librerías Tier 1 integradas `sklearn`, `joblib`, `hmmlearn`, `arch`, `scipy`, `ta` con import diferido e inferencia por lotes, y debes generar TANTO `<strategy_id>.py` con `has_model = True` como `custom_strategies/trainers/train_<strategy_id>.py` según Section 11; NO importes `talib`, `pandas_ta` ni librerías externas de noticias/HTTP).
 - Mantén concisos los parámetros ajustables para Optuna (evita select innecesarios) y no declares claves reservadas de la plataforma ni de News Guard.
 - Verifica todo según la Section 9 (y Section 10 si multi_position = True) antes de responder.
 ```
@@ -247,7 +249,7 @@ Erstelle eine QuantDeck Custom Python Strategy (.py) und befolge dabei strikt al
 
 [Strikte Ausgabeanforderungen]
 - Leite von BaseStrategy mit vollständigem try/except-Fallback (Section 8) ab und implementiere get_param_defs() sowie get_default_params().
-- Verwende ausschließlich pandas, numpy, math und die Python-Standardbibliothek (KEIN talib, pandas_ta oder externe News/HTTP-Bibliotheken).
+- Verwende ausschließlich pandas, numpy, math und die Python-Standardbibliothek (für ML/RL-Strategien sind die vorinstallierten Tier-1-Bibliotheken `sklearn`, `joblib`, `hmmlearn`, `arch`, `scipy`, `ta` via Lazy-Import + Batch-Inferenz erlaubt; gib gemäß Section 11 SOWOHL `<strategy_id>.py` mit `has_model = True` als auch `custom_strategies/trainers/train_<strategy_id>.py` aus; KEIN `talib`, `pandas_ta` oder externe News/HTTP-Bibliotheken).
 - Halte Tuning-Parameter kompakt für Optuna (vermeide unnötige select-Dropdowns) und deklariere keine reservierten Plattform- oder News-Guard-Schlüssel.
 - Prüfe vor der Ausgabe alle Punkte in Section 9 (und Section 10 bei multi_position = True).
 ```
@@ -278,7 +280,7 @@ Erstelle eine QuantDeck Custom Python Strategy (.py) und befolge dabei strikt al
 
 [متطلبات الإخراج الصارمة]
 - ارث من BaseStrategy مع try/except fallback الكامل (Section 8) ونفّذ get_param_defs() و get_default_params().
-- استخدم فقط pandas و numpy و math ومكتبة بايثون القياسية (يُمنع استيراد talib أو pandas_ta أو مكتبات الأخبار/HTTP).
+- استخدم فقط pandas و numpy و math ومكتبة بايثون القياسية (ولاستراتيجيات ML/RL يُسمح بمكتبات Tier 1 المدمجة `sklearn` و`joblib` و`hmmlearn` و`arch` و`scipy` و`ta` عبر الاستيراد الكسول والاستنتاج الدفعي، مع إخراج كل من `<strategy_id>.py` المتضمن `has_model = True` وملف التدريب `custom_strategies/trainers/train_<strategy_id>.py` وفق Section 11؛ يُمنع استيراد `talib` أو `pandas_ta` أو مكتبات الأخبار/HTTP).
 - أبقِ المعاملات القابلة للتحسين مركّزة لكفاءة Optuna وتجنب المفاتيح المحجوزة للمنصة أو News Guard.
 - تحقق من بنود Section 9 (و Section 10 عند استخدام multi_position = True) قبل إخراج الكود.
 ```

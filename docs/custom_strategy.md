@@ -40,12 +40,20 @@ Welcome to the official **QuantDeck Custom Strategy SDK & AI Prompting Reference
    - Whenever the strategy calculates **any** indicator (EMA, SMA, Bollinger Bands, SuperTrend, RSI, MACD, Donchian/Session High-Low, VWAP), **automatically include it in the returned `"overlays"` dictionary** using the QuantDeck Standard High-Contrast Color Palette (Section 6.2) so the user immediately sees the indicators on their chart.
 8. **Stop Loss & Take Profit Decision**:
    - If the user doesn't specify SL/TP logic, default to an **ATR-based Stop Loss and Risk-Reward Take Profit** (`atr_period = 14`, `sl_atr_mult = 1.5`, `rr_ratio = 2.0`) and expose them in `get_param_defs()`.
+9. **Machine Learning / Reinforcement Learning Decision (Mandatory 2-File Output)**:
+   - *User asks for any ML or RL strategy (Random Forest, Gradient Boosting, Logistic Regression, MLP, HMM, PPO/DQN, etc.)* ➔ You **MUST output TWO separate Python files** in your response (never omit the trainer!):
+     1. **`custom_strategies/<strategy_id>.py`**: Inference strategy with `has_model = True`, `get_train_param_defs()`, batch inference outside bar loops, `_INFERENCE_CACHE`, and safe fallback if no trained model exists yet.
+     2. **`custom_strategies/trainers/train_<strategy_id>.py`**: Companion trainer declaring `REQUIRED_PACKAGES` and `train_strategy_model(...)` per **Section 11** so QuantDeck's **🧠 Train Model** button trains and saves `.pkl`/`.joblib` models directly into `custom_strategies/models/<strategy_id>/`.
 
 ### 0.2 Strict Prohibitions (What Never to Do)
 
 - ❌ **NEVER return a `dict` from `get_param_defs()` or omit `get_default_params()`**:
   - `get_param_defs()` **MUST** return a `List[Dict[str, Any]]` where every item has `"key"`. Returning a `Dict[str, Dict]` or omitting `get_default_params()` will immediately fail strategy loading in `StrategyRegistry`.
-- ❌ **NEVER import external TA libraries** (`import talib`, `import pandas_ta`, `import scipy`, `import sklearn`) or network/news-scraping libraries (`requests`, `urllib`, `NewsGuard`). The QuantDeck standalone `.exe` runtime guarantees **only** `pandas`, `numpy`, `math`, and the Python standard library. Write all indicators using pure `pandas` / `numpy` (copy recipes from Section 4).
+- ❌ **NEVER import prohibited C-extension TA or network/news libraries (`talib`, `pandas_ta`, `requests`, `urllib`, `NewsGuard`)** or perform top-level heavy ML imports inside `<strategy_id>.py`:
+  - **2-Tier Library Policy**:
+    - **Tier 1 (Bundled in QuantDeck `requirements.txt`)**: `scikit-learn` (`sklearn`), `joblib`, `hmmlearn`, `arch`, `scipy`, `ta` are available out-of-the-box in both `<strategy_id>.py` (via **lazy import** + **vectorized batch inference** `predict_proba(X_all)` outside bar loops + `_INFERENCE_CACHE`) and `train_<strategy_id>.py`.
+    - **Tier 2 (Optional Heavy Frameworks)**: `torch`, `stable-baselines3`, `gymnasium`, `xgboost`, `lightgbm` are allowed in `custom_strategies/trainers/train_<strategy_id>.py` via `REQUIRED_PACKAGES = [...]` (auto-installed by QuantDeck on first **🧠 Train Model** run). In `<strategy_id>.py`, either use pure-NumPy portable `.pkl` weights (recommended for MLP/PPO) or guard lazy imports with `try/except ImportError` + batch inference.
+    - **Strictly Forbidden**: `talib` (fails Windows C++ build), `pandas_ta`, `requests`, `urllib`, `NewsGuard`.
 - ❌ **NEVER invent unrequested filter parameters** (e.g., do not add random ADX, Volume, or Session filters unless the user asked for them). Keep `get_param_defs()` focused strictly on the user's strategy and basic SL/TP risk parameters.
 - ❌ **NEVER declare Reserved Platform Keys** in `get_param_defs()`:
   - Forbidden backtest/execution keys: `initial_capital`, `lot_size`, `risk_pct`, `spread_usd`, `slippage_usd`, `sizing_mode`, `symbol`, `timeframe`.
@@ -972,7 +980,7 @@ class EmaRsiTrendStrategy(BaseStrategy):
 Before presenting the generated `.py` file to the user, verify all 11 items:
 1. [ ] **Class Inheritance & Fallback**: Subclasses `BaseStrategy` with the complete `@property`-based `try / except ImportError` fallback class.
 2. [ ] **Both `@classmethod` Parameter Methods**: Implements `get_param_defs(cls) -> List[Dict[str, Any]]` (returning a **List of Dicts** with `"key"`) AND `get_default_params(cls) -> Dict[str, Any]`.
-3. [ ] **No External TA or News Libraries**: Uses **only** `pandas`, `numpy`, `math`, and Python standard library (`talib`, `pandas_ta`, `requests`, and `NewsGuard` are NOT imported).
+3. [ ] **2-Tier Library Compliance (No `talib` / `pandas_ta` / `requests` / `NewsGuard`)**: `<strategy_id>.py` uses `pandas`/`numpy`/`math`/stdlib (`pickle`), or lazy-imported Tier 1 bundled libs (`sklearn`, `joblib`, `hmmlearn`, `arch`, `scipy`, `ta`) with batch inference outside loops + `_INFERENCE_CACHE`; if ML/RL is used, outputs BOTH `<strategy_id>.py` (`has_model = True`) and `trainers/train_<strategy_id>.py` (`REQUIRED_PACKAGES` + `train_strategy_model`).
 4. [ ] **No Reserved Platform or News Guard Keys in `get_param_defs()`**: Does NOT define `initial_capital`, `lot_size`, `risk_pct`, `spread_usd`, `slippage_usd`, `sizing_mode`, `symbol`, `timeframe`, or `news_*` keys, and obeys parameter inequalities (`fast_period < slow_period`, `plus_ATR < trigger_BE_at_ATR`).
 5. [ ] **Dynamic Warmup Guard**: Computes `warmup` from the strategy's indicator periods and returns valid zeroed `pd.Series` (with `index=df.index`) and `"overlays": {}` when `len(df) < warmup`.
 6. [ ] **Dynamic Precision & Lot Sizing**: Uses `self._get_digits()` for price rounding (`2`, `3`, or `5` decimals) and sets `custom_sizing = True` with `self._calculate_lot(entry_price, sl_price)` to populate `sizes`.
@@ -1117,3 +1125,162 @@ class MultiLegAdaptiveStrategy(BaseStrategy):
         return None
 ```
 - Built-in reference implementation: `backend/strategies/builtins/ema_atr_equity_grid.py` (`EMAAtrEquityGridStrategy`).
+
+---
+
+## 🧠 Section 11: Machine Learning & Reinforcement Learning Strategy + Companion Trainer (`has_model = True`)
+
+When building any strategy that relies on a trained ML/RL model (Random Forest, Gradient Boosting, Logistic Regression, HMM, PPO/DQN Neural Networks, etc.), QuantDeck uses a **3-part layout** and a **2-Tier Library Policy** so both `scikit-learn`/`joblib` models and heavy PyTorch/RL models train cleanly and backtest at high speed:
+
+### 11.1 Standard 3-Part Directory Layout & 2-Tier Library Policy
+1. **Inference Strategy (`custom_strategies/<strategy_id>.py`)**:
+   - Subclasses `BaseStrategy` with `has_model = True` (and optional `model_room = "<strategy_id>"`).
+   - Implements `@classmethod def get_train_param_defs(cls) -> List[Dict[str, Any]]` defining training hyperparameters shown in QuantDeck's **🧠 Train Model** modal.
+   - **Tier 1 (Bundled in QuantDeck `requirements.txt`)**: `scikit-learn` (`sklearn`), `joblib`, `hmmlearn`, `arch`, `scipy`, `ta` may be lazy-imported inside `generate_signals(df)` / helper methods—**MANDATORY:** run **batch inference once across the whole feature matrix** (`probs = model.predict_proba(X_all)`) outside any bar loop and store results in `_INFERENCE_CACHE` (never call `model.predict(row)` per bar!).
+   - **Tier 2 (Optional Heavy Frameworks)**: `torch`, `stable-baselines3`, `gymnasium`, `xgboost`, `lightgbm` should either export portable pure-NumPy `.pkl` weights (Pattern B below) or guard lazy imports with `try/except ImportError` + batch inference.
+   - Provides a clean heuristic fallback (or holds flat) when no trained model file exists yet so the strategy never crashes before its first training run.
+2. **Companion Trainer (`custom_strategies/trainers/train_<strategy_id>.py`)**:
+   - Auto-discovered by `StrategyRegistry` and executed in a detached console window via QuantDeck's **🧠 Train Model** floating workstation (`backend/backtest/external_trainer_runner.py`).
+   - Declares `REQUIRED_PACKAGES = [...]` (e.g., `["scikit-learn", "joblib"]` or `["stable-baselines3", "torch"]`) at module top level so QuantDeck resolves an appropriate Python/Conda environment and **auto-installs missing Tier 2 packages via `pip`** on first train, while keeping heavy `import` statements **lazy inside `train_strategy_model(...)`**.
+   - **MANDATORY English Hyperparameter & Duration Guidance (UI Floating Advisor Contract)**:
+     - Always write all UI labels, `"help"`, `"recommended"`, and `get_train_guide()` text in **clear English** (QuantDeck handles localization automatically).
+     - Inside `get_train_param_defs()`, include `"recommended"` (e.g. `"200,000"`) and `"help"` (1–2 plain-English sentences explaining what the parameter controls and when to increase/decrease it) on **every hyperparameter**. Keep `get_train_param_defs()` as a single **pure Python literal `return [...]`** so `StrategyRegistry`'s safe AST parser extracts it cleanly without importing Tier 2 ML libraries.
+     - Implement `get_train_guide() -> Dict[str, Any]` (returning a **pure Python literal `return {...}`**) containing:
+       - `"summary"`: 1–2 sentence English explanation of what the model learns and outputs.
+       - `"recommended_horizon"`: per-timeframe dictionary (`"M1"`, `"M5"`, `"M15"`, `"M30"`, `"H1"`, `"H4"`, `"D1"`, `"default"`) specifying `{"months": int, "min_bars": int, "ideal_bars": "str"}` so QuantDeck's Floating Train Window advises the user on historical duration & bar count automatically.
+       - `"tips"`: 2–4 actionable English training tips (bullet list).
+       - `"presets"`: 2–3 one-click hyperparameter preset dicts (`id`, `label`, `desc`, `est_time`, `recommended`, `params`) so non-coders can pick Quick Test / Recommended / Deep Production without guessing hyperparameters.
+   - Implements `train_strategy_model(df, symbol, timeframe, output_dir, strategy_params=None, train_params=None, output_model_name=None) -> Dict[str, Any]`.
+   - Whenever generating an ML/RL strategy, **explicitly tell the user in your response** where to place each generated file:
+     1. Strategy file → `custom_strategies/<strategy_id>.py`
+     2. Companion trainer → `custom_strategies/trainers/train_<strategy_id>.py`
+     3. Trained models auto-save → `custom_strategies/models/<strategy_id>/` (after clicking **🧠 Train Model** → **🔄 Refresh Models**).
+3. **Strategy Model Room (`custom_strategies/models/<strategy_id>/`)**:
+   - Stores trained `.pkl` / `.joblib` model files + `manifest.json` exclusively for that strategy.
+   - Resolve the room dynamically via `_STRATEGY_STEM = os.path.splitext(os.path.basename(os.path.abspath(__file__)))[0]` (`os.path.join(here, "models", _STRATEGY_STEM)`) so cloning the strategy creates an isolated Model Room automatically.
+   - **Empty Model Room Dropdown Rule**: When scanning `models/<strategy_id>/` to populate `model_file` options in `get_param_defs()`, **NEVER** return a hardcoded phantom `.pkl` filename when the folder has no model files yet — return `["(No model trained yet — Train first)"]` (QuantDeck's `StrategyRegistry` also enforces this automatically), and treat any `model_file` value starting with `"("` or `"auto"` as "no model selected" during inference fallback.
+
+### 11.2 Pattern A (`scikit-learn` + `joblib` Batch Inference) vs. Pattern B (Portable Pure-NumPy `.pkl`)
+- **Pattern A (Tier 1 `scikit-learn` / `joblib` — Recommended for Random Forest, HistGradientBoosting, Logistic Regression, HMM)**:
+  - In `train_<strategy_id>.py`: save `{"model": clf, "scaler": scaler, "feature_names": ..., "horizon": ...}` with `joblib.dump(payload, out_path)` (or `pickle.dump(..., protocol=4)`).
+  - In `<strategy_id>.py`: lazy-import `joblib`, cache loaded dict in `_MODEL_CACHE[(abs_path, mtime)]`, compute `X_all` vectorized, execute **`probs = clf.predict_proba(scaler.transform(X_all))`** ONCE outside the loop, and cache outputs in `_INFERENCE_CACHE`.
+- **Pattern B (Tier 2 Pure-NumPy `.pkl` Weights — Recommended for PyTorch / SB3 PPO)**:
+  - Never pickle raw `PyTorch` / `cloudpickle` objects across Python 3.11↔3.12 or NumPy 1.x↔2.x. Pack weights as portable little-endian float32 byte dicts:
+    ```python
+    def _pack_array(arr: np.ndarray) -> dict:
+        a = np.ascontiguousarray(arr, dtype="<f4")
+        return {"shape": tuple(int(x) for x in a.shape), "dtype": "float32", "data": a.tobytes()}
+
+    def _unpack_array(obj) -> np.ndarray:
+        if isinstance(obj, dict) and "data" in obj and "shape" in obj:
+            return np.frombuffer(obj["data"], dtype="<f4").reshape(obj["shape"]).astype(np.float32, copy=True)
+        return np.ascontiguousarray(np.asarray(obj, dtype=np.float32))
+    ```
+  - Save with **`pickle.dump(payload, f, protocol=4)`** and update `manifest.json` by **merging** with existing model entries.
+- Inside `<strategy_id>.py`, always maintain:
+  1. `_PKL_MODEL_CACHE[(abs_path, mtime)]` so model files load once from disk.
+  2. `_INFERENCE_CACHE[(n, first_ts, last_ts, last_close, ..., model_cache_id)]` so Optuna trials reuse vectorized ML/RL predictions in `< 1ms` per trial.
+
+### 11.3 Minimal Companion Trainer Template (`custom_strategies/trainers/train_my_ml_strategy.py`)
+```python
+import os
+import json
+import pickle
+from datetime import datetime, timezone
+from pathlib import Path
+from typing import Any, Dict, List, Optional
+import numpy as np
+import pandas as pd
+
+REQUIRED_PACKAGES = ["scikit-learn", "joblib"]
+
+def get_train_param_defs() -> List[Dict[str, Any]]:
+    # IMPORTANT: Keep as pure Python literal `return [...]` so QuantDeck AST parser reads it without ML imports.
+    return [
+        {
+            "key": "train_split",
+            "label": "Train Split Ratio",
+            "type": "float",
+            "default": 0.80,
+            "recommended": "0.80",
+            "help": "Chronological fraction of oldest bars used for training; remaining newest bars are held out for Out-of-Sample validation.",
+            "min": 0.55,
+            "max": 0.95,
+            "step": 0.05,
+        },
+        {
+            "key": "lookahead_bars",
+            "label": "Target Horizon (Bars)",
+            "type": "int",
+            "default": 8,
+            "recommended": "8",
+            "help": "Forward return window used to label buy/sell targets. Larger values capture broader swings (fewer trades).",
+            "min": 2,
+            "max": 48,
+            "step": 1,
+        },
+    ]
+
+
+def get_train_guide() -> Dict[str, Any]:
+    # IMPORTANT: Keep as pure Python literal `return {...}` so QuantDeck's floating Train Window renders guidance in English.
+    return {
+        "summary": "Trains a Random Forest classifier on stationary rolling features and exports scaler + weights (.pkl) into the Model Room.",
+        "recommended_horizon": {
+            "M5": {"months": 9, "min_bars": 8000, "ideal_bars": "12,000 - 35,000 bars (6 - 12 months)"},
+            "M15": {"months": 18, "min_bars": 6000, "ideal_bars": "10,000 - 30,000 bars (12 - 24 months)"},
+            "H1": {"months": 36, "min_bars": 4000, "ideal_bars": "6,000 - 15,000 bars (2 - 4 years)"},
+            "default": {"months": 12, "min_bars": 5000, "ideal_bars": "8,000 - 25,000 bars (6 - 18 months)"},
+        },
+        "tips": [
+            "Train on the same symbol & timeframe you plan to trade or backtest.",
+            "Include at least 6-18 months of data so the classifier learns across trending and sideways regimes.",
+        ],
+        "presets": [
+            {
+                "id": "quick",
+                "label": "⚡ Quick Test",
+                "desc": "Fast pipeline check (~10s CPU).",
+                "est_time": "~10 sec",
+                "params": {"train_split": 0.80, "lookahead_bars": 6},
+            },
+            {
+                "id": "recommended",
+                "label": "⭐ Recommended",
+                "desc": "Balanced generalization setup.",
+                "est_time": "~20-45 sec",
+                "recommended": True,
+                "params": {"train_split": 0.80, "lookahead_bars": 8},
+            },
+        ],
+    }
+
+def train_strategy_model(
+    df: pd.DataFrame,
+    symbol: str,
+    timeframe: str,
+    output_dir: str,
+    strategy_params: Optional[Dict[str, Any]] = None,
+    train_params: Optional[Dict[str, Any]] = None,
+    output_model_name: Optional[str] = None,
+) -> Dict[str, Any]:
+    # Lazy-import ML libraries inside train_strategy_model()
+    import joblib
+    from sklearn.ensemble import RandomForestClassifier
+    from sklearn.preprocessing import StandardScaler
+
+    t_params = dict(train_params or {})
+    train_split = float(t_params.get("train_split", 0.80))
+    # 1. Build stationary features X and forward target y (chronological split, zero leakage)
+    # 2. Fit scaler + model on train[:split_idx], evaluate accuracy on val[split_idx:]
+    # 3. Save model bundle into output_dir (custom_strategies/models/<strategy_id>/)
+    out_dir_path = Path(output_dir).resolve()
+    out_dir_path.mkdir(parents=True, exist_ok=True)
+    out_name = (output_model_name or f"my_ml_{symbol}_{timeframe}.pkl").strip()
+    if not out_name.lower().endswith((".pkl", ".joblib")):
+        out_name += ".pkl"
+    out_path = out_dir_path / out_name
+    # joblib.dump({"model": clf, "scaler": scaler}, out_path)
+    return {"model_path": str(out_path), "model_filename": out_name}
+```
+- Reference implementation: `custom_strategies/rl_ppo_eurusd.py` + `custom_strategies/trainers/train_rl_ppo_eurusd.py`.

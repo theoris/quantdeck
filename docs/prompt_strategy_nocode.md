@@ -24,7 +24,7 @@ I do NOT know how to code. Please help me design and build a QuantDeck Custom Py
    - Stop Loss & Take Profit style (e.g., ATR-based SL + 1:2 Risk/Reward TP, close on opposite signal, or Basket Equity % TP / Trailing / Hard Stop Loss)
    - Position management & conditional closes (1 trade at a time vs. Multi-Order / Grid / Pyramiding / Split-TP, % risk vs. equity-scaled lot, partial pruning or close BUY/SELL/ALL rules)
    - What key settings I should adjust in Backtest / Optuna Optimizer without making optimization too slow
-4. Once I reply with my choices (or say "use recommended"), generate the complete, zero-lookahead .py file following all rules in custom_strategy.md (using Section 10 `multi_position = True` if multiple concurrent orders or conditional/partial closes are requested, plus Live Bot & News Guard recovery compatibility).
+4. Once I reply with my choices (or say "use recommended"), generate the complete, zero-lookahead .py file following all rules in custom_strategy.md (using Section 10 `multi_position = True` if multiple concurrent orders or conditional/partial closes are requested; if ML/RL model training is needed, follow Section 11 with `has_model = True`, output BOTH `<strategy_id>.py` and `trainers/train_<strategy_id>.py` with English `get_train_guide()` + parameter `"recommended"`/`"help"` explanations + timeframe duration tips, and clearly tell me which folder to put each file into).
 ```
 
 ---
@@ -47,7 +47,7 @@ I do NOT know how to code. Please help me design and build a QuantDeck Custom Py
    - การตั้ง Stop Loss / Take Profit (เช่น SL ตามความผันผวน ATR + TP 1:2, ปิดเมื่อมีสัญญาณกลับทิศ, หรือปิดรวบตะกร้า Basket % Equity / Trailing / Hard Cut-Loss)
    - การคุมจำนวนออเดอร์และเงื่อนไขปิดเฉพาะบางไม้ (เปิดทีละ 1 ออเดอร์ vs หลายออเดอร์แบบ Grid / เติมไม้ / แบ่ง TP / ปิดแยกฝั่ง BUY-SELL หรือตัดไม้ลึก, คำนวณ Lot ตาม % ความเสี่ยง หรือปรับตาม Equity)
    - ค่าที่ควรเปิดให้ปรับจูนในหน้า Backtest / Optimizer โดยไม่ให้พารามิเตอร์รกเกินไป
-4. เมื่อฉันตอบเลือกตัวเลือกแล้ว (หรือบอกว่า "ใช้ตามที่แนะนำได้เลย") ให้สร้างไฟล์ .py ที่สมบูรณ์ ไม่มองอนาคต (Zero-Lookahead) โดยใช้ Section 10 (`multi_position = True`) หากมีการเปิด-ปิดหลายออเดอร์หรือปิดตามเงื่อนไข และรองรับ Live Bot และ News Guard ตามกฎทั้งหมดใน custom_strategy.md ทันที
+4. เมื่อฉันตอบเลือกตัวเลือกแล้ว (หรือบอกว่า "ใช้ตามที่แนะนำได้เลย") ให้สร้างไฟล์ .py ที่สมบูรณ์ ไม่มองอนาคต (Zero-Lookahead) โดยใช้ Section 10 (`multi_position = True`) หากมีการเปิด-ปิดหลายออเดอร์หรือปิดตามเงื่อนไข, หากต้องเทรนโมเดล ML/RL ให้ใช้ Section 11 (`has_model = True`, สร้างทั้ง `<strategy_id>.py` และ `trainers/train_<strategy_id>.py` พร้อม `get_train_guide()` + `"recommended"`/`"help"` และคำแนะนำระยะเวลาข้อมูลเป็นภาษาอังกฤษ รวมทั้งบอกโฟลเดอร์ที่ต้องนำแต่ละไฟล์ไปวางอย่างชัดเจน) และรองรับ Live Bot และ News Guard ตามกฎทั้งหมดใน custom_strategy.md ทันที
 ```
 
 ---
@@ -70,7 +70,7 @@ I do NOT know how to code. Please help me design and build a QuantDeck Custom Py
    - 止损与止盈方式（例如：ATR 动态止损 + 1:2 盈亏比止盈、反向信号平仓，或按账户净值百分比% 整体止盈/追踪止盈/硬止损）
    - 仓位与多单管理（单笔持仓 vs 多单网格/加仓/分批止盈/条件平仓，按风险百分比 vs 按净值动态计算手数）
    - 希望在回测/参数优化中开放哪些核心参数（避免参数过多影响优化收敛）
-4. 当我回复选择结果后（或回复"按推荐方案生成"），请严格依据 custom_strategy.md 生成完整、无未来函数的 .py 文件；若涉及多单或条件部分平仓请使用 Section 10（`multi_position = True`），并确保兼容实盘与 News Guard 恢复机制。
+4. 当我回复选择结果后（或回复"按推荐方案生成"），请严格依据 custom_strategy.md 生成完整、无未来函数的 .py 文件；若涉及多单或条件部分平仓请使用 Section 10（`multi_position = True`），若涉及 ML/RL 模型请遵循 Section 11（`has_model = True` 并同时生成 `custom_strategies/trainers/train_<strategy_id>.py`），并确保兼容实盘与 News Guard 恢复机制。
 ```
 
 ---
@@ -93,7 +93,7 @@ I do NOT know how to code. Please help me design and build a QuantDeck Custom Py
    - 損切り・利確（SL/TP）の決め方（例：ATR ベースの SL + リスクリワード 1:2、逆シグナル決済、またはバスケット有効証拠金% 利確/トレール/強制損切り）
    - ポジション管理と条件決済（1ポジション vs グリッド・ピラミッディング・分割利確・条件付き部分決済、% リスク計算 vs 証拠金連動ロット）
    - バックテストや最適化（Optuna）が重くならない範囲で調整したい主要項目
-4. 私が選択肢を返信したら（または「おすすめで作成して」と伝えたら）、複数注文・条件付き決済の場合は Section 10（`multi_position = True`）を使用し、ライブボット＆News Guard 復帰対応も含めて custom_strategy.md 準拠の完全な .py ファイルを出力してください。
+4. 私が選択肢を返信したら（または「おすすめで作成して」と伝えたら）、複数注文・条件付き決済の場合は Section 10（`multi_position = True`）、ML/RL モデルを使う場合は Section 11（`has_model = True` と学習用 `custom_strategies/trainers/train_<strategy_id>.py` の同時生成）を適用し、ライブボット＆News Guard 復帰対応も含めて custom_strategy.md 準拠の完全な .py ファイルを出力してください。
 ```
 
 ---
@@ -116,7 +116,7 @@ I do NOT know how to code. Please help me design and build a QuantDeck Custom Py
    - 손절/익절(SL/TP) 방식 (예: ATR 기반 손절 + 1:2 손익비 익절, 반대 신호 청산, 또는 바스켓 자산 % 익절/트레일링/강제 손절)
    - 다중 주문 및 조건부 청산 (1포지션 유지 vs 그리드·물타기·피라미딩·분할 익절·조건부 부분 청산, 리스크 % vs 자산 연동 랏 계산)
    - 백테스트 및 Optuna 최적화 속도를 해치지 않으면서 조절하고 싶은 핵심 파라미터
-4. 제가 선택을 답변하면(또는 "추천대로 만들어 줘"라고 하면) 다중 주문/조건 청산 시 Section 10(`multi_position = True`)을 적용하고, 라이브 봇 및 News Guard 복구를 지원하도록 custom_strategy.md의 모든 규칙에 맞춰 완성형 .py 파일을 생성해 주세요.
+4. 제가 선택을 답변하면(또는 "추천대로 만들어 줘"라고 하면) 다중 주문/조건 청산 시 Section 10(`multi_position = True`)을, ML/RL 모델 사용 시 Section 11(`has_model = True` 및 `custom_strategies/trainers/train_<strategy_id>.py` 동시 생성)을 적용하고 라이브 봇 및 News Guard 복구를 지원하도록 custom_strategy.md의 모든 규칙에 맞춰 완성형 .py 파일을 생성해 주세요.
 ```
 
 ---
@@ -139,7 +139,7 @@ Tôi KHÔNG biết lập trình. Hãy giúp tôi thiết kế và tạo một Qu
    - Cách đặt Stop Loss / Take Profit (ví dụ: SL theo ATR + TP 1:2, đóng khi đảo chiều, hoặc chốt lời/cắt lỗ cả rổ theo % Equity)
    - Quản lý nhiều lệnh & đóng theo điều kiện (1 lệnh vs Grid / nhồi lệnh / chia TP / đóng từng phần theo điều kiện, lot theo % rủi ro vs theo Equity)
    - Các thông số cốt lõi cần tùy chỉnh trong Backtest / Optimizer mà không làm quá tải số tham số
-4. Sau khi tôi chọn xong (hoặc nói "làm theo gợi ý"), hãy áp dụng Section 10 (`multi_position = True`) nếu chiến lược có nhiều lệnh hoặc đóng từng phần, và xuất tệp .py hoàn chỉnh tương thích Live Bot & News Guard theo đúng custom_strategy.md.
+4. Sau khi tôi chọn xong (hoặc nói "làm theo gợi ý"), hãy áp dụng Section 10 (`multi_position = True`) nếu chiến lược có nhiều lệnh hoặc đóng từng phần, áp dụng Section 11 (`has_model = True` + tạo kèm `custom_strategies/trainers/train_<strategy_id>.py`) nếu có dùng ML/RL, và xuất tệp .py hoàn chỉnh tương thích Live Bot & News Guard theo đúng custom_strategy.md.
 ```
 
 ---
@@ -162,7 +162,7 @@ NO sé programar. Por favor ayúdame a diseñar y crear una Estrategia Personali
    - Estilo de Stop Loss y Take Profit (SL por ATR + TP 1:2, cerrar con señal contraria, o TP/SL de cesta por % de Equidad y Trailing)
    - Gestión multi-orden y cierre condicional (1 operación vs. Grid / piramidación / TP dividido / cierre parcial condicional, lote por % riesgo vs. escalado por Equidad)
    - Ajustes clave que conviene dejar editables en Backtest / Optuna sin sobrecargar la optimización
-4. Cuando responda mis elecciones (o diga "usa lo recomendado"), utiliza la Section 10 (`multi_position = True`) si requiere múltiples órdenes o cierres condicionales, y genera el .py completo sin lookahead compatible con Live Bot y News Guard según custom_strategy.md.
+4. Cuando responda mis elecciones (o diga "usa lo recomendado"), utiliza la Section 10 (`multi_position = True`) si requiere múltiples órdenes o cierres condicionales, la Section 11 (`has_model = True` + `custom_strategies/trainers/train_<strategy_id>.py`) si usa modelos ML/RL, y genera el .py completo sin lookahead compatible con Live Bot y News Guard según custom_strategy.md.
 ```
 
 ---
@@ -185,7 +185,7 @@ Ich kann NICHT programmieren. Bitte hilf mir, eine QuantDeck Custom Python Strat
    - Stop-Loss- & Take-Profit-Logik (ATR-SL + 1:2 CRV, Gegensignal oder Basket-Equity-% TP/Trailing/Hard-SL)
    - Multi-Order- & Teilschließungslogik (1 Trade gleichzeitig vs. Grid / Pyramiding / Split-TP / bedingte Teilschließung, % Risiko vs. Equity-Lot)
    - Welche wichtigen Parameter für Backtest / Optuna anpassbar bleiben sollen, ohne die Optimierung zu überladen
-4. Sobald ich meine Auswahl antworte (oder „nimm deine Empfehlung“ sage), nutze Section 10 (`multi_position = True`) bei mehreren Orders oder bedingten Schließungen und erstelle die vollständige .py-Datei nach allen Regeln aus custom_strategy.md.
+4. Sobald ich meine Auswahl antworte (oder „nimm deine Empfehlung“ sage), nutze Section 10 (`multi_position = True`) bei mehreren Orders oder bedingten Schließungen, Section 11 (`has_model = True` + begleitendes `custom_strategies/trainers/train_<strategy_id>.py`) bei ML/RL-Modellen und erstelle die vollständige .py-Datei nach allen Regeln aus custom_strategy.md.
 ```
 
 ---
@@ -208,5 +208,5 @@ Ich kann NICHT programmieren. Bitte hilf mir, eine QuantDeck Custom Python Strat
    - أسلوب وقف الخسارة وجني الأرباح (SL حسب ATR + هدف 1:2 أو الإغلاق عند الإشارة المعاكسة أو إغلاق السلة بنسبة % من Equity)
    - إدارة الصفقات المتعددة والإغلاق الشرطي (صفقة واحدة أم صفقات متعددة / Grid / تعزيز / تقسيم الأهداف / إغلاق جزئي شرطي، لوت % مخاطرة أم متدرج حسب رأس المال)
    - الإعدادات الأساسية التي أحتاج لتعديلها في Backtest / Optimizer دون إبطاء التحسين
-4. بمجرد أن أختار (أو أقول "استخدم التوصية")، طبّق Section 10 (`multi_position = True`) عند وجود تعدد صفقات أو إغلاق شرطي وأنشئ ملف .py الكامل المتوافق مع البوت الحي و News Guard وفق custom_strategy.md.
+4. بمجرد أن أختار (أو أقول "استخدم التوصية")، طبّق Section 10 (`multi_position = True`) عند وجود تعدد صفقات أو إغلاق شرطي، وSection 11 (`has_model = True` مع إنشاء `custom_strategies/trainers/train_<strategy_id>.py`) إذا اعتمدت الاستراتيجية على ML/RL، وأنشئ ملف .py الكامل المتوافق مع البوت الحي و News Guard وفق custom_strategy.md.
 ```

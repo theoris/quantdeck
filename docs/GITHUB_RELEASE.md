@@ -1,4 +1,4 @@
-# QuantDeck v2.4.35 — Institutional Charting & Multi-Broker Trading Workstation
+# QuantDeck v2.4.36 — Institutional Charting & Multi-Broker Trading Workstation
 
 > **One desktop workstation for charting, backtesting, and automated execution.** Covers Forex, Gold, Crypto, Indices, US Equities, and Thai SET/TFEX.
 > Connect **MT5, cTrader, and SimpleFX** simultaneously. Draw with 70+ institutional tools, run visual backtests with Optuna optimization, operate 24/7 live bots, and manage your portfolio from a centralized Execution Toolbox.
@@ -23,6 +23,19 @@
 
 <!-- Workstation Preview Screenshot / Demo GIF -->
 <!-- ![QuantDeck Multi-Broker Workstation](https://raw.githubusercontent.com/theoris/quantdeck/main/docs/assets/quantdeck_preview.png) -->
+
+---
+
+## ✨ What's New in v2.4.36
+
+- **ML / RL Strategy Studio & 3-Part Model Room Architecture (`base.py` + `registry.py` + `external_trainer_runner.py` + `strategy-panel.ts`):**
+  - Added native `has_model = True` ML/RL strategy support with isolated per-strategy **Model Rooms** (`custom_strategies/models/<strategy_id>/`), companion trainers (`custom_strategies/trainers/train_<strategy_id>.py`), 1-click **📁 Trainers Folder** / **📂 Model Room** / **🔄 Refresh Models** buttons, and an expandable **3-Step Setup & File Placement Guide**.
+  - Enforced real-time Model Room dropdown synchronization so empty Model Rooms clearly display `"(No model trained yet — Train first)"` while populated rooms list exact `.pkl` / `.joblib` model files.
+- **Floating Draggable Model Trainer Workstation & AI-Driven Horizon / Hyperparameter Advisor (`strategy-panel.ts` + `style.css` + 9 Locales):**
+  - Built a non-blocking, draggable, minimizable **Floating Train Window** that spawns external training processes (with automatic Python/Conda environment resolution and missing Tier 2 package installation via `REQUIRED_PACKAGES`) without freezing QuantDeck.
+  - Added safe AST extraction of `get_train_guide()` and per-parameter `"recommended"` / `"help"` metadata so AI-generated trainers automatically populate a **Live Historical Horizon Advisor** (with 1-click recommended date/bar range), **1-Click Training Presets** (`⚡ Quick` / `⭐ Recommended` / `🔬 Deep`), live CPU time estimation, and plain-English parameter cards localized across all 9 UI languages.
+- **Updated AI Custom Strategy Authoring Blueprints (`docs/custom_strategy.md`, `prompt_strategy.md`, `prompt_strategy_nocode.md`):**
+  - Added Section 11 documenting the 2-Tier ML/RL Library Policy, portable pure-NumPy `.pkl` export pattern, and the English `get_train_guide()` advisor contract.
 
 ---
 
@@ -126,8 +139,8 @@
 ### 🔐 Cryptographic Verification (SHA-256)
 
 ```text
-1838908343A7A6716CB3A148A09A76E8A9E67C0176BAC0C47F2E76BCF6BC12E5  QuantDeck_Standalone_Release.zip
-50B6882FBA32A02E429FCD0BC92702E3242DE15687E393D8541501C94E4F63A6  QuantDeck_Standalone_Setup.exe
+DB89426F43BCA3FC520A191C8EAB768ECA41865FDA8A1AAF2C892DDFA1D4E4CE  QuantDeck_Standalone_Release.zip
+C16AF0F5ADFD6234FE466D7003D97B500B8CE44DA482F368C5A6CD0ECC8CA75A  QuantDeck_Standalone_Setup.exe
 ```
 
 To verify the file integrity in Windows PowerShell:
