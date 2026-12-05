@@ -1440,6 +1440,7 @@ Before returning the `.ts` indicator file to the user, verify all 12 items:
 10. [ ] **Clean Parameter Scope**: Only adds `bannerPosition`, `dashboardPosition`, `themeMode`, or `priceDigits` in `paramDefs` if they are actually wired and used in the indicator logic/HUD.
 11. [ ] **Valid `paramDefs` Types**: Uses only supported `IndicatorParamDef` types (`'number'`, `'color'`, `'select'`, `'text'`, `'boolean'`), preferring `'select'` (`Show: 1` / `Hide: 0`) for On/Off dropdowns.
 12. [ ] **Zero-Lag Intrabar Sync & Whitespace Safety**: If rendering real-time Canvas HUD / live price levels, syncs the forming bar from `engine.allBars` / `series.data()` inside `draw()` (skipping trailing future whitespace `{ time }` points) rather than relying solely on a static copy of `_rawBars`.
+13. [ ] **ML-Powered Indicator Contract (If `hasModel = true`)**: Declares `this.hasModel = true` and `this.modelSource = 'strategy:<id>'` (shared strategy room) or `'indicator:<id>'` as plain literals, loads portable weights via `await this.engine.fetchModelWeights(...)` / `fetchModelList(...)` (never raw external `fetch`), runs **causal forward-only inference** in JS (zero lookahead), reads `weights.feature_meta` for training parity, provides a crash-free **Heuristic Fallback** when no `.pkl` exists, and outputs a companion `custom_indicators/trainers/train_<id>.py` whenever `modelSource` is `'indicator:<id>'`.
 
 ---
 
@@ -1477,3 +1478,68 @@ getPrimarySeries() {
 4. **Per-Instance Isolation & Persistence**: Edits made in `⚙️ Settings → 📏 Levels` are stored on that specific indicator instance (`ind.levels`) and persisted in workspace JSON without affecting other active indicators (e.g., editing RSI levels does not touch MACD or a second RSI).
 5. **Sub-pane Registration**: Always call `engine.registerSubPaneSeries(this.id, primarySeries)` inside `render()` for `'sub'` indicators (or expose `getPrimarySeries()`) so Central Levels attach cleanly to the indicator's Y-axis scale.
 6. **ES2020 Syntax**: Declare `this.defaultLevels = [...]` using plain JavaScript values (no TypeScript interfaces or type casts) inside custom `.ts` / `.js` indicator files.
+
+---
+
+## 🧠 Section 12: ML-Powered Custom Indicators (`hasModel = true`, Shared Strategy Models & Companion Trainers)
+
+QuantDeck natively supports **ML-Powered Custom Indicators** (such as Causal HMM regime overlays, volatility classifiers, or neural scorers) that run at **60fps inside the browser** without server round-trips on live ticks, while automatically receiving a full **ML Model & Training Studio** inside Indicator Settings (`⚙️`).
+
+### 12.1 Two Model Room Modes (`this.modelSource`)
+Declare these plain properties inside `constructor()` (within the first 64 KB so QuantDeck's scanner detects them):
+
+1. **Shared Strategy Room (`this.modelSource = 'strategy:<strategy_id>'`) — Recommended when pairing an Indicator with a Strategy**:
+   - Example: `this.modelSource = 'strategy:hmm_er_v2';`
+   - Directly shares the `.pkl` files in `custom_strategies/models/<strategy_id>/` **and** its companion trainer `custom_strategies/trainers/train_<strategy_id>.py`.
+   - Zero trainer duplication and **100% signal/regime parity** between what the chart displays and what the Live Bot / Backtester trades.
+2. **Indicator-Owned Room (`this.modelSource = 'indicator:<ind_id>'`)**:
+   - Uses `custom_indicators/models/<ind_id>/` and requires a companion trainer file at `custom_indicators/trainers/train_<ind_id>.py` (following the exact Section 11 trainer contract from `custom_strategy.md`: `REQUIRED_PACKAGES`, pure-literal `get_train_param_defs()`, pure-literal `get_train_guide()`, and `train_indicator_model(...)` or `train_strategy_model(...)` exporting portable `_pack_array()` `.pkl` weights).
+
+### 12.2 Browser-Safe Weight Loading & Causal Inference Rules
+- **NEVER `fetch()` external servers** and **NEVER assume `.pkl` binary parsing in JS**. Always use the built-in `this.engine` helpers:
+  - `await this.engine.fetchModelList(modelSource)` → returns `{ models: [...], has_trainer, train_param_defs, train_guide, available_sources }`.
+  - `await this.engine.fetchModelWeights(modelSource, modelFile)` → backend unpacks portable `_pack_array()` `.pkl` bundles (and automatically normalizes 3D `hmmlearn.covars_` `(K, D, D)` to 2D `(K, D)` variances) into lightweight JSON cached in memory.
+- **Zero-Lookahead Causal Inference**: Always run **causal forward-only filtering** ($P(S_t \mid X_{1:t})$) in Pure JS — never smooth past bars with future data.
+- **Feature-Metadata Parity**: Read lookback lengths or feature config from `weights.feature_meta` when loaded (falling back to `this.params` only in heuristic mode).
+- **Mandatory Heuristic Fallback**: If `modelFile === 'heuristic'`, no `.pkl` exists yet, or weights fail to load, fall back cleanly to a deterministic rule-based regime/score without throwing errors.
+- **Automatic Settings UI**: Any custom indicator declaring `this.hasModel = true` automatically gets a `🧠 ML` badge in the Indicator Browser and a **🧠 ML Model & Training Studio** bar in `⚙️ Settings` (Model Source Room selector, `.pkl` selector with `Auto` / `Heuristic Fallback`, `🔄 Refresh`, `📂 Model Room`, `📁 Trainers`, and `🧠 Train / Retrain Model` floating console launcher).
+
+### 12.3 Minimal Pure-ES2020 ML Indicator Skeleton
+```javascript
+export class MyMlRegimeIndicator {
+  constructor() {
+    this.id = `ml_ind_${Date.now()}_${Math.random().toString(36).substring(2, 6)}`;
+    this.name = 'My ML Regime Indicator';
+    this.pane = 'main';
+    this.description = 'Causal ML indicator sharing weights from QuantDeck Model Hub.';
+    this.hasModel = true;
+    this.modelSource = 'strategy:hmm_er_v2'; // or 'indicator:my_ml_ind'
+    this.params = {
+      modelSource: 'strategy:hmm_er_v2',
+      modelFile: 'auto',
+      erFeatLen: 10,
+    };
+    this.paramDefs = [
+      { key: 'erFeatLen', label: 'Fallback ER Length', type: 'number', default: 10, min: 5, max: 30, step: 1 },
+    ];
+  }
+
+  async _loadWeights(symbol) {
+    const src = String(this.params.modelSource || this.modelSource);
+    const file = String(this.params.modelFile || 'auto');
+    if (file === 'heuristic' || !this.engine || typeof this.engine.fetchModelWeights !== 'function') {
+      return null;
+    }
+    let chosen = file;
+    if (chosen === 'auto' && typeof this.engine.fetchModelList === 'function') {
+      const info = await this.engine.fetchModelList(src);
+      const models = Array.isArray(info?.models) ? info.models : [];
+      if (models.length === 0) return null;
+      const cleanSym = String(symbol || '').split(':').pop().toUpperCase();
+      chosen = models.find((fn) => String(fn).toUpperCase().includes(cleanSym)) || models[0];
+    }
+    return await this.engine.fetchModelWeights(src, chosen);
+  }
+}
+export default MyMlRegimeIndicator;
+```

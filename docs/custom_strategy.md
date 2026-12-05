@@ -1179,10 +1179,10 @@ When building any strategy that relies on a trained ML/RL model (Random Forest, 
    - **Empty Model Room Dropdown Rule**: When scanning `models/<strategy_id>/` to populate `model_file` options in `get_param_defs()`, **NEVER** return a hardcoded phantom `.pkl` filename when the folder has no model files yet — return `["(No model trained yet — Train first)"]` (QuantDeck's `StrategyRegistry` also enforces this automatically), and treat any `model_file` value starting with `"("` or `"auto"` as "no model selected" during inference fallback.
 
 ### 11.2 Pattern A (`scikit-learn` + `joblib` Batch Inference) vs. Pattern B (Portable Pure-NumPy `.pkl`)
-- **Pattern A (Tier 1 `scikit-learn` / `joblib` — Recommended for Random Forest, HistGradientBoosting, Logistic Regression, HMM)**:
+- **Pattern A (Tier 1 `scikit-learn` / `joblib` — Recommended for Random Forest, HistGradientBoosting, Logistic Regression)**:
   - In `train_<strategy_id>.py`: save `{"model": clf, "scaler": scaler, "feature_names": ..., "horizon": ...}` with `joblib.dump(payload, out_path)` (or `pickle.dump(..., protocol=4)`).
   - In `<strategy_id>.py`: lazy-import `joblib`, cache loaded dict in `_MODEL_CACHE[(abs_path, mtime)]`, compute `X_all` vectorized, execute **`probs = clf.predict_proba(scaler.transform(X_all))`** ONCE outside the loop, and cache outputs in `_INFERENCE_CACHE`.
-- **Pattern B (Tier 2 Pure-NumPy `.pkl` Weights — Recommended for PyTorch / SB3 PPO)**:
+- **Pattern B (Portable Pure-NumPy `.pkl` Weights — Recommended for PyTorch / SB3 PPO & Causal HMM)**:
   - Never pickle raw `PyTorch` / `cloudpickle` objects across Python 3.11↔3.12 or NumPy 1.x↔2.x. Pack weights as portable little-endian float32 byte dicts:
     ```python
     def _pack_array(arr: np.ndarray) -> dict:
@@ -1198,6 +1198,10 @@ When building any strategy that relies on a trained ML/RL model (Random Forest, 
 - Inside `<strategy_id>.py`, always maintain:
   1. `_PKL_MODEL_CACHE[(abs_path, mtime)]` so model files load once from disk.
   2. `_INFERENCE_CACHE[(n, first_ts, last_ts, last_close, ..., model_cache_id)]` so Optuna trials reuse vectorized ML/RL predictions in `< 1ms` per trial.
+- **Critical ML / HMM Correctness Rules (Prevent Common Inference & Training Bugs)**:
+  1. **Causal HMM Only & `hmmlearn.covars_` 3D Shape Trap**: NEVER call `hmm.predict(X_all)` or `hmm.predict_proba(X_all)` over the full history inside `<strategy_id>.py` — `hmmlearn` runs Viterbi / Forward-Backward smoothing, which introduces **lookahead bias** (future bars alter past regime labels). Instead, pack `startprob_`, `transmat_`, `means_`, and diagonal variances as Pure-NumPy arrays and run a **causal forward-only filter** ($P(S_t \mid X_{1:t})$). Always remember that `hmmlearn.GaussianHMM.covars_` **returns a 3D `(K, D, D)` tensor even when `covariance_type="diag"`** — extract diagonal variances via `np.diagonal(hmm.covars_, axis1=1, axis2=2)` during export (and guard `if covars.ndim == 3:` during inference) to avoid `(N, D)` vs `(D, D)` broadcast errors.
+  2. **Trainer Warmup Slice Rule**: In `train_<strategy_id>.py`, NEVER rely on `.dropna()` after calling `.fillna(0.0)` on rolling indicators — explicitly slice off the longest indicator warmup (`X = X[warmup:]`) BEFORE calling `scaler.fit_transform()` / `model.fit()` so zero-padded warmup transients do not distort scaling or regime fitting.
+  3. **Feature-Metadata Parity Rule**: Save feature hyperparameters (e.g., lookback lengths, feature names) inside `payload["feature_meta"]`, and whenever a trained `.pkl` is loaded in `<strategy_id>.py`, read those exact values from `payload["feature_meta"]` (using `self.params` only in heuristic fallback mode) so inference features always match training features 1:1.
 
 ### 11.3 Minimal Companion Trainer Template (`custom_strategies/trainers/train_my_ml_strategy.py`)
 ```python
