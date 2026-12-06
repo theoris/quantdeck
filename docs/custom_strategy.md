@@ -58,10 +58,14 @@ Welcome to the official **QuantDeck Custom Strategy SDK & AI Prompting Reference
 - ❌ **NEVER declare Reserved Platform Keys** in `get_param_defs()`:
   - Forbidden backtest/execution keys: `initial_capital`, `lot_size`, `risk_pct`, `spread_usd`, `slippage_usd`, `sizing_mode`, `symbol`, `timeframe`.
   - Forbidden News Guard keys (managed natively by QuantDeck's live/external bot runner): `news_guard_enabled`, `news_min_impact`, `news_freeze_mins_before`, `news_close_positions_enabled`, `news_close_mins_before`, `news_resume_mins_after`.
-- ❌ **NEVER violate Built-in Parameter Validation Rules**:
-  - If your strategy uses any Fast/Slow or Short/Long crossover period pair (e.g., `fast_period`/`slow_period`, `ema_fast`/`ema_slow`, `fast_len`/`slow_len`, `short_period`/`long_period`), you **MUST**:
-    1. Set defaults so `fast < slow` strictly, and choose sensible Optuna `min`/`max` ranges (e.g., Fast `min: 5, max: 50`, Slow `min: 20, max: 200`) to minimize overlap.
-    2. Add a safety guard at the top of `generate_signals(df)` (`if fast_period >= slow_period: return empty signals`).
+- ❌ **NEVER violate Built-in Parameter Validation Rules & Constrained Pair Discipline**:
+  - **Ordered Pairs (`fast/slow`, `short/long`, `oversold/overbought`, `lower/upper`, `min_*/max_*`)**: QuantDeck (`engine.py` & `optimizer.py`) automatically enforces `low < high` across matching pairs (`fast_period/slow_period`, `ema_fast/ema_slow`, `rsi_oversold/rsi_overbought`, `lower_band/upper_band`, `min_atr/max_atr`, etc.). You **MUST**:
+    1. Set defaults so `low < high` strictly, and design **non-overlapping** Optuna `min`/`max` ranges whenever possible (e.g., `ema_fast` `[5..25]`, `ema_slow` `[30..150]`; `rsi_oversold` `[15..40]`, `rsi_overbought` `[60..85]`) so Optuna does not waste trials on invalid combinations.
+    2. Add a defensive guard at the top of `generate_signals(df)` (`if fast_period >= slow_period: return empty signals`).
+  - **Custom UTC Session Windows (`Start + Duration` Pattern — Mandatory)**:
+    - When exposing configurable UTC session hours, **ALWAYS pair `start_hour_utc` (`0–23`) with `session_duration_hours` (`2–22`)** (`end = (start + duration) % 24`) instead of two independent `0–23` `start_hour` / `end_hour` sliders. This eliminates `0`-hour windows (`start == end`), handles overnight UTC wrap-around cleanly, and keeps 100% of Optuna trials valid. (If legacy `start_hour` / `end_hour` pairs are used, `engine.py` automatically rejects `start % 24 == end % 24` when active.)
+  - **Strategy-Level Cross-Parameter Validation (`validate_params`)**:
+    - For any strategy with conditional or multi-parameter invariants, implement `@classmethod def validate_params(cls, params: Dict[str, Any]) -> Optional[str]` returning an error string if invalid (or `None` if valid). Both `run_backtest()` and Optuna's `objective()` call it automatically before execution.
   - If your strategy uses `use_BE`, `plus_ATR`, and `trigger_BE_at_ATR`, default `plus_ATR < trigger_BE_at_ATR` strictly when `use_BE` is `True`.
 - ❌ **NEVER introduce Lookahead Bias**:
   - Forbidden: `.shift(-1)`, `.bfill()` on indicators or price series (use `.fillna(0.0)` instead), `center=True` in `.rolling()`, or merging unshifted Higher-Timeframe (HTF) bars onto Lower-Timeframe (LTF) bars (see Section 5).
@@ -383,21 +387,50 @@ def _calc_supertrend(df: pd.DataFrame, period: int = 10, multiplier: float = 3.0
 A very common mistake in AI-generated multi-timeframe strategies is **Lookahead Bias during resampling**: if you resample M5 bars into H1 bars (`09:00` to `09:55`) and merge the `09:00` H1 close back onto the `09:05` M5 bar without shifting, the `09:05` M5 bar sees the `09:55` H1 close 50 minutes in the future!
 
 ### 5.1 The Golden Rule of HTF Resampling
-1. Convert `df["time"]` (Unix seconds UTC) to a `DatetimeIndex`.
-2. Resample using `closed="left", label="left"`.
-3. Compute your HTF indicators on the resampled HTF DataFrame.
-4. **MANDATORY: Apply `.shift(1)` to all HTF series BEFORE calling `.reindex(..., method="ffill")`** back to the LTF timestamps. That way, during the `10:00–10:55` LTF bars, the strategy uses the **completed `09:00` HTF bar**.
+1. **Use a Standard Timeframe `"select"` Parameter (NEVER a numeric minute slider)**:
+   - ALWAYS expose HTF selection in `get_param_defs()` as `"type": "select"` with standard broker timeframes, for example:
+     `{"key": "htf_timeframe", "label": "HTF Timeframe", "type": "select", "default": "1h", "options": ["5m", "15m", "30m", "1h", "2h", "4h", "1D"]}`
+   - ❌ **NEVER** define `htf_minutes` as a numeric `int` range (e.g., `min: 15, max: 240, step: 15`), because Optuna will sample impractical timeframes such as `75m`, `105m`, or `135m`.
+   - Clamp `effective_htf_min = max(htf_min, ltf_min)` using median bar spacing on `df["time"]` so selecting an HTF smaller than the chart's timeframe never crashes or under-samples.
+2. Convert `df["time"]` (Unix seconds UTC) to a `DatetimeIndex`.
+3. Resample using `closed="left", label="left"`.
+4. Compute your HTF indicators on the resampled HTF DataFrame.
+5. **MANDATORY: Apply `.shift(1)` to all HTF series BEFORE calling `.reindex(..., method="ffill")`** back to the LTF timestamps. That way, during the `10:00–10:55` LTF bars, the strategy uses the **completed `09:00` HTF bar**.
 
 ### 5.2 Copy-Pasteable Multi-Timeframe Helper
 
 ```python
-def _compute_htf_ema(self, df: pd.DataFrame, htf_minutes: int = 60, ema_period: int = 50) -> pd.Series:
+_HTF_TF_MINUTES = {
+    "1m": 1, "m1": 1, "5m": 5, "m5": 5, "15m": 15, "m15": 15,
+    "30m": 30, "m30": 30, "1h": 60, "h1": 60, "2h": 120, "h2": 120,
+    "4h": 240, "h4": 240, "1d": 1440, "d1": 1440, "1w": 10080, "w1": 10080,
+}
+
+def _resolve_htf_minutes(self, df: pd.DataFrame, htf_timeframe: str = "1h") -> int:
+    s = str(htf_timeframe or "1h").strip().lower()
+    htf_min = _HTF_TF_MINUTES.get(s)
+    if htf_min is None:
+        try:
+            htf_min = max(1, int(float(s)))
+        except (ValueError, TypeError):
+            htf_min = 60
+    times = df["time"].to_numpy(dtype=np.int64)
+    if len(times) >= 2:
+        dt_pos = np.diff(times)
+        dt_pos = dt_pos[dt_pos > 0]
+        ltf_min = max(1, int(round(float(np.median(dt_pos)) / 60.0))) if len(dt_pos) > 0 else 1
+        return max(htf_min, ltf_min)
+    return htf_min
+
+def _compute_htf_ema(self, df: pd.DataFrame, htf_timeframe: str = "1h", ema_period: int = 50) -> pd.Series:
     """
-    Resample LTF bars to HTF (e.g. 60min), compute EMA, shift(1) to prevent lookahead,
-    and forward-fill back onto df.index.
+    Resample LTF bars to a standard HTF (e.g. '1h', '4h', '1D'), compute EMA,
+    shift(1) to prevent lookahead, and forward-fill back onto df.index.
     """
     if "time" not in df.columns or len(df) < 10:
         return df["close"].ewm(span=ema_period, adjust=False).mean()
+
+    htf_minutes = self._resolve_htf_minutes(df, htf_timeframe)
 
     # 1. Build temporary DataFrame indexed by UTC Datetime
     dt_index = pd.to_datetime(df["time"], unit="s", utc=True)
@@ -752,6 +785,10 @@ except ImportError:
         @classmethod
         def get_default_params(cls) -> Dict[str, Any]:
             return {p["key"]: p.get("default") for p in cls.get_param_defs() if "key" in p}
+
+        @classmethod
+        def validate_params(cls, params: Dict[str, Any]) -> Optional[str]:
+            return None
 
         def on_bar(self, bar_idx: int, state: Dict[str, Any]) -> Optional[Dict[str, Any]]:
             return None
