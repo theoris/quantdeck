@@ -54,9 +54,12 @@ Welcome to the official **QuantDeck Custom Strategy SDK & AI Prompting Reference
     - **Tier 1 (Bundled in QuantDeck `requirements.txt`)**: `scikit-learn` (`sklearn`), `joblib`, `hmmlearn`, `arch`, `scipy`, `ta` are available out-of-the-box in both `<strategy_id>.py` (via **lazy import** + **vectorized batch inference** `predict_proba(X_all)` outside bar loops + `_INFERENCE_CACHE`) and `train_<strategy_id>.py`.
     - **Tier 2 (Optional Heavy Frameworks)**: `torch`, `stable-baselines3`, `gymnasium`, `xgboost`, `lightgbm` are allowed in `custom_strategies/trainers/train_<strategy_id>.py` via `REQUIRED_PACKAGES = [...]` (auto-installed by QuantDeck on first **🧠 Train Model** run). In `<strategy_id>.py`, either use pure-NumPy portable `.pkl` weights (recommended for MLP/PPO) or guard lazy imports with `try/except ImportError` + batch inference.
     - **Strictly Forbidden**: `talib` (fails Windows C++ build), `pandas_ta`, `requests`, `urllib`, `NewsGuard`.
-- ❌ **NEVER invent unrequested filter parameters** (e.g., do not add random ADX, Volume, or Session filters unless the user asked for them). Keep `get_param_defs()` focused strictly on the user's strategy and basic SL/TP risk parameters.
+- ❌ **NEVER invent unrequested indicator filter parameters** (e.g., do not add random ADX, Volume, or EMA trend filters unless the user asked for them). Keep `get_param_defs()` focused strictly on the user's strategy and basic SL/TP risk parameters.
+  - **Execution Safety Exception (Mandatory Safety Defaults)**:
+    1. **Intraday / Scalping (`M1–M30`) on Forex / Metals**: Always include a **Rollover Blackout Guard (`21:00–23:59 UTC`)** and a **Friday Late-Entry Guard (block new entries at or after `18:00 UTC` on Friday)** enabled by default (e.g., `avoid_rollover_utc: bool = True`, `avoid_friday_late_utc: bool = True`), unless the user explicitly asks to trade rollover or Friday close.
+    2. **Minimum Stop-Loss Distance Floor**: **NEVER** set `sl_dist = atr * mult` without a safety floor. Always enforce `sl_dist = max(curr_atr * sl_mult, self._min_sl_dist(entry))` where `_min_sl_dist` is at least `max(min_asset_pips, 3.0 * self.spread_usd)` (e.g., `0.03` [3 pips] for JPY pairs, `0.0003` [3 pips] for 5-digit Forex pairs, `0.50` for `XAUUSD`) so low-ATR bars never emit `0`-pip or sub-spread stops (`Invalid stops`) or explode lot sizing.
 - ❌ **NEVER declare Reserved Platform Keys** in `get_param_defs()`:
-  - Forbidden backtest/execution keys: `initial_capital`, `lot_size`, `risk_pct`, `spread_usd`, `slippage_usd`, `sizing_mode`, `symbol`, `timeframe`.
+  - Forbidden backtest/execution keys: `initial_capital`, `lot_size`, `risk_pct`, `spread_usd`, `slippage_usd`, `sizing_mode`, `symbol`, `timeframe`, `account_leverage`, `max_lot_cap`, `max_margin_usage_pct`, `rollover_spread_mult`, `min_stop_level_points`.
   - Forbidden News Guard keys (managed natively by QuantDeck's live/external bot runner): `news_guard_enabled`, `news_min_impact`, `news_freeze_mins_before`, `news_close_positions_enabled`, `news_close_mins_before`, `news_resume_mins_after`.
 - ❌ **NEVER violate Built-in Parameter Validation Rules & Constrained Pair Discipline**:
   - **Ordered Pairs (`fast/slow`, `short/long`, `oversold/overbought`, `lower/upper`, `min_*/max_*`)**: QuantDeck (`engine.py` & `optimizer.py`) automatically enforces `low < high` across matching pairs (`fast_period/slow_period`, `ema_fast/ema_slow`, `rsi_oversold/rsi_overbought`, `lower_band/upper_band`, `min_atr/max_atr`, etc.). You **MUST**:
@@ -223,10 +226,15 @@ Before running `generate_signals(df)`, QuantDeck automatically calls `strategy.s
 | `self.risk_pct` | `float` | `1.0` | Risk percentage per trade (e.g., `1.0` = 1% of capital) chosen in the UI. |
 | `self.sizing_mode` | `str` | `"strategy"` if `custom_sizing` else `"fixed"` | `"fixed"` (Fixed Lot), `"risk_pct"` (% Risk of Equity), or `"strategy"` (Strategy-Defined Sizes). |
 | `self.spread_usd` | `float` | `0.0` | Configured spread cost in price units. |
+| `self.account_leverage` | `float` | `100.0` | Account leverage used for required margin calculation & lot clamping (`30`, `100`, `200`, `500`, etc.). |
+| `self.max_lot_cap` | `float` | `0.0` | Optional hard maximum lot cap per order (`0.0` = auto-cap by margin/leverage only). |
+| `self.max_margin_usage_pct` | `float` | `80.0` | Maximum % of account equity permitted for total open margin. |
+| `self.rollover_spread_mult` | `float` | `3.5` | OHLC rollover spread multiplier applied during `21:00–23:59 UTC` on non-crypto assets. |
 | `self.is_live` | `bool` | `False` | `True` when running in Live Auto-Trading; `False` during Backtest / Optimization. |
 | `self.open_positions_count` | `int` | `0` | Live broker open positions count for this symbol (only populated when `self.is_live == True`). |
 | `self.open_positions` | `list` | `[]` | List of active live broker position dicts (only populated when `self.is_live == True`). |
-| `self.multiplier` | `float` | Auto | USD value per 1.0 lot per 1.00 price move (`100` for XAUUSD, `100000` for `*USD`, `100000 / ref_price` for `USD*` e.g. `USDCAD`/`USDJPY`/`USDCHF`, `1` for Crypto). |
+| `self.usd_value_per_unit(ref_price=...)` | `float` | Auto | Preferred method returning USD P&L per 1.0 price move per 1.0 lot at `entry_price` (`100` for XAUUSD, `100000` for `*USD`, `100000 / ref_price` for `USD*` e.g. `USDJPY`/`USDCAD`/`USDCHF`, `1` for Crypto). Always use this instead of hardcoding `multiplier`. |
+| `self.multiplier` | `float` | Auto | Static fallback multiplier from context (prefer `self.usd_value_per_unit(ref_price=entry_price)` for dynamic FX conversion). |
 | `self.context.get("digits")` | `int` | Auto | Price decimal precision (`2` for Gold/Stocks/Crypto, `3` for JPY/Silver, `5` for Forex). |
 
 ### 3.2 Dynamic Price Rounding Helper (`_get_digits`)
@@ -246,48 +254,86 @@ def _get_digits(self) -> int:
     return 5
 ```
 
-### 3.3 Dynamic Lot Sizing Helper (`_calculate_lot`)
-Always set `custom_sizing = True` on the strategy class and include `_calculate_lot` so both UI sizing modes (`Fixed Lot` and `% Risk per Trade`) work accurately across Direct Quote (`*USD`), Indirect Quote (`USD*` like `USDCAD`, `USDJPY`, `USDCHF`), Cross Pairs, Metals, Crypto, Indices, and Stocks:
+### 3.3 Dynamic Lot Sizing, Min SL Floor & Margin-Safe Cap Helper (`_calculate_lot`)
+Always set `custom_sizing = True` on the strategy class and include `_min_sl_dist` + `_calculate_lot` using `self.usd_value_per_unit(ref_price=entry_price)` (never hardcode `multiplier`). This guarantees both **Min SL Distance Floor** (`max(asset_min_pips, 3 * spread)`) and **Margin / Max Lot Cap** (`account_leverage`, `max_margin_usage_pct`, `max_lot_cap`) so low-ATR bars never emit oversized lots or `Invalid stops`:
 
 ```python
-def _usd_value_per_unit(self, ref_price: float = 0.0, quote_to_usd: Optional[float] = None) -> float:
-    """Return USD P&L per 1.0 price unit move per 1.0 standard lot at ref_price."""
-    import re
+import math
+import re
+
+def _min_sl_dist(self, ref_price: float = 0.0) -> float:
+    """Minimum safe Stop Loss distance floor in price units: max(min_asset_pips, 3 * spread)."""
     sym = getattr(self, "symbol", "XAUUSD").upper()
     clean = re.sub(r"[^A-Z]", "", sym)
     FIATS = {"USD", "EUR", "GBP", "JPY", "AUD", "CAD", "CHF", "NZD", "SGD", "HKD", "CNH", "SEK", "NOK"}
     if len(clean) >= 6 and clean[:3] in FIATS and clean[3:6] in FIATS:
+        asset_floor = 0.03 if "JPY" in clean[:6] else 0.0003
+    elif "XAU" in sym or "GOLD" in sym:
+        asset_floor = 0.50
+    elif "XAG" in sym or "SILVER" in sym:
+        asset_floor = 0.03
+    elif any(c in sym for c in ("BTC", "ETH", "SOL", "BNB", "XRP")):
+        asset_floor = max(0.01, round(float(ref_price or 0.0) * 0.0005, 2)) if ref_price > 0 else 1.0
+    else:
+        asset_floor = max(0.05, round(float(ref_price or 0.0) * 0.0005, 2)) if ref_price > 0 else 0.50
+    return max(asset_floor, 3.0 * float(getattr(self, "spread_usd", 0.0) or 0.0))
+
+def _required_margin_per_lot(self, entry_price: float) -> float:
+    """Required initial margin (USD) per 1.0 standard lot for Forex, Metals, Crypto, and Indices."""
+    if hasattr(self, "required_margin_per_lot"):
+        return float(self.required_margin_per_lot(ref_price=entry_price))
+    lev = max(1.0, float(self.context.get("account_leverage", 100.0) or 100.0))
+    sym = getattr(self, "symbol", "XAUUSD").upper()
+    clean = re.sub(r"[^A-Z]", "", sym)
+    FIATS = {"USD", "EUR", "GBP", "JPY", "AUD", "CAD", "CHF", "NZD", "SGD", "HKD", "CNH", "SEK", "NOK"}
+    px = max(0.0, float(entry_price or 0.0))
+    if len(clean) >= 6 and clean[:3] in FIATS and clean[3:6] in FIATS:
         base, quote = clean[:3], clean[3:6]
-        cs = 100000.0
-        if quote == "USD":
-            return cs
         if base == "USD":
-            return (cs / float(ref_price)) if ref_price > 0 else (cs / 150.0 if quote == "JPY" else cs)
-        if quote_to_usd and quote_to_usd > 0:
-            return cs * float(quote_to_usd)
-        cross_rates = {"EUR": 1.08, "GBP": 1.27, "AUD": 0.66, "NZD": 0.60, "CAD": 1 / 1.38, "CHF": 1 / 0.88, "JPY": 1 / 150.0}
-        return cs * cross_rates.get(quote, 1.0)
+            return 100000.0 / lev
+        if quote == "USD":
+            return (100000.0 * px) / lev
+        return 100000.0 / lev
     if "XAU" in sym or "GOLD" in sym:
-        return 100.0
+        return (100.0 * px) / lev
     if "XAG" in sym or "SILVER" in sym:
-        return 5000.0
+        return (5000.0 * px) / lev
     if any(c in sym for c in ("BTC", "ETH", "SOL", "BNB", "XRP")):
-        return 1.0
-    ctx_mult = float(self.context.get("multiplier", 0.0) or 0.0)
-    return ctx_mult if ctx_mult > 0 else 100.0
+        return (1.0 * px) / lev
+    return (100.0 * px) / lev
 
 def _calculate_lot(self, entry_price: float, sl_price: float) -> float:
-    """Calculate position size in Lots respecting UI Sizing Mode ('fixed', 'risk_pct', or 'strategy')."""
+    """Calculate lot size with Min SL Floor check, dynamic USD conversion, and Margin/Max-Lot safety cap."""
     default_mode = "strategy" if getattr(self, "custom_sizing", False) else "fixed"
-    mode = getattr(self, "sizing_mode", default_mode)
-    if mode in ("risk_pct", "strategy") and sl_price > 0:
-        sl_dist = abs(entry_price - sl_price)
-        if sl_dist > 1e-9:
-            usd_per_unit = self._usd_value_per_unit(ref_price=entry_price)
-            risk_dollars = float(self.initial_capital) * (float(self.risk_pct) / 100.0)
-            lot = risk_dollars / (sl_dist * usd_per_unit)
-            return max(0.01, round(lot, 2))
-    return max(0.01, round(float(getattr(self, "lot_size", 1.0)), 2))
+    mode = str(getattr(self, "sizing_mode", default_mode) or default_mode).lower()
+    lot = max(0.01, round(float(getattr(self, "lot_size", 1.0)), 2))
+
+    if mode in ("risk_pct", "strategy") and sl_price > 0 and entry_price > 0:
+        eff_sl_dist = max(abs(float(entry_price) - float(sl_price)), self._min_sl_dist(entry_price))
+        if eff_sl_dist > 1e-9:
+            usd_per_unit = (
+                self.usd_value_per_unit(ref_price=entry_price)
+                if hasattr(self, "usd_value_per_unit")
+                else float(self.context.get("multiplier", 100.0) or 100.0)
+            )
+            eq_ref = float(self.equity if getattr(self, "equity", 0.0) > 0 else self.initial_capital)
+            risk_dollars = eq_ref * (float(self.risk_pct) / 100.0)
+            if usd_per_unit > 0 and risk_dollars > 0:
+                lot = max(0.01, round(risk_dollars / (eff_sl_dist * usd_per_unit), 2))
+
+    # Margin & Max-Lot Safety Cap
+    if hasattr(self, "clamp_lot_to_margin"):
+        return float(self.clamp_lot_to_margin(lot, entry_price=entry_price))
+    eq_cap = float(self.equity if getattr(self, "equity", 0.0) > 0 else self.initial_capital)
+    max_margin_pct = max(1.0, float(self.context.get("max_margin_usage_pct", 80.0) or 80.0))
+    m_per_lot = self._required_margin_per_lot(entry_price)
+    if m_per_lot > 0 and eq_cap > 0:
+        max_by_margin = math.floor(((eq_cap * (max_margin_pct / 100.0)) / m_per_lot) * 100.0 + 1e-9) / 100.0
+        lot = min(lot, max_by_margin)
+    lot_cap = float(self.context.get("max_lot_cap", 0.0) or 0.0)
+    if lot_cap > 0:
+        lot = min(lot, math.floor(lot_cap * 100.0 + 1e-9) / 100.0)
+    return 0.0 if lot < 0.01 else round(lot, 2)
 ```
 
 ---
@@ -665,6 +711,8 @@ Use this complete, self-contained template as the structural foundation for any 
 - Full NaN/Inf sanitization
 
 ```python
+import math
+import re
 import pandas as pd
 import numpy as np
 from typing import Dict, Any, List, Optional
@@ -749,8 +797,24 @@ except ImportError:
         def open_positions(self) -> list:
             return list(self.context.get("open_positions", []))
 
+        @property
+        def account_leverage(self) -> float:
+            return max(1.0, float(self.context.get("account_leverage", 100.0) or 100.0))
+
+        @property
+        def max_lot_cap(self) -> float:
+            return max(0.0, float(self.context.get("max_lot_cap", 0.0) or 0.0))
+
+        @property
+        def max_margin_usage_pct(self) -> float:
+            return max(1.0, float(self.context.get("max_margin_usage_pct", 80.0) or 80.0))
+
+        @property
+        def rollover_spread_mult(self) -> float:
+            val = self.context.get("rollover_spread_mult", 3.5)
+            return max(1.0, float(val if val is not None else 3.5))
+
         def usd_value_per_unit(self, ref_price: float = 0.0, quote_to_usd: Optional[float] = None) -> float:
-            import re
             sym = self.symbol.upper()
             clean = re.sub(r"[^A-Z]", "", sym)
             FIATS = {"USD", "EUR", "GBP", "JPY", "AUD", "CAD", "CHF", "NZD", "SGD", "HKD", "CNH", "SEK", "NOK"}
@@ -771,6 +835,42 @@ except ImportError:
             if any(c in sym for c in ("BTC", "ETH", "USDT", "SOL", "BNB", "XRP")):
                 return 1.0
             return 100.0
+
+        def required_margin_per_lot(self, ref_price: float = 0.0, quote_to_usd: Optional[float] = None) -> float:
+            sym = self.symbol.upper()
+            clean = re.sub(r"[^A-Z]", "", sym)
+            lev = self.account_leverage
+            px = max(0.0, float(ref_price or 0.0))
+            FIATS = {"USD", "EUR", "GBP", "JPY", "AUD", "CAD", "CHF", "NZD", "SGD", "HKD", "CNH", "SEK", "NOK"}
+            if len(clean) >= 6 and clean[:3] in FIATS and clean[3:6] in FIATS:
+                base, quote = clean[:3], clean[3:6]
+                if base == "USD":
+                    return 100000.0 / lev
+                if quote == "USD":
+                    return (100000.0 * px) / lev
+                return (100000.0 * (px * float(quote_to_usd) if (quote_to_usd and px > 0) else 1.0)) / lev
+            if "XAU" in sym or "GOLD" in sym:
+                return (100.0 * px) / lev
+            if "XAG" in sym or "SILVER" in sym:
+                return (5000.0 * px) / lev
+            if any(c in sym for c in ("BTC", "ETH", "SOL", "BNB", "XRP")):
+                return (1.0 * px) / lev
+            return (100.0 * px) / lev
+
+        def clamp_lot_to_margin(self, lot: float, entry_price: float = 0.0, equity: Optional[float] = None, used_margin: float = 0.0) -> float:
+            calc_lot = round(float(lot or 0.0), 2)
+            if calc_lot < 0.01:
+                return 0.0
+            eq = float(equity if equity is not None else (self.equity if self.equity > 0 else self.initial_capital))
+            if eq <= 0.0:
+                return 0.0
+            m_per_lot = self.required_margin_per_lot(ref_price=entry_price)
+            avail_m = max(0.0, eq * (self.max_margin_usage_pct / 100.0) - max(0.0, float(used_margin or 0.0)))
+            if m_per_lot > 0.0:
+                calc_lot = min(calc_lot, math.floor((avail_m / m_per_lot) * 100.0 + 1e-9) / 100.0)
+            if self.max_lot_cap > 0.0:
+                calc_lot = min(calc_lot, math.floor(self.max_lot_cap * 100.0 + 1e-9) / 100.0)
+            return 0.0 if calc_lot < 0.01 else round(calc_lot, 2)
 
         @property
         def multiplier(self) -> float:
@@ -889,21 +989,37 @@ class EmaRsiTrendStrategy(BaseStrategy):
             return 3
         return 5
 
+    def _min_sl_dist(self, ref_price: float = 0.0) -> float:
+        """Minimum Stop Loss distance floor in price units: max(asset_min_pips, 3 * spread)."""
+        sym = getattr(self, "symbol", "XAUUSD").upper()
+        clean = re.sub(r"[^A-Z]", "", sym)
+        FIATS = {"USD", "EUR", "GBP", "JPY", "AUD", "CAD", "CHF", "NZD", "SGD", "HKD", "CNH", "SEK", "NOK"}
+        if len(clean) >= 6 and clean[:3] in FIATS and clean[3:6] in FIATS:
+            asset_floor = 0.03 if "JPY" in clean[:6] else 0.0003
+        elif "XAU" in sym or "GOLD" in sym:
+            asset_floor = 0.50
+        elif "XAG" in sym or "SILVER" in sym:
+            asset_floor = 0.03
+        elif any(c in sym for c in ("BTC", "ETH", "SOL", "BNB", "XRP")):
+            asset_floor = max(0.01, round(float(ref_price or 0.0) * 0.0005, 2)) if ref_price > 0 else 1.0
+        else:
+            asset_floor = max(0.05, round(float(ref_price or 0.0) * 0.0005, 2)) if ref_price > 0 else 0.50
+        return max(asset_floor, 3.0 * float(getattr(self, "spread_usd", 0.0) or 0.0))
+
     def _calculate_lot(self, entry_price: float, sl_price: float) -> float:
-        """Calculate lot size respecting UI Sizing Mode and true USD conversion for USD/XXX pairs."""
+        """Calculate lot size with Min SL Floor, usd_value_per_unit(), and Margin/Max-Lot safety cap."""
         default_mode = "strategy" if getattr(self, "custom_sizing", False) else "fixed"
-        mode = getattr(self, "sizing_mode", default_mode)
-        if mode in ("risk_pct", "strategy") and sl_price > 0:
-            sl_dist = abs(entry_price - sl_price)
-            if sl_dist > 1e-9:
-                if hasattr(self, "usd_value_per_unit"):
-                    usd_per_unit = self.usd_value_per_unit(ref_price=entry_price)
-                else:
-                    usd_per_unit = float(getattr(self, "multiplier", 0.0) or self.context.get("multiplier", 100.0))
-                risk_dollars = float(self.initial_capital) * (float(self.risk_pct) / 100.0)
-                lot = risk_dollars / (sl_dist * usd_per_unit)
-                return max(0.01, round(lot, 2))
-        return max(0.01, round(float(getattr(self, "lot_size", 1.0)), 2))
+        mode = str(getattr(self, "sizing_mode", default_mode) or default_mode).lower()
+        lot = max(0.01, round(float(getattr(self, "lot_size", 1.0)), 2))
+        if mode in ("risk_pct", "strategy") and sl_price > 0 and entry_price > 0:
+            eff_sl_dist = max(abs(float(entry_price) - float(sl_price)), self._min_sl_dist(entry_price))
+            if eff_sl_dist > 1e-9:
+                usd_per_unit = self.usd_value_per_unit(ref_price=entry_price)
+                eq_ref = float(self.equity if getattr(self, "equity", 0.0) > 0 else self.initial_capital)
+                risk_dollars = eq_ref * (float(self.risk_pct) / 100.0)
+                if usd_per_unit > 0 and risk_dollars > 0:
+                    lot = max(0.01, round(risk_dollars / (eff_sl_dist * usd_per_unit), 2))
+        return float(self.clamp_lot_to_margin(lot, entry_price=entry_price))
 
     def _build_overlay_data(self, times: np.ndarray, values, digits: int) -> list:
         """Convert indicator values into a NaN/Inf-free list of {time, value} dicts."""
@@ -977,25 +1093,27 @@ class EmaRsiTrendStrategy(BaseStrategy):
 
             if bull_cross and 50.0 < rsi[i] < 75.0:
                 entry = closes[i]
-                sl_dist = curr_atr * sl_mult
+                sl_dist = max(curr_atr * sl_mult, self._min_sl_dist(entry))
                 sl_price = round(entry - sl_dist, digits)
                 tp_price = round(entry + (sl_dist * rr_ratio), digits)
-
-                sig_arr[i] = 1
-                sl_arr[i] = sl_price
-                tp_arr[i] = tp_price
-                size_arr[i] = self._calculate_lot(entry, sl_price)
+                lot_val = self._calculate_lot(entry, sl_price)
+                if lot_val >= 0.01:
+                    sig_arr[i] = 1
+                    sl_arr[i] = sl_price
+                    tp_arr[i] = tp_price
+                    size_arr[i] = lot_val
 
             elif bear_cross and 25.0 < rsi[i] < 50.0:
                 entry = closes[i]
-                sl_dist = curr_atr * sl_mult
+                sl_dist = max(curr_atr * sl_mult, self._min_sl_dist(entry))
                 sl_price = round(entry + sl_dist, digits)
                 tp_price = round(entry - (sl_dist * rr_ratio), digits)
-
-                sig_arr[i] = -1
-                sl_arr[i] = sl_price
-                tp_arr[i] = tp_price
-                size_arr[i] = self._calculate_lot(entry, sl_price)
+                lot_val = self._calculate_lot(entry, sl_price)
+                if lot_val >= 0.01:
+                    sig_arr[i] = -1
+                    sl_arr[i] = sl_price
+                    tp_arr[i] = tp_price
+                    size_arr[i] = lot_val
 
         # 4. Build Visual Overlays (Using Standard High-Contrast Palette)
         overlays = {
@@ -1032,13 +1150,13 @@ class EmaRsiTrendStrategy(BaseStrategy):
 
 ## ✅ Section 9: Pre-Output Verification Checklist for AI Assistants
 
-Before presenting the generated `.py` file to the user, verify all 11 items:
+Before presenting the generated `.py` file to the user, verify all 16 items:
 1. [ ] **Class Inheritance & Fallback**: Subclasses `BaseStrategy` with the complete `@property`-based `try / except ImportError` fallback class.
 2. [ ] **Both `@classmethod` Parameter Methods**: Implements `get_param_defs(cls) -> List[Dict[str, Any]]` (returning a **List of Dicts** with `"key"`) AND `get_default_params(cls) -> Dict[str, Any]`.
 3. [ ] **2-Tier Library Compliance (No `talib` / `pandas_ta` / `requests` / `NewsGuard`)**: `<strategy_id>.py` uses `pandas`/`numpy`/`math`/stdlib (`pickle`), or lazy-imported Tier 1 bundled libs (`sklearn`, `joblib`, `hmmlearn`, `arch`, `scipy`, `ta`) with batch inference outside loops + `_INFERENCE_CACHE`; if ML/RL is used, outputs BOTH `<strategy_id>.py` (`has_model = True`) and `trainers/train_<strategy_id>.py` (`REQUIRED_PACKAGES` + `train_strategy_model`).
-4. [ ] **No Reserved Platform or News Guard Keys in `get_param_defs()`**: Does NOT define `initial_capital`, `lot_size`, `risk_pct`, `spread_usd`, `slippage_usd`, `sizing_mode`, `symbol`, `timeframe`, or `news_*` keys, and obeys parameter inequalities (`fast_period < slow_period`, `plus_ATR < trigger_BE_at_ATR`).
+4. [ ] **No Reserved Platform or News Guard Keys in `get_param_defs()`**: Does NOT define `initial_capital`, `lot_size`, `risk_pct`, `spread_usd`, `slippage_usd`, `sizing_mode`, `symbol`, `timeframe`, `account_leverage`, `max_lot_cap`, `max_margin_usage_pct`, `rollover_spread_mult`, `min_stop_level_points`, or `news_*` keys, and obeys parameter inequalities (`fast_period < slow_period`, `plus_ATR < trigger_BE_at_ATR`).
 5. [ ] **Dynamic Warmup Guard**: Computes `warmup` from the strategy's indicator periods and returns valid zeroed `pd.Series` (with `index=df.index`) and `"overlays": {}` when `len(df) < warmup`.
-6. [ ] **Dynamic Precision & Lot Sizing**: Uses `self._get_digits()` for price rounding (`2`, `3`, or `5` decimals) and sets `custom_sizing = True` with `self._calculate_lot(entry_price, sl_price)` to populate `sizes`.
+6. [ ] **Dynamic Precision & Lot Sizing**: Uses `self._get_digits()` for price rounding (`2`, `3`, or `5` decimals) and sets `custom_sizing = True` with `self.usd_value_per_unit(ref_price=entry)` inside `_calculate_lot(entry_price, sl_price)` to populate `sizes`.
 7. [ ] **Zero Lookahead Bias**: No `.shift(-1)`, no `.bfill()`, no unshifted HTF `.resample()` merges (HTF series MUST call `.shift(1)` before `.reindex(..., method="ffill")`), and swing pivots use `.shift(swing_len)` confirmation lag.
 8. [ ] **Overlay Hygiene**: Uses `_build_overlay_data()` with `np.isfinite()` to strip all `NaN` / `inf` values and applies the QuantDeck Standard High-Contrast Color Palette.
 9. [ ] **Simplified Position Management**: Only includes `active_positions` / `self.is_live` concurrency tracking if the user requested `max_positions` or bar spacing cooldowns.
@@ -1046,6 +1164,9 @@ Before presenting the generated `.py` file to the user, verify all 11 items:
 11. [ ] **Zero-Division Safe Vectorized Math**: Never write `np.where(denom > 0, num / denom, 0.0)` (NumPy evaluates `num / denom` before filtering and emits `RuntimeWarning: divide by zero`). Always use `out = np.zeros_like(num, dtype=float); np.divide(num, denom, out=out, where=denom > 0)`.
 12. [ ] **Typed Parameters & Optimizer↔Backtest Parity**: Every `get_param_defs()` entry declares explicit `"type"` (`"bool"`, `"int"`, `"float"`, `"number"`, `"select"`, `"text"`), boolean flags are parsed safely via `_as_bool()` / `coerce_bool()`, and rolling calculations avoid bar-index modulo phase drift (`(i - warmup) % step` with `step > 1`).
 13. [ ] **Multi-Order & Conditional Close Parity (If Applicable)**: If the strategy opens concurrent orders, pyramids, hedges, or uses conditional/partial/basket closes, it sets `multi_position = True`, returns `"execution_mode": "multi"` in **every** branch of `generate_signals(df)`, implements `on_bar(bar_idx, state)` (and optional `check_intrabar_basket(state)`), reads only `bar_idx` (never `bar_idx + 1`), and derives layers from live-guaranteed keys (`id`, `side`, `lot_size`, `entry_price`, `entry_time`, `pnl`) rather than `p["layer"]` or `p["tag"]`.
+14. [ ] **Minimum SL Distance Floor (`_min_sl_dist`)**: Enforces `sl_dist = max(atr * mult, self._min_sl_dist(entry))` (at least `max(asset_min_pips, 3 * spread)`) so low-ATR regimes never generate `0`-pip stops or `Invalid stops` rejections.
+15. [ ] **Margin-Safe Lot Cap (`clamp_lot_to_margin`)**: `_calculate_lot` caps calculated lot sizes against `account_leverage`, `max_margin_usage_pct`, and `max_lot_cap` so low-volatility ATR stops never spike effective leverage above account margin capacity.
+16. [ ] **Intraday Rollover & Friday Late-Entry Guards (For `M1–M30` Forex/Metals)**: Includes default-enabled Rollover Blackout (`21:00–23:59 UTC`) and Friday Late-Entry (`>= 18:00 UTC`) guards on intraday Forex/Metals strategies unless the user explicitly requests rollover/weekend-close trading.
 
 ---
 
