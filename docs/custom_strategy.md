@@ -25,13 +25,13 @@ Welcome to the official **QuantDeck Custom Strategy SDK & AI Prompting Reference
    - Always implement `get_default_params(cls)` as `return {p["key"]: p["default"] for p in cls.get_param_defs()}` so they never go out of sync. QuantDeck `BaseStrategy` auto-coerces `self.params` types on initialization, and strategies should still parse boolean params defensively with `_as_bool()` (never raw `bool(...)`).
 3. **Lot Sizing Decision**:
    - *User did NOT specify lot sizing logic* ➔ **Always** set `custom_sizing = True` and include the standard `_calculate_lot(entry_price, sl_price)` helper (Section 3.3) so both `"Fixed Lot"` and `"% Risk per Trade"` modes in the QuantDeck UI work out-of-the-box.
-   - *User explicitly asked for custom/martingale/volatility lot sizing* ➔ Set `custom_sizing = True` and implement their custom formula inside `sizes`.
+   - *User explicitly asked for custom/martingale/volatility lot sizing, a strategy-level `max_lot` hard cap, or drawdown/circuit-breaker lot scaling* ➔ Set `custom_sizing = True`, implement their custom formula inside `sizes` (or `ord_spec["lot"]` in `on_bar`), **write a prominent warning comment inside the generated `.py` file**, AND **explicitly instruct the user to set UI Sizing Mode = `"Strategy"`** (because when UI Sizing Mode = `"Risk %"` with `sl > 0`, the engine overrides strategy lot output and ignores strategy-side `max_lot` caps).
 4. **Execution Mode Decision (Single-Order vs. Multi-Position / Grid / Basket)**:
-   - *Standard 1-trade-at-a-time strategies (no grid, no pyramiding, no partial/basket close)* ➔ Keep `multi_position = False` (default) and emit `1` / `-1` signals cleanly from `generate_signals(df)` without tracking an internal `active_positions` list.
-   - *Multi-Order / Grid / DCA / Pyramiding / Split-TP / Hedge / Basket / Partial-Close strategies (or conditional exits by age, layer, basket profit, or LIFO pruning)* ➔ Set **`multi_position = True`**, return **`"execution_mode": "multi"`** from `generate_signals(df)`, and implement **`on_bar(self, bar_idx, state)`** + optional **`check_intrabar_basket(self, state)`** per **Section 10**. Do NOT try to simulate concurrent orders or basket closes inside a single-position `signals` vector!
+   - *Standard 1-trade-at-a-time strategies (no grid, no pyramiding, no partial/basket close, no dynamic equity scaling)* ➔ Keep `multi_position = False` (default) and emit `1` / `-1` signals cleanly from `generate_signals(df)` without tracking an internal `active_positions` list.
+   - *Multi-Order / Grid / DCA / Pyramiding / Split-TP / Hedge / Basket / Partial-Close / Dynamic Equity-Aware strategies (conditional exits by age/layer, basket profit, LIFO pruning, drawdown circuit breakers, or equity-curve compounding)* ➔ Set **`multi_position = True`**, return **`"execution_mode": "multi"`** from `generate_signals(df)`, and implement **`on_bar(self, bar_idx, state)`** (reading dynamic `state["equity"]` / `state["balance"]`) + optional **`check_intrabar_basket(self, state)`** per **Section 10**. Do NOT try to simulate concurrent orders, basket closes, or dynamic equity circuit breakers inside a single-position `generate_signals(df)` vector!
    - *Legacy single-position `max_positions` cooldown note*: Section 7.3 only applies if you intentionally stay in single-signal mode (`multi_position = False`) and want bar spacing between sequential signal triggers; for true simultaneous orders, always use Section 10.
 5. **Opposite Signal Reversal & Optuna Efficiency**:
-   - *Single-order Trend / Reversal strategies* ➔ Include `{"key": "close_opposite", "label": "Close on Opposite Signal", "type": "bool", "default": True}` in `get_param_defs()`. QuantDeck's Backtester (`engine.py`), Optimizer (`optimizer.py`), Live Engine (`live_engine.py`), and External Bot Runner all read `self.params["close_opposite"]` identically.
+   - *Single-order Trend / Reversal strategies (`multi_position = False`)* ➔ Include `{"key": "close_opposite", "label": "Close on Opposite Signal", "type": "bool", "default": True}` in `get_param_defs()`. QuantDeck's Backtester (`engine.py`), Optimizer (`optimizer.py`), Live Engine (`live_engine.py`), and External Bot Runner all read `self.params["close_opposite"]` identically **ONLY when `multi_position = False`** (if `multi_position = True` with custom `on_bar`, you **MUST** emit `close_scope` yourself — see Section 10.6).
    - *Fixed-target scalping / Mean-reversion single-order strategies* ➔ Set `"close_opposite"` default to `False` (and NEVER omit it expecting hold-to-SL/TP, because legacy strategies without `close_opposite` reverse by default in Backtest).
    - *Optuna Parameter Discipline*: Avoid creating too many unfixed `"select"` (multiple-choice) dropdowns unless clearly requested — focus on 3–6 high-impact numeric/boolean parameters so Optuna TPE converges efficiently instead of wasting trials across unused mode branches.
 6. **Swing High / Low, Pivot, Fractal, or Market Structure (BOS/CHoCH) Decision**:
@@ -119,6 +119,17 @@ Immediately stop and present a structured **"QuantDeck Architectural Conflict Re
    - Suggested Architecture Enhancement: <Proposed platform expansion, e.g. add aux_dfs to context, support DOM feed, etc.>
    ```
 ````
+
+### 0.4 AI Common Pitfalls (Quick-Reference Guardrails)
+
+Before writing a single line of strategy logic, double-check these **4 high-frequency engine pitfalls** that break generated bots in production/backtests:
+
+| Pitfall Area | Root Cause | Mandatory Rule |
+| :--- | :--- | :--- |
+| **1. `max_lot` / Custom Lot Ignored under `"risk_pct"`** | UI Sizing Mode = `"risk_pct"` (with `sl > 0`) overrides strategy `sizes` / `ord_spec["lot"]` in `engine.py`. | Whenever a strategy uses custom lot logic, a `max_lot` hard cap, or circuit-breaker scaling, **add a clear warning comment in `.py`** AND **instruct the user to set UI Sizing Mode = `"Strategy"`** (and optionally set platform `max_lot_cap` in Execution Guards). |
+| **2. `min_bar_spacing` Broken in `multi_position = True`** | Section 7.3 loop cooldowns don't run inside `on_bar(bar_idx, state)`, and hardcoded timeframe-second estimates fail on weekends/gaps or different TFs. | Track `self._last_entry_bar` inside `on_bar(bar_idx, state)` using `if (bar_idx - self._last_entry_bar) < min_spacing: return None`, and update `self._last_entry_bar = bar_idx` **only when actually emitting an order** (Section 10.4 / 10.6). |
+| **3. `close_opposite` Ignored in `multi_position = True`** | The engine auto-reads `self.params["close_opposite"]` **only in single-position mode (`multi_position = False`)**; custom `on_bar` skips that fallback completely. | In `multi_position = True` with `on_bar`, **implement reversal exits explicitly** via `{"close_scope": "BUY" \| "SELL", "exit_reason": ..., "orders": [...]}` (Section 7.2 & 10.6). |
+| **4. Static `self.equity` in `generate_signals` for Circuit Breakers** | In backtesting, `generate_signals(df)` executes once *before* simulation starts, so `self.equity` / `self.balance` remains fixed at `initial_capital`. | Any **dynamic equity-aware logic** (drawdown circuit breaker, daily loss lockout, compounding lot scaling) **MUST run inside `on_bar(bar_idx, state)`** reading **`state["equity"]`** / `state["balance"]` (Section 3.1 & 10.2). |
 
 ---
 
@@ -236,6 +247,8 @@ Before running `generate_signals(df)`, QuantDeck automatically calls `strategy.s
 | `self.usd_value_per_unit(ref_price=...)` | `float` | Auto | Preferred method returning USD P&L per 1.0 price move per 1.0 lot at `entry_price` (`100` for XAUUSD, `100000` for `*USD`, `100000 / ref_price` for `USD*` e.g. `USDJPY`/`USDCAD`/`USDCHF`, `1` for Crypto). Always use this instead of hardcoding `multiplier`. |
 | `self.multiplier` | `float` | Auto | Static fallback multiplier from context (prefer `self.usd_value_per_unit(ref_price=entry_price)` for dynamic FX conversion). |
 | `self.context.get("digits")` | `int` | Auto | Price decimal precision (`2` for Gold/Stocks/Crypto, `3` for JPY/Silver, `5` for Forex). |
+
+> ⚠️ **Static vs. Dynamic Equity (Circuit Breakers, Drawdown Lockout & Compounding):** In Backtesting and Optuna, `generate_signals(df)` runs **once before the simulation loop**, so `self.equity` / `self.balance` (via `self.context.get(...)`) stays fixed at `initial_capital` throughout `generate_signals(df)`. Any strategy that depends on **live/realized per-bar equity** (such as drawdown circuit breakers, equity-curve scaling, or compounding lot formulas) **MUST use `multi_position = True` with `on_bar(bar_idx, state)`** and read **`state["equity"]`** / **`state["balance"]`** (see Section 10.2 & 10.6).
 
 ### 3.2 Dynamic Price Rounding Helper (`_get_digits`)
 Different assets have vastly different decimal scales (`XAUUSD` = `2650.25` [2 digits], `EURUSD` = `1.08456` [5 digits], `USDJPY` = `154.325` [3 digits]). **Always include `_get_digits(self)` in your strategy class:**
@@ -628,6 +641,7 @@ Understanding how QuantDeck's Backtest Engine (`engine.py`) and Live Execution E
 - **In Backtesting (`engine.py`)**: If a `BUY` position is still open (hasn't hit SL/TP yet) and a `-1` (`SELL`) signal fires, the backtester reverses the position automatically.
 - **In Live Auto-Trading (`live_engine.py`)**: Live broker positions are **only** automatically closed on an opposite signal if `self.params.get("close_opposite")` is `True`.
 - **How to enable**: Add `{"key": "close_opposite", "label": "Close on Opposite Signal", "type": "bool", "default": True}` to the list returned by `get_param_defs()`. You do **not** need extra code inside `generate_signals` because the execution engine reads `self.params["close_opposite"]` directly.
+- > ⚠️ **Single-Position Mode Only (`multi_position = False`):** `self.params["close_opposite"]` is automatically enforced by the engine **only when `multi_position = False`** (single-position mode). When using **`multi_position = True` with `on_bar(bar_idx, state)`**, the engine leaves full directional close control to your strategy — you **MUST** explicitly emit `close_scope` (`"BUY"`, `"SELL"`, or `"ALL"`) whenever opposite-direction exits are desired (see **Section 10.3 & 10.6**).
 
 ### 7.3 Pattern C: Concurrency-Limited Strategy (`max_positions` / `min_bar_spacing`)
 **ONLY use this pattern if the user asks for `max_positions`, pyramid scaling, or a cooldown between trades.**
@@ -1150,7 +1164,7 @@ class EmaRsiTrendStrategy(BaseStrategy):
 
 ## ✅ Section 9: Pre-Output Verification Checklist for AI Assistants
 
-Before presenting the generated `.py` file to the user, verify all 16 items:
+Before presenting the generated `.py` file to the user, verify all 17 items:
 1. [ ] **Class Inheritance & Fallback**: Subclasses `BaseStrategy` with the complete `@property`-based `try / except ImportError` fallback class.
 2. [ ] **Both `@classmethod` Parameter Methods**: Implements `get_param_defs(cls) -> List[Dict[str, Any]]` (returning a **List of Dicts** with `"key"`) AND `get_default_params(cls) -> Dict[str, Any]`.
 3. [ ] **2-Tier Library Compliance (No `talib` / `pandas_ta` / `requests` / `NewsGuard`)**: `<strategy_id>.py` uses `pandas`/`numpy`/`math`/stdlib (`pickle`), or lazy-imported Tier 1 bundled libs (`sklearn`, `joblib`, `hmmlearn`, `arch`, `scipy`, `ta`) with batch inference outside loops + `_INFERENCE_CACHE`; if ML/RL is used, outputs BOTH `<strategy_id>.py` (`has_model = True`) and `trainers/train_<strategy_id>.py` (`REQUIRED_PACKAGES` + `train_strategy_model`).
@@ -1167,6 +1181,11 @@ Before presenting the generated `.py` file to the user, verify all 16 items:
 14. [ ] **Minimum SL Distance Floor (`_min_sl_dist`)**: Enforces `sl_dist = max(atr * mult, self._min_sl_dist(entry))` (at least `max(asset_min_pips, 3 * spread)`) so low-ATR regimes never generate `0`-pip stops or `Invalid stops` rejections.
 15. [ ] **Margin-Safe Lot Cap (`clamp_lot_to_margin`)**: `_calculate_lot` caps calculated lot sizes against `account_leverage`, `max_margin_usage_pct`, and `max_lot_cap` so low-volatility ATR stops never spike effective leverage above account margin capacity.
 16. [ ] **Intraday Rollover & Friday Late-Entry Guards (For `M1–M30` Forex/Metals)**: Includes default-enabled Rollover Blackout (`21:00–23:59 UTC`) and Friday Late-Entry (`>= 18:00 UTC`) guards on intraday Forex/Metals strategies unless the user explicitly requests rollover/weekend-close trading.
+17. [ ] **AI Pitfalls Guard (Multi-Mode, Sizing & Equity)**:
+    - If custom lot sizing / `max_lot` / circuit-breaker scaling is implemented: includes a **comment warning** in the `.py` file AND tells the user to set UI **Sizing Mode = `"Strategy"`**.
+    - If `multi_position = True` needs cooldowns: implements **`bar_idx - self._last_entry_bar < min_spacing`** in `on_bar` (updating only on actual order emission, no hardcoded TF-seconds).
+    - If `multi_position = True` reverses on opposite signals: emits explicit **`close_scope`** (`"BUY"` / `"SELL"`) instead of relying on `close_opposite`.
+    - If equity-aware (circuit breaker, scaling): reads **`state["equity"]`** inside `on_bar`, never static `self.equity` inside `generate_signals`.
 
 ---
 
@@ -1198,6 +1217,8 @@ Every call to `on_bar(self, bar_idx, state)` and `check_intrabar_basket(self, st
 | `effective_mult` / `digits` | `float`/`int` | Asset contract multiplier (`100` Gold, `100000` Forex, etc.) and symbol price decimals. |
 
 > ⚠️ **Live Restart Trap (Never Rely on `p["layer"]` or `p["tag"]`):** Backtest position dicts include `"layer"` and `"tag"`, but real broker APIs (`build_live_multi_state`) only guarantee standard position fields (`id`, `side`, `lot_size`, `entry_price`, `entry_time`, `sl`, `tp`, `pnl`). Always compute grid layer counts from `len(buy_legs)` / `len(sell_legs)` and anchor prices from `min(p["entry_price"] ...)` / `max(p["entry_price"] ...)`.
+>
+> ⚠️ **Dynamic Equity & Circuit Breakers (`state["equity"]` vs. `self.equity`):** In Backtesting, `self.equity` inside `generate_signals(df)` is **static** (`initial_capital`) because `generate_signals` runs once before the bar simulation loop begins. **ALWAYS read `state["equity"]` and `state["balance"]` inside `on_bar(bar_idx, state)` / `check_intrabar_basket(state)`** whenever implementing drawdown circuit breakers, daily loss pauses, or equity-based lot scaling!
 
 ### 10.3 Supported Return Directives (All Open & Conditional Close Modes)
 Return `None` to hold, or a `dict` combining any of these keys:
@@ -1210,14 +1231,28 @@ Return `None` to hold, or a `dict` combining any of these keys:
 | **Selective / Partial Leg Close (LIFO / Profit Trim / Time-Stop)** | `{"close_ids": [str(newest["id"]), str(worst["id"])], "exit_reason": "LIFO Prune"}` | Closes ONLY matching `p["id"]` positions (e.g., LIFO pair pruning, closing partial TP winner leg while letting runner hold, or time-closing legs where `bar_time - p["entry_time"] >= max_hold_sec`). |
 | **Atomic Flip / Replace in Same Bar** | `{"close_scope": "BUY", "exit_reason": "Trend Flip", "orders": [{"side": "SELL", "lot": 0.02, "sl": sl_p, "tp": tp_p, "tag": "S1"}]}` | Executes closes FIRST, updates post-close equity, then opens the new orders in the same bar. |
 
-### 10.4 Custom `"lot"` vs. UI `sizing_mode` & Live Restart Hygiene
-- **How `ord_spec["lot"]` is used:**
-  - When UI **Sizing Mode** is `"strategy"`, OR `"risk_pct"` with `sl == 0.0` (basket SL mode), QuantDeck uses your exact `"lot"` from `ord_spec`.
+### 10.4 Custom `"lot"` vs. UI `sizing_mode`, Bar Spacing & Live Restart Hygiene
+- **How `ord_spec["lot"]` is used (CRITICAL — Strategy vs. UI Override):**
+  - When UI **Sizing Mode** is **`"strategy"`**, OR `"risk_pct"` with `sl == 0.0` (basket SL mode), QuantDeck uses your exact `"lot"` from `ord_spec`.
   - If the user sets UI Sizing Mode to `"fixed"`, QuantDeck overrides every order with `self.lot_size` (`context["lot_size"]`).
-  - If the user sets UI Sizing Mode to `"risk_pct"` AND `sl > 0`, QuantDeck sizes each leg by risk percentage divided by `abs(entry - sl) * effective_mult`.
+  - If the user sets UI Sizing Mode to `"risk_pct"` AND `sl > 0`, QuantDeck sizes each leg by risk percentage divided by `abs(entry - sl) * effective_mult` — **which OVERRIDES `ord_spec["lot"]` and bypasses any strategy-side `max_lot` cap!**
+  - > 🚨 **Mandatory Rule for Custom Sizing / `max_lot` / Circuit Breakers:** Whenever your strategy enforces a `max_lot` hard cap, martingale/layer multiplier, or equity-based scaling, **ALWAYS**:
+    > 1. Add a prominent comment inside the generated `.py` file warning: `# IMPORTANT: Set UI Sizing Mode = "Strategy" so custom lot sizing and max_lot caps are not overridden by "Risk %"!`
+    > 2. **Explicitly instruct the user in your response** to choose **Sizing Mode = `"Strategy"`** (and optionally configure the platform-level `Max Lot Cap` guard in Backtest Execution Guards).
+- **Bar Spacing (`min_bar_spacing`) in `on_bar` (No Hardcoded Timeframe Seconds):**
+  - Section 7.3's loop cooldown does NOT govern `on_bar` directives. Implement spacing cleanly using the integer bar index `bar_idx` passed into `on_bar(self, bar_idx, state)`:
+    ```python
+    min_spacing = int(self.params.get("min_bar_spacing", 0))
+    if min_spacing > 0 and (bar_idx - self._last_entry_bar) < min_spacing:
+        return None
+    # ... evaluate signal & build ord_spec ...
+    self._last_entry_bar = bar_idx  # IMPORTANT: update ONLY when actually emitting a real order!
+    ```
+  - Reset `self._last_entry_bar = -999999` inside `generate_signals(df)` **only when `not self.is_live`** (so Live bar re-evaluations never wipe cooldowns).
+  - **NEVER** approximate bar spacing with hardcoded seconds (like `bar_idx * 900` for M15) because it breaks on any other timeframe and across weekend/holiday gaps. If a live restart fallback needs time-based cooldown from `p["entry_time"]`, derive bar step dynamically from `np.median(np.diff(self._prep["times"][-20:]))`.
 - **Restart & Live Re-run Safety:**
   - In Live mode, `generate_signals(df)` is called on every closed bar! **Do NOT reset persistent basket state like `self._basket_peak_pct = 0.0` inside `generate_signals()` when `self.is_live` and positions are open.** Reset transient tracking flags only when `not open_pos` or `not self.is_live`.
-  - For layer cooldowns that survive bot restarts cleanly, compare `state["time"] - max(p["entry_time"] for p in open_pos)` against `cooldown_bars * tf_seconds` when possible (or guard `self._last_entry_bar` reset with `if not self.is_live:`).
+  - For layer cooldowns that survive bot restarts cleanly, compare `int(self._prep["times"][bar_idx]) - max(int(p["entry_time"]) for p in open_pos)` against `cooldown_bars * bar_step_sec` when `open_pos` is non-empty.
 
 ### 10.5 Compact Multi-Order & Conditional Close Template (`on_bar` + `check_intrabar_basket`)
 ```python
@@ -1301,6 +1336,50 @@ class MultiLegAdaptiveStrategy(BaseStrategy):
         return None
 ```
 - Built-in reference implementation: `backend/strategies/builtins/ema_atr_equity_grid.py` (`EMAAtrEquityGridStrategy`).
+
+### 10.6 AI Common Pitfalls in Multi-Position Mode (Copy-Paste Safeguards)
+
+When writing any `multi_position = True` strategy (`on_bar`), follow these exact patterns so generated code behaves 100% as expected without post-generation fixes:
+
+1. **Lot Control & `max_lot` vs. UI Sizing Mode**:
+   - Even if your strategy clamps `lot = min(raw_lot, float(self.params["max_lot"]))`, **UI `sizing_mode = "risk_pct"` (with `sl > 0`) overrides `ord_spec["lot"]` inside `engine.py`**.
+   - **Required Practice:** Always embed a header/inline comment (`# IMPORTANT: Select Sizing Mode = "Strategy" in QuantDeck UI to honor custom lot sizing & max_lot cap`) and remind the user explicitly in chat.
+2. **Bar Spacing (`min_bar_spacing`) in `on_bar`**:
+   ```python
+   # Initialize in __init__: self._last_entry_bar = -999999
+   # Reset in generate_signals ONLY when: if not self.is_live: self._last_entry_bar = -999999
+   min_spacing = int(self.params.get("min_bar_spacing", 0))
+   if min_spacing > 0 and (bar_idx - self._last_entry_bar) < min_spacing:
+       return None
+   # Only after passing ALL entry filters & constructing the order:
+   self._last_entry_bar = bar_idx
+   return {"orders": [{"side": "BUY", "lot": lot, "sl": sl_p, "tp": tp_p, "tag": "E1"}]}
+   ```
+   *(Never hardcode timeframe seconds such as `900` or `3600` to fake bar spacing.)*
+3. **Opposite-Signal Reversal (`close_scope`, NOT `close_opposite`)**:
+   - The engine ignores `self.params["close_opposite"]` whenever a custom `on_bar` method is defined. Always handle opposite exits directly inside `on_bar`:
+   ```python
+   close_opp = _as_bool(self.params.get("close_opposite", False), False)
+   directive: Dict[str, Any] = {}
+   if signal == 1:
+       if close_opp and int(state.get("sell_count") or 0) > 0:
+           directive["close_scope"] = "SELL"
+           directive["exit_reason"] = "Signal Reversal"
+       if can_open_buy:
+           directive["orders"] = [{"side": "BUY", "lot": lot, "sl": sl_p, "tp": tp_p, "tag": "B1"}]
+   return directive or None
+   ```
+4. **Circuit Breaker & Equity-Aware Logic (`state["equity"]`, NOT `self.equity`)**:
+   - `self.equity` inside `generate_signals(df)` stays frozen at `initial_capital` during backtesting. Always track peak/daily equity and trigger drawdowns inside `on_bar(bar_idx, state)`:
+   ```python
+   cur_eq = float(state.get("equity") or state.get("balance") or self.initial_capital)
+   self._peak_equity = max(self._peak_equity, cur_eq)
+   dd_pct = ((self._peak_equity - cur_eq) / max(1e-6, self._peak_equity)) * 100.0
+   if dd_pct >= float(self.params.get("max_dd_pause_pct", 10.0)):
+       if state.get("open_count", 0) > 0:
+           return {"close_scope": "ALL", "exit_reason": f"Circuit Breaker DD {dd_pct:.1f}%"}
+       return None  # Pause new entries until manually reset / cooled down
+   ```
 
 ---
 
