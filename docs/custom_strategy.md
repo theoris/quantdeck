@@ -31,9 +31,9 @@ Welcome to the official **QuantDeck Custom Strategy SDK & AI Prompting Reference
    - *Multi-Order / Grid / DCA / Pyramiding / Split-TP / Hedge / Basket / Partial-Close / Dynamic Equity-Aware strategies (conditional exits by age/layer, basket profit, LIFO pruning, drawdown circuit breakers, or equity-curve compounding)* ➔ Set **`multi_position = True`**, return **`"execution_mode": "multi"`** from `generate_signals(df)`, and implement **`on_bar(self, bar_idx, state)`** (reading dynamic `state["equity"]` / `state["balance"]`) + optional **`check_intrabar_basket(self, state)`** per **Section 10**. Do NOT try to simulate concurrent orders, basket closes, or dynamic equity circuit breakers inside a single-position `generate_signals(df)` vector!
    - *Legacy single-position `max_positions` cooldown note*: Section 7.3 only applies if you intentionally stay in single-signal mode (`multi_position = False`) and want bar spacing between sequential signal triggers; for true simultaneous orders, always use Section 10.
 5. **Opposite Signal Reversal & Optuna Efficiency**:
-   - *Single-order Trend / Reversal strategies (`multi_position = False`)* ➔ Include `{"key": "close_opposite", "label": "Close on Opposite Signal", "type": "bool", "default": True}` in `get_param_defs()`. QuantDeck's Backtester (`engine.py`), Optimizer (`optimizer.py`), Live Engine (`live_engine.py`), and External Bot Runner all read `self.params["close_opposite"]` identically **ONLY when `multi_position = False`** (if `multi_position = True` with custom `on_bar`, you **MUST** emit `close_scope` yourself — see Section 10.6).
-   - *Fixed-target scalping / Mean-reversion single-order strategies* ➔ Set `"close_opposite"` default to `False` (and NEVER omit it expecting hold-to-SL/TP, because legacy strategies without `close_opposite` reverse by default in Backtest).
-   - *Optuna Parameter Discipline*: Avoid creating too many unfixed `"select"` (multiple-choice) dropdowns unless clearly requested — focus on 3–6 high-impact numeric/boolean parameters so Optuna TPE converges efficiently instead of wasting trials across unused mode branches.
+   - *Single-order Continuous Trend / Indicator-Reversal strategies (`multi_position = False`)* ➔ Include `{"key": "close_opposite", "label": "Close on Opposite Signal", "type": "bool", "default": True}` in `get_param_defs()`. QuantDeck's Backtester (`engine.py`), Optimizer (`optimizer.py`), Live Engine (`live_engine.py`), and External Bot Runner all read `self.params["close_opposite"]` identically **ONLY when `multi_position = False`** (if `multi_position = True` with custom `on_bar`, you **MUST** emit `close_scope` yourself — see Section 10.6).
+   - *Structural / Price-Action (SMC, BOS/CHoCH, FVG, Order Block, Swing/Breakout), Fixed-RR, Fixed-Target Scalping & Mean-Reversion single-order strategies* ➔ Set `"close_opposite"` `"default": False` (and NEVER omit it expecting hold-to-SL/TP, because legacy strategies without `close_opposite` reverse by default in Backtest). **Avoid enabling `close_opposite = True` by default on structural or Fixed-RR strategies**, because premature opposite-signal flips cut planned Risk-Reward targets short and distort expectancy; reserve `"close_opposite": True` strictly for continuous trend/indicator-reversal systems.
+   - *Optuna Parameter & Search-Space Discipline*: Avoid creating too many unfixed `"select"` (multiple-choice) dropdowns unless clearly requested — focus on 3–6 high-impact numeric/boolean parameters so Optuna TPE converges efficiently instead of wasting trials across unused mode branches. Always define **realistic, account-proportional `min`/`max` search bounds** in `get_param_defs()` (e.g., if exposing a strategy-level `max_lot`, constrain its Optuna range to something realistic for the account such as `0.01–5.0`, **NOT `50.0` or `100.0`**) so Optuna never optimizes on unrealistic risk explosions.
 6. **Swing High / Low, Pivot, Fractal, or Market Structure (BOS/CHoCH) Decision**:
    - *User mentions Swing High/Low, Pivot Points, Fractals, Support/Resistance zones, or SMC BOS/CHoCH* ➔ **Always** use the Confirmed Swing Pivot formula with confirmation lag (`.shift(swing_len)` over a `2 * swing_len + 1` window, Section 5.3) so there is zero future peeking.
 7. **Visual Overlays Decision**:
@@ -122,7 +122,7 @@ Immediately stop and present a structured **"QuantDeck Architectural Conflict Re
 
 ### 0.4 AI Common Pitfalls (Quick-Reference Guardrails)
 
-Before writing a single line of strategy logic, double-check these **4 high-frequency engine pitfalls** that break generated bots in production/backtests:
+Before writing a single line of strategy logic, double-check these **6 high-frequency engine & ML pitfalls** that break generated bots in production/backtests:
 
 | Pitfall Area | Root Cause | Mandatory Rule |
 | :--- | :--- | :--- |
@@ -130,6 +130,8 @@ Before writing a single line of strategy logic, double-check these **4 high-freq
 | **2. `min_bar_spacing` Broken in `multi_position = True`** | Section 7.3 loop cooldowns don't run inside `on_bar(bar_idx, state)`, and hardcoded timeframe-second estimates fail on weekends/gaps or different TFs. | Track `self._last_entry_bar` inside `on_bar(bar_idx, state)` using `if (bar_idx - self._last_entry_bar) < min_spacing: return None`, and update `self._last_entry_bar = bar_idx` **only when actually emitting an order** (Section 10.4 / 10.6). |
 | **3. `close_opposite` Ignored in `multi_position = True`** | The engine auto-reads `self.params["close_opposite"]` **only in single-position mode (`multi_position = False`)**; custom `on_bar` skips that fallback completely. | In `multi_position = True` with `on_bar`, **implement reversal exits explicitly** via `{"close_scope": "BUY" \| "SELL", "exit_reason": ..., "orders": [...]}` (Section 7.2 & 10.6). |
 | **4. Static `self.equity` in `generate_signals` for Circuit Breakers** | In backtesting, `generate_signals(df)` executes once *before* simulation starts, so `self.equity` / `self.balance` remains fixed at `initial_capital`. | Any **dynamic equity-aware logic** (drawdown circuit breaker, daily loss lockout, compounding lot scaling) **MUST run inside `on_bar(bar_idx, state)`** reading **`state["equity"]`** / `state["balance"]` (Section 3.1 & 10.2). |
+| **5. Unrealistic Optuna Bounds (`max_lot`) & `close_opposite = True` Default** | Oversized `max_lot` sliders (e.g., `max: 50.0`) let Optuna overfit risk explosions, while defaulting `close_opposite = True` on structural/Fixed-RR setups cuts planned TP/SL short. | Keep Optuna `min`/`max` bounds account-realistic (e.g., `max_lot` in `0.01–5.0`, **never `50.0`**), and default **`close_opposite = False`** on structural, price-action, breakout, and Fixed-RR strategies (reserve `True` for continuous trend-reversal systems). |
+| **6. `joblib` vs. `pickle` Mismatch & Direction-Blind Meta-Labeling** | Opening a `joblib.dump()` bundle with `pickle.load()` crashes with `UnpicklingError`, and applying an upward-only label (`future_close > close`) to SHORT entries inverts bearish filtering. | **NEVER load a `joblib.dump()` bundle with `pickle.load()`** — match Pattern A (`.joblib` + `joblib.dump`/`joblib.load`) or Pattern B (`.pkl` + `pickle.dump`/`pickle.load`) 1:1. When filtering both LONG and SHORT entries, **label direction-aware (TP hit before SL) or train per-direction models** (Section 11.2–11.3). |
 
 ---
 
@@ -640,7 +642,8 @@ Understanding how QuantDeck's Backtest Engine (`engine.py`) and Live Execution E
 ### 7.2 Pattern B: Opposite Signal Reversal (`close_opposite`)
 - **In Backtesting (`engine.py`)**: If a `BUY` position is still open (hasn't hit SL/TP yet) and a `-1` (`SELL`) signal fires, the backtester reverses the position automatically.
 - **In Live Auto-Trading (`live_engine.py`)**: Live broker positions are **only** automatically closed on an opposite signal if `self.params.get("close_opposite")` is `True`.
-- **How to enable**: Add `{"key": "close_opposite", "label": "Close on Opposite Signal", "type": "bool", "default": True}` to the list returned by `get_param_defs()`. You do **not** need extra code inside `generate_signals` because the execution engine reads `self.params["close_opposite"]` directly.
+- **How to enable**: Add `{"key": "close_opposite", "label": "Close on Opposite Signal", "type": "bool", "default": False}` (or `True` for continuous trend-reversal systems) to the list returned by `get_param_defs()`. You do **not** need extra code inside `generate_signals` because the execution engine reads `self.params["close_opposite"]` directly.
+- **Default Selection Rule (Structural / Fixed-RR vs. Trend Reversal)**: Avoid enabling `close_opposite = True` by default on **structural / price-action (SMC, BOS/CHoCH, FVG, Swing/Breakout) or Fixed-RR** strategies — set `"default": False` so trades run to their planned SL/TP. Use `"default": True` strictly for continuous trend-following / indicator-crossover reversal systems.
 - > ⚠️ **Single-Position Mode Only (`multi_position = False`):** `self.params["close_opposite"]` is automatically enforced by the engine **only when `multi_position = False`** (single-position mode). When using **`multi_position = True` with `on_bar(bar_idx, state)`**, the engine leaves full directional close control to your strategy — you **MUST** explicitly emit `close_scope` (`"BUY"`, `"SELL"`, or `"ALL"`) whenever opposite-direction exits are desired (see **Section 10.3 & 10.6**).
 
 ### 7.3 Pattern C: Concurrency-Limited Strategy (`max_positions` / `min_bar_spacing`)
@@ -1167,7 +1170,7 @@ class EmaRsiTrendStrategy(BaseStrategy):
 Before presenting the generated `.py` file to the user, verify all 17 items:
 1. [ ] **Class Inheritance & Fallback**: Subclasses `BaseStrategy` with the complete `@property`-based `try / except ImportError` fallback class.
 2. [ ] **Both `@classmethod` Parameter Methods**: Implements `get_param_defs(cls) -> List[Dict[str, Any]]` (returning a **List of Dicts** with `"key"`) AND `get_default_params(cls) -> Dict[str, Any]`.
-3. [ ] **2-Tier Library Compliance (No `talib` / `pandas_ta` / `requests` / `NewsGuard`)**: `<strategy_id>.py` uses `pandas`/`numpy`/`math`/stdlib (`pickle`), or lazy-imported Tier 1 bundled libs (`sklearn`, `joblib`, `hmmlearn`, `arch`, `scipy`, `ta`) with batch inference outside loops + `_INFERENCE_CACHE`; if ML/RL is used, outputs BOTH `<strategy_id>.py` (`has_model = True`) and `trainers/train_<strategy_id>.py` (`REQUIRED_PACKAGES` + `train_strategy_model`).
+3. [ ] **2-Tier Library Compliance & ML Serialization / Labeling Parity (No `talib` / `pandas_ta` / `requests` / `NewsGuard`)**: `<strategy_id>.py` uses `pandas`/`numpy`/`math`/stdlib (`pickle`), or lazy-imported Tier 1 bundled libs (`sklearn`, `joblib`, `hmmlearn`, `arch`, `scipy`, `ta`) with batch inference outside loops + `_INFERENCE_CACHE`; if ML/RL is used, outputs BOTH `<strategy_id>.py` (`has_model = True`) and `trainers/train_<strategy_id>.py` (`REQUIRED_PACKAGES` + `train_strategy_model`), strictly matches Pattern A (`joblib.dump` ↔ `joblib.load`, `.joblib`) or Pattern B (`pickle.dump` ↔ `pickle.load`, `.pkl`) 1:1 (**NEVER `pickle.load()` on a `joblib.dump()` bundle**), and labels bidirectional filters direction-aware (TP hit before SL) or via per-direction models.
 4. [ ] **No Reserved Platform or News Guard Keys in `get_param_defs()`**: Does NOT define `initial_capital`, `lot_size`, `risk_pct`, `spread_usd`, `slippage_usd`, `sizing_mode`, `symbol`, `timeframe`, `account_leverage`, `max_lot_cap`, `max_margin_usage_pct`, `rollover_spread_mult`, `min_stop_level_points`, or `news_*` keys, and obeys parameter inequalities (`fast_period < slow_period`, `plus_ATR < trigger_BE_at_ATR`).
 5. [ ] **Dynamic Warmup Guard**: Computes `warmup` from the strategy's indicator periods and returns valid zeroed `pd.Series` (with `index=df.index`) and `"overlays": {}` when `len(df) < warmup`.
 6. [ ] **Dynamic Precision & Lot Sizing**: Uses `self._get_digits()` for price rounding (`2`, `3`, or `5` decimals) and sets `custom_sizing = True` with `self.usd_value_per_unit(ref_price=entry)` inside `_calculate_lot(entry_price, sl_price)` to populate `sizes`.
@@ -1186,6 +1189,7 @@ Before presenting the generated `.py` file to the user, verify all 17 items:
     - If `multi_position = True` needs cooldowns: implements **`bar_idx - self._last_entry_bar < min_spacing`** in `on_bar` (updating only on actual order emission, no hardcoded TF-seconds).
     - If `multi_position = True` reverses on opposite signals: emits explicit **`close_scope`** (`"BUY"` / `"SELL"`) instead of relying on `close_opposite`.
     - If equity-aware (circuit breaker, scaling): reads **`state["equity"]`** inside `on_bar`, never static `self.equity` inside `generate_signals`.
+    - **Realistic Optuna Search Space & `close_opposite` Default**: Uses account-realistic `min`/`max` bounds in `get_param_defs()` (e.g., `max_lot` bounded around `0.01–5.0`, **never `50.0`**) and defaults **`close_opposite = False`** on structural / price-action / Fixed-RR strategies.
 
 ---
 
@@ -1415,11 +1419,18 @@ When building any strategy that relies on a trained ML/RL model (Random Forest, 
    - Resolve the room dynamically via `_STRATEGY_STEM = os.path.splitext(os.path.basename(os.path.abspath(__file__)))[0]` (`os.path.join(here, "models", _STRATEGY_STEM)`) so cloning the strategy creates an isolated Model Room automatically.
    - **Empty Model Room Dropdown Rule**: When scanning `models/<strategy_id>/` to populate `model_file` options in `get_param_defs()`, **NEVER** return a hardcoded phantom `.pkl` filename when the folder has no model files yet — return `["(No model trained yet — Train first)"]` (QuantDeck's `StrategyRegistry` also enforces this automatically), and treat any `model_file` value starting with `"("` or `"auto"` as "no model selected" during inference fallback.
 
-### 11.2 Pattern A (`scikit-learn` + `joblib` Batch Inference) vs. Pattern B (Portable Pure-NumPy `.pkl`)
-- **Pattern A (Tier 1 `scikit-learn` / `joblib` — Recommended for Random Forest, HistGradientBoosting, Logistic Regression)**:
-  - In `train_<strategy_id>.py`: save `{"model": clf, "scaler": scaler, "feature_names": ..., "horizon": ...}` with `joblib.dump(payload, out_path)` (or `pickle.dump(..., protocol=4)`).
-  - In `<strategy_id>.py`: lazy-import `joblib`, cache loaded dict in `_MODEL_CACHE[(abs_path, mtime)]`, compute `X_all` vectorized, execute **`probs = clf.predict_proba(scaler.transform(X_all))`** ONCE outside the loop, and cache outputs in `_INFERENCE_CACHE`.
-- **Pattern B (Portable Pure-NumPy `.pkl` Weights — Recommended for PyTorch / SB3 PPO & Causal HMM)**:
+### 11.2 Pattern A (`scikit-learn` + `.joblib`) vs. Pattern B (Portable Pure-NumPy + `.pkl`)
+
+> 🚨 **STRICT SERIALIZATION SEPARATION — NEVER MIX `joblib` AND `pickle`:**
+> **NEVER load a `joblib.dump()` bundle with `pickle.load()`** (even if the filename ends in `.pkl` — `joblib.dump()` writes custom NumPy/compression framing that crashes `pickle.load()` with `UnpicklingError` / invalid load key errors). Pick **either** Pattern A **or** Pattern B cleanly, and match the saver, extension, loader, and cache 1:1 between `train_<strategy_id>.py` and `<strategy_id>.py`:
+> - **Pattern A (`.joblib` only):** `joblib.dump(...)` in trainer ↔ `joblib.load(...)` + `_JOBLIB_MODEL_CACHE` in strategy.
+> - **Pattern B (`.pkl` only):** `pickle.dump(..., protocol=4)` in trainer ↔ `pickle.load(...)` + `_PKL_MODEL_CACHE` in strategy.
+
+- **Pattern A — `scikit-learn` + `joblib` (`.joblib` Only; Tier 1 Recommended for Random Forest, HistGradientBoosting, Logistic Regression)**:
+  - In `train_<strategy_id>.py`: save **exclusively** with **`joblib.dump(payload, out_path)`** using a **`.joblib`** filename (`{"model": clf, "scaler": scaler, "feature_meta": ..., "horizon": ...}`).
+  - In `<strategy_id>.py`: lazy-import `joblib`, load **exclusively** with **`joblib.load(abs_path)`**, cache loaded dict in **`_JOBLIB_MODEL_CACHE[(abs_path, mtime)]`**, compute `X_all` vectorized, execute **`probs = clf.predict_proba(scaler.transform(X_all))`** ONCE outside the loop, and cache outputs in `_INFERENCE_CACHE`.
+  - **NEVER mix `pickle.dump()` or `pickle.load()` into Pattern A.**
+- **Pattern B — Portable Pure-NumPy + `pickle` (`.pkl` Only; Recommended for PyTorch / SB3 PPO & Causal HMM)**:
   - Never pickle raw `PyTorch` / `cloudpickle` objects across Python 3.11↔3.12 or NumPy 1.x↔2.x. Pack weights as portable little-endian float32 byte dicts:
     ```python
     def _pack_array(arr: np.ndarray) -> dict:
@@ -1431,20 +1442,24 @@ When building any strategy that relies on a trained ML/RL model (Random Forest, 
             return np.frombuffer(obj["data"], dtype="<f4").reshape(obj["shape"]).astype(np.float32, copy=True)
         return np.ascontiguousarray(np.asarray(obj, dtype=np.float32))
     ```
-  - Save with **`pickle.dump(payload, f, protocol=4)`** and update `manifest.json` by **merging** with existing model entries.
+  - In `train_<strategy_id>.py`: save **exclusively** with **`pickle.dump(payload, f, protocol=4)`** using a **`.pkl`** filename, and update `manifest.json` by **merging** with existing model entries.
+  - In `<strategy_id>.py`: load **exclusively** with **`pickle.load(f)`** and cache in **`_PKL_MODEL_CACHE[(abs_path, mtime)]`**. **NEVER call `pickle.load()` on a file written with `joblib.dump()`.**
 - Inside `<strategy_id>.py`, always maintain:
-  1. `_PKL_MODEL_CACHE[(abs_path, mtime)]` so model files load once from disk.
+  1. `_JOBLIB_MODEL_CACHE[(abs_path, mtime)]` for Pattern A (`joblib.load`) **OR** `_PKL_MODEL_CACHE[(abs_path, mtime)]` for Pattern B (`pickle.load`) — strictly matched, so model files load once from disk.
   2. `_INFERENCE_CACHE[(n, first_ts, last_ts, last_close, ..., model_cache_id)]` so Optuna trials reuse vectorized ML/RL predictions in `< 1ms` per trial.
 - **Critical ML / HMM Correctness Rules (Prevent Common Inference & Training Bugs)**:
   1. **Causal HMM Only & `hmmlearn.covars_` 3D Shape Trap**: NEVER call `hmm.predict(X_all)` or `hmm.predict_proba(X_all)` over the full history inside `<strategy_id>.py` — `hmmlearn` runs Viterbi / Forward-Backward smoothing, which introduces **lookahead bias** (future bars alter past regime labels). Instead, pack `startprob_`, `transmat_`, `means_`, and diagonal variances as Pure-NumPy arrays and run a **causal forward-only filter** ($P(S_t \mid X_{1:t})$). Always remember that `hmmlearn.GaussianHMM.covars_` **returns a 3D `(K, D, D)` tensor even when `covariance_type="diag"`** — extract diagonal variances via `np.diagonal(hmm.covars_, axis1=1, axis2=2)` during export (and guard `if covars.ndim == 3:` during inference) to avoid `(N, D)` vs `(D, D)` broadcast errors.
   2. **Trainer Warmup Slice Rule**: In `train_<strategy_id>.py`, NEVER rely on `.dropna()` after calling `.fillna(0.0)` on rolling indicators — explicitly slice off the longest indicator warmup (`X = X[warmup:]`) BEFORE calling `scaler.fit_transform()` / `model.fit()` so zero-padded warmup transients do not distort scaling or regime fitting.
-  3. **Feature-Metadata Parity Rule**: Save feature hyperparameters (e.g., lookback lengths, feature names) inside `payload["feature_meta"]`, and whenever a trained `.pkl` is loaded in `<strategy_id>.py`, read those exact values from `payload["feature_meta"]` (using `self.params` only in heuristic fallback mode) so inference features always match training features 1:1.
+  3. **Feature-Metadata Parity Rule**: Save feature hyperparameters (e.g., lookback lengths, feature names) inside `payload["feature_meta"]`, and whenever a trained bundle is loaded in `<strategy_id>.py`, read those exact values from `payload["feature_meta"]` (using `self.params` only in heuristic fallback mode) so inference features always match training features 1:1.
+  4. **Direction-Aware Meta-Labeling Rule**: **If filtering both LONG and SHORT entries, label direction-aware (TP hit before SL) or train per-direction models — never apply an upward-only label to SHORT signals.** Specifically, when training a binary meta-filter (`y ∈ {0, 1}` for "execute trade vs. skip"), evaluate a triple-barrier / TP-before-SL outcome aligned to each candidate signal's side (price reaches `entry + TP` before `entry - SL` for `LONG`; `entry - TP` before `entry + SL` for `SHORT`), or train separate `long_model` and `short_model` classifiers (or a symmetric 3-class `{-1, 0, +1}` model) — never score SHORT entries with `P(future_close > close)`.
 
 ### 11.3 Minimal Companion Trainer Template (`custom_strategies/trainers/train_my_ml_strategy.py`)
+> **Pattern A Template (`joblib.dump` → `.joblib`):** Load ONLY with `joblib.load()` — **NEVER load a `joblib.dump()` bundle with `pickle.load()`**.
+> **Meta-Labeling Rule:** If filtering both LONG and SHORT entries, label direction-aware (TP hit before SL) or train per-direction models — never apply an upward-only label to SHORT signals.
+
 ```python
 import os
 import json
-import pickle
 from datetime import datetime, timezone
 from pathlib import Path
 from typing import Any, Dict, List, Optional
@@ -1484,7 +1499,7 @@ def get_train_param_defs() -> List[Dict[str, Any]]:
 def get_train_guide() -> Dict[str, Any]:
     # IMPORTANT: Keep as pure Python literal `return {...}` so QuantDeck's floating Train Window renders guidance in English.
     return {
-        "summary": "Trains a Random Forest classifier on stationary rolling features and exports scaler + weights (.pkl) into the Model Room.",
+        "summary": "Trains a Random Forest classifier on stationary rolling features and exports scaler + weights (.joblib) into the Model Room.",
         "recommended_horizon": {
             "M5": {"months": 9, "min_bars": 8000, "ideal_bars": "12,000 - 35,000 bars (6 - 12 months)"},
             "M15": {"months": 18, "min_bars": 6000, "ideal_bars": "10,000 - 30,000 bars (12 - 24 months)"},
@@ -1530,16 +1545,18 @@ def train_strategy_model(
 
     t_params = dict(train_params or {})
     train_split = float(t_params.get("train_split", 0.80))
-    # 1. Build stationary features X and forward target y (chronological split, zero leakage)
+    # 1. Build stationary features X (after warmup slice) and direction-aware targets y (chronological split, zero leakage)
+    #    META-LABELING RULE: If filtering both LONG and SHORT entries, label direction-aware (TP hit before SL)
+    #    or train per-direction models — never apply an upward-only label to SHORT signals.
     # 2. Fit scaler + model on train[:split_idx], evaluate accuracy on val[split_idx:]
     # 3. Save model bundle into output_dir (custom_strategies/models/<strategy_id>/)
     out_dir_path = Path(output_dir).resolve()
     out_dir_path.mkdir(parents=True, exist_ok=True)
-    out_name = (output_model_name or f"my_ml_{symbol}_{timeframe}.pkl").strip()
-    if not out_name.lower().endswith((".pkl", ".joblib")):
-        out_name += ".pkl"
+    out_name = (output_model_name or f"my_ml_{symbol}_{timeframe}.joblib").strip()
+    if not out_name.lower().endswith((".joblib", ".pkl")):
+        out_name += ".joblib"
     out_path = out_dir_path / out_name
-    # joblib.dump({"model": clf, "scaler": scaler}, out_path)
+    # joblib.dump({"model": clf, "scaler": scaler}, out_path)  # Pattern A: load ONLY via joblib.load() — NEVER pickle.load()!
     return {"model_path": str(out_path), "model_filename": out_name}
 ```
 - Reference implementation: `custom_strategies/rl_ppo_eurusd.py` + `custom_strategies/trainers/train_rl_ppo_eurusd.py`.
