@@ -66,6 +66,7 @@ Create a QuantDeck Custom Indicator (.ts) strictly following every rule in the a
 - ❌ **NEVER use runtime `import` statements** (e.g., `import { LineStyle } from 'lightweight-charts'` or `import ... from './utils'`). Custom indicators are loaded via `import(blobUrl)`, so external module imports will immediately fail to resolve.
 - ❌ **NEVER call `mainSeries.setMarkers(...)` directly**. Always use `this.engine.setIndicatorMarkers(this.id, markers)` and `this.engine.clearIndicatorMarkers(this.id)` so you don't wipe out markers from other active indicators or backtests.
 - ❌ **NEVER pass unsorted, duplicate-timestamp, `NaN`, or `Infinity` points to `series.setData(...)`**. Lightweight Charts v4 throws a fatal assertion error if timestamps are out of order, duplicated, or if values are `NaN`. Always pass series arrays through `MathUtils.sanitizeSeriesData()` (Section 3.2).
+- ❌ **NEVER emit timestamps earlier than `bars[0].time` or raw foreign HTF timestamps (`htfBar.time`) into main-chart `series.setData(...)`**. Pre-history timestamps shift the main `TimeScale` relative to sub-panes (e.g., RSI/MACD) and misalign bars. QuantDeck's built-in **X-Axis Timeline Sandbox Guard** drops `< bars[0].time` and snaps off-grid historical timestamps automatically, and every custom indicator must still skip out-of-range bars and snap HTF points onto existing `bars[k].time` timestamps cleanly at the source (Section 6).
 - ❌ **NEVER forget to reset `this.isDestroyed = false` inside `render()`**. When the user switches the Price Scale between Left and Right, QuantDeck calls `destroy(engine)` followed by `render(engine)` on the same indicator instance.
 
 ### 0.3 Architectural Conflict & Escalation Protocol (When Requirements Violate Platform Limits)
@@ -624,6 +625,12 @@ async calculate(bars, symbol) {
   return this.cachedData;
 }
 ```
+
+> 🚨 **Mandatory HTF Timeline Alignment Rule (Prevent Main vs. Sub-Pane X-Axis Desync):**
+> When plotting Higher-Timeframe (HTF) swings, Zigzag pivots, Support/Resistance lines, or HTF indicators on a Lower-Timeframe (LTF) chart, **NEVER push raw `htfBar.time` values onto the series if they predate `ltfBars[0].time` or fall between LTF bar timestamps.**
+> - Always skip any HTF pivot/window whose end time is `<= ltfBars[0].time` or start time is `> ltfBars[ltfBars.length - 1].time`.
+> - Always snap each plotted `time` strictly onto an existing `ltfBars[k].time` via binary search / lower bound (never fall back to unmapped `hbar.time`).
+> - QuantDeck's platform **X-Axis Timeline Sandbox Guard** enforces this automatically at runtime (`drops < minTime`, `snaps off-grid <= maxTime`), while keeping clean alignment inside your indicator prevents missing pivots or jagged vertices.
 
 ---
 
@@ -1431,12 +1438,12 @@ Before returning the `.ts` indicator file to the user, verify all 12 items:
 1. [ ] **Zero Runtime Imports**: No `import { ... } from 'lightweight-charts'` or relative imports.
 2. [ ] **Pure ES2020 Syntax (No TypeScript Generics, Type Annotations, or Complex Ternary Colons)**: Zero `<T>`, `Array<...>`, `Record<...>`, `Map<...>`, `interface`, `public`/`private`, or `: type` annotations — prefer `if / else` over complex `? :` ternaries so the file is 100% safe for both native `Blob URL` execution and the regex fallback transpiler.
 3. [ ] **Metadata String Literals & Dual Export**: Declares `this.name`, `this.pane` (`'main'` or `'sub'`), and `this.description` as plain quoted string literals (not template backticks) in the first 64 KB, and exports the class as both named (`export class ...`) and `default` (`export default ...`).
-4. [ ] **Series Data Sanitization**: Every array passed to `.setData()` or `setIndicatorMarkers()` is filtered through `MathUtils.sanitizeSeriesData()` (strictly ascending `time`, deduplicated timestamps, no `NaN` or `Infinity`).
+4. [ ] **Series Data & X-Axis Timeline Sanitization**: Every array passed to `.setData()` or `setIndicatorMarkers()` is filtered through `MathUtils.sanitizeSeriesData()` (strictly ascending `time`, deduplicated timestamps, no `NaN` or `Infinity`), emits **no timestamps `< bars[0].time`**, and snaps historical points onto existing `bars[k].time` timestamps cleanly.
 5. [ ] **Centralized Marker Registry**: Uses `engine.setIndicatorMarkers(this.id, ...)` and `engine.clearIndicatorMarkers(this.id)` — never `mainSeries.setMarkers()` directly.
 6. [ ] **`isDestroyed` Reset in `render()`**: Sets `this.isDestroyed = false` at the start of `render()` and `this.isDestroyed = true` in `destroy()`, and cleans up all series / sub-panes / primitives.
 7. [ ] **Safe Primitive Re-Attachment & `useMediaCoordinateSpace`**: If using `ISeriesPrimitive`, calls `this.ensurePrimitiveAttached()` in both `render()` and `setData()`, and draws exclusively inside `target.useMediaCoordinateSpace((scope) => { const ctx = scope.context; ... })` (NEVER `target.context` / `target.mediaSize` directly) with safe HUD offsets (`y >= 44` Top Left, `y >= 38` Top Right).
 8. [ ] **Price Scale & Visibility Sync**: Implements `setPriceScalePosition(pos)` to update `priceScaleId` on all owned series, and `setVisible(visible)` to toggle all owned series, call `applyMarkers()` / `clearMarkers()`, and trigger `_primitive?.requestUpdate()`.
-9. [ ] **Zero-Lookahead HTF Mapping**: If fetching `/api/bars` for HTF, wraps `fetch` in `try/catch` with a local resampler fallback and maps closed HTF bars (`htfIdx - 1`) to avoid future peeking.
+9. [ ] **Zero-Lookahead & Aligned HTF Mapping**: If fetching `/api/bars` for HTF, wraps `fetch` in `try/catch` with a local resampler fallback, maps closed HTF bars (`htfIdx - 1`), skips pivots outside `[bars[0].time, bars[last].time]`, and always snaps `time` to an existing `bars[k].time` (never raw `hbar.time`).
 10. [ ] **Clean Parameter Scope**: Only adds `bannerPosition`, `dashboardPosition`, `themeMode`, or `priceDigits` in `paramDefs` if they are actually wired and used in the indicator logic/HUD.
 11. [ ] **Valid `paramDefs` Types**: Uses only supported `IndicatorParamDef` types (`'number'`, `'color'`, `'select'`, `'text'`, `'boolean'`), preferring `'select'` (`Show: 1` / `Hide: 0`) for On/Off dropdowns.
 12. [ ] **Zero-Lag Intrabar Sync & Whitespace Safety**: If rendering real-time Canvas HUD / live price levels, syncs the forming bar from `engine.allBars` / `series.data()` inside `draw()` (skipping trailing future whitespace `{ time }` points) rather than relying solely on a static copy of `_rawBars`.
