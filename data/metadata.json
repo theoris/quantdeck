@@ -1,0 +1,10 @@
+{
+  "size_bytes": 21343800,
+  "size_mb": 20.36,
+  "sha256": "9bc78adf993b85730915c8a54973d787b77e1564cdab8edd6de3348f4d046796",
+  "created_at": "2026-12-18T04:00:13.066827",
+  "files": [
+    "symbols_master.db",
+    "stock_data.db"
+  ]
+}
