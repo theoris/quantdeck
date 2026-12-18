@@ -47,6 +47,14 @@ Welcome to the official **QuantDeck Custom Strategy SDK & AI Prompting Reference
 
 ### 0.2 Strict Prohibitions (What Never to Do)
 
+- ❌ **NEVER guess `base_strategy` / `base_strategy.py`, write dynamic disk loaders (`_load_base_strategy`, `os.walk`), or wrap `BaseStrategy` in a local `except ImportError: class BaseStrategy:` stub**:
+  - **ALWAYS use the exact direct import:** `from backend.strategies.base import BaseStrategy, coerce_bool`
+  - **Why:** Compiled Standalone QuantDeck builds strip `.py` source files into `.pyc` bytecode (`base_strategy.py` does NOT exist on disk), and defining a stub `class BaseStrategy:` inside `except ImportError:` silently hides import typos until `StrategyRegistry` rejects the class with `NoStrategySubclassFound` (`issubclass(cls, BaseStrategy)` fails).
+  - **Core SDK Contract Reminder (Do Not Guess These 4 Contracts):**
+    1. **Class Metadata:** Use `name`, `description`, `version`, `author` (NOT `strategy_id` or `strategy_name`).
+    2. **Time Index (`df["time"]`, NOT `df.index`):** `df.index` is always `RangeIndex(0, n)`, NEVER a `DatetimeIndex` — **NEVER call `df.index.hour` or `df.index.dayofweek`**. Always parse UTC time from `df["time"]` (`pd.to_datetime(df["time"], unit="s", utc=True)`).
+    3. **Active Symbol:** Read `self.symbol` (injected via `self.context`), NEVER `self.params.get("symbol")`.
+    4. **Overlays Schema:** Each overlay entry MUST follow `{"color": "#hex", "lineWidth": int, "pane": "main" | "sub", "data": [{"time": int, "value": float}, ...]}` — NEVER pass raw `pd.Series`, `"width"`, or `"panel": 1`.
 - ❌ **NEVER return a `dict` from `get_param_defs()` or omit `get_default_params()`**:
   - `get_param_defs()` **MUST** return a `List[Dict[str, Any]]` where every item has `"key"`. Returning a `Dict[str, Dict]` or omitting `get_default_params()` will immediately fail strategy loading in `StrategyRegistry`.
 - ❌ **NEVER import prohibited C-extension TA or network/news libraries (`talib`, `pandas_ta`, `requests`, `urllib`, `NewsGuard`)** or perform top-level heavy ML imports inside `<strategy_id>.py`:
@@ -122,7 +130,7 @@ Immediately stop and present a structured **"QuantDeck Architectural Conflict Re
 
 ### 0.4 AI Common Pitfalls (Quick-Reference Guardrails)
 
-Before writing a single line of strategy logic, double-check these **6 high-frequency engine & ML pitfalls** that break generated bots in production/backtests:
+Before writing a single line of strategy logic, double-check these **7 high-frequency SDK, engine & ML pitfalls** that break generated bots in production/backtests:
 
 | Pitfall Area | Root Cause | Mandatory Rule |
 | :--- | :--- | :--- |
@@ -132,6 +140,7 @@ Before writing a single line of strategy logic, double-check these **6 high-freq
 | **4. Static `self.equity` in `generate_signals` for Circuit Breakers** | In backtesting, `generate_signals(df)` executes once *before* simulation starts, so `self.equity` / `self.balance` remains fixed at `initial_capital`. | Any **dynamic equity-aware logic** (drawdown circuit breaker, daily loss lockout, compounding lot scaling) **MUST run inside `on_bar(bar_idx, state)`** reading **`state["equity"]`** / `state["balance"]` (Section 3.1 & 10.2). |
 | **5. Unrealistic Optuna Bounds (`max_lot`) & `close_opposite = True` Default** | Oversized `max_lot` sliders (e.g., `max: 50.0`) let Optuna overfit risk explosions, while defaulting `close_opposite = True` on structural/Fixed-RR setups cuts planned TP/SL short. | Keep Optuna `min`/`max` bounds account-realistic (e.g., `max_lot` in `0.01–5.0`, **never `50.0`**), and default **`close_opposite = False`** on structural, price-action, breakout, and Fixed-RR strategies (reserve `True` for continuous trend-reversal systems). |
 | **6. `joblib` vs. `pickle` Mismatch & Direction-Blind Meta-Labeling** | Opening a `joblib.dump()` bundle with `pickle.load()` crashes with `UnpicklingError`, and applying an upward-only label (`future_close > close`) to SHORT entries inverts bearish filtering. | **NEVER load a `joblib.dump()` bundle with `pickle.load()`** — match Pattern A (`.joblib` + `joblib.dump`/`joblib.load`) or Pattern B (`.pkl` + `pickle.dump`/`pickle.load`) 1:1. When filtering both LONG and SHORT entries, **label direction-aware (TP hit before SL) or train per-direction models** (Section 11.2–11.3). |
+| **7. Wrong `BaseStrategy` Import, `df.index.hour`, `self.params["symbol"]` & Overlay Schema** | Guessing `base_strategy.py` / writing `_load_base_strategy` fails in compiled `.pyc` builds; stub `except ImportError: class BaseStrategy:` masks load errors; `df.index` is a `RangeIndex`; `self.params` has no `"symbol"`. | **ALWAYS** write `from backend.strategies.base import BaseStrategy, coerce_bool` directly. Use `name`/`description`/`version`/`author`, parse UTC time from **`df["time"]`**, read ticker from **`self.symbol`**, and format `overlays` with `{"color", "lineWidth", "pane", "data": [{"time", "value"}]}`. |
 
 ---
 
@@ -160,7 +169,7 @@ Create a QuantDeck Custom Python Strategy (.py) strictly following every rule in
 - Live Bot & News Guard Compatibility: <Stateless or synced via state['open_positions'] / self.open_positions_count (never rely on p['layer'] in Live)>
 
 [Strict Output Requirements]
-- Subclass BaseStrategy with the full try/except fallback (Section 8), implement get_param_defs() & get_default_params().
+- Import directly: `from backend.strategies.base import BaseStrategy, coerce_bool` (NEVER guess `base_strategy.py`, write disk loaders, or define a stub `except ImportError: class BaseStrategy:` fallback), implement `get_param_defs()` & `get_default_params()`, parse UTC time from `df["time"]` (never `df.index.hour`), and read active ticker from `self.symbol`.
 - Use only pandas, numpy, math, and Python stdlib (no external TA or news libraries).
 - Verify against Section 9 (and Section 10 if multi_position = True) before outputting.
 ```
@@ -720,9 +729,9 @@ When an In-Chart or External Bot is closed, restarted, or restored after a power
 ## 🏆 Section 8: Complete Gold-Standard Reference Template
 
 Use this complete, self-contained template as the structural foundation for any custom strategy. It includes:
-- Full `BaseStrategy` fallback class (matching `backend/strategies/base.py` properties 1:1 for standalone testing)
+- Direct `BaseStrategy` and `coerce_bool` import from `backend.strategies.base` (never wrap `BaseStrategy` in a local `except ImportError: class BaseStrategy:` stub or scan disk for `base_strategy.py`)
 - Both `@classmethod def get_param_defs(cls) -> List[Dict[str, Any]]` and `@classmethod def get_default_params(cls) -> Dict[str, Any]`
-- Guaranteed DataFrame dynamic warmup & column checks
+- Guaranteed DataFrame dynamic warmup & column checks (`df["time"]` UTC parsing, never `df.index.hour`)
 - `_get_digits()`, `_calculate_lot()`, and `_build_overlay_data()` helpers
 - Pure-pandas vectorized indicators (without `.bfill()`) + clean NumPy signal loop
 - Full NaN/Inf sanitization
@@ -733,185 +742,7 @@ import re
 import pandas as pd
 import numpy as np
 from typing import Dict, Any, List, Optional
-
-try:
-    from backend.strategies.base import BaseStrategy, coerce_bool
-except ImportError:
-    def coerce_bool(val: Any, default: bool = False) -> bool:
-        if isinstance(val, bool):
-            return val
-        if val is None:
-            return default
-        if isinstance(val, (int, float)):
-            return False if np.isnan(val) else bool(val)
-        if isinstance(val, str):
-            s = val.strip().lower()
-            if s in ("true", "1", "yes", "y", "on", "t"):
-                return True
-            if s in ("false", "0", "no", "n", "off", "f", "", "none", "null"):
-                return False
-            return default
-        return bool(val)
-
-    class BaseStrategy:
-        name: str = "BaseStrategy"
-        description: str = ""
-        version: str = "1.0.0"
-        author: str = "QuantDeck"
-        custom_sizing: bool = False
-        multi_position: bool = False
-
-        def __init__(self, params: Optional[Dict[str, Any]] = None):
-            self.params = self.get_default_params()
-            if params:
-                self.params.update(params)
-            self.context: Dict[str, Any] = {}
-
-        def set_context(self, context: Dict[str, Any]):
-            self.context = context or {}
-
-        @property
-        def initial_capital(self) -> float:
-            return float(self.context.get("initial_capital", 10000.0))
-
-        @property
-        def balance(self) -> float:
-            return float(self.context.get("balance", self.initial_capital))
-
-        @property
-        def equity(self) -> float:
-            return float(self.context.get("equity", self.balance))
-
-        @property
-        def lot_size(self) -> float:
-            return float(self.context.get("lot_size", 1.0))
-
-        @property
-        def risk_pct(self) -> float:
-            return float(self.context.get("risk_pct", 1.0))
-
-        @property
-        def sizing_mode(self) -> str:
-            return str(self.context.get("sizing_mode", "strategy" if self.custom_sizing else "fixed"))
-
-        @property
-        def spread_usd(self) -> float:
-            return float(self.context.get("spread_usd", 0.0))
-
-        @property
-        def symbol(self) -> str:
-            return str(self.context.get("symbol", "XAUUSD"))
-
-        @property
-        def is_live(self) -> bool:
-            return bool(self.context.get("is_live", False))
-
-        @property
-        def open_positions_count(self) -> int:
-            return int(self.context.get("open_positions_count", 0))
-
-        @property
-        def open_positions(self) -> list:
-            return list(self.context.get("open_positions", []))
-
-        @property
-        def account_leverage(self) -> float:
-            return max(1.0, float(self.context.get("account_leverage", 100.0) or 100.0))
-
-        @property
-        def max_lot_cap(self) -> float:
-            return max(0.0, float(self.context.get("max_lot_cap", 0.0) or 0.0))
-
-        @property
-        def max_margin_usage_pct(self) -> float:
-            return max(1.0, float(self.context.get("max_margin_usage_pct", 80.0) or 80.0))
-
-        @property
-        def rollover_spread_mult(self) -> float:
-            val = self.context.get("rollover_spread_mult", 3.5)
-            return max(1.0, float(val if val is not None else 3.5))
-
-        def usd_value_per_unit(self, ref_price: float = 0.0, quote_to_usd: Optional[float] = None) -> float:
-            sym = self.symbol.upper()
-            clean = re.sub(r"[^A-Z]", "", sym)
-            FIATS = {"USD", "EUR", "GBP", "JPY", "AUD", "CAD", "CHF", "NZD", "SGD", "HKD", "CNH", "SEK", "NOK"}
-            if len(clean) >= 6 and clean[:3] in FIATS and clean[3:6] in FIATS:
-                base, quote = clean[:3], clean[3:6]
-                cs = 100000.0
-                if quote == "USD":
-                    return cs
-                if base == "USD":
-                    return (cs / float(ref_price)) if ref_price > 0 else (cs / 150.0 if quote == "JPY" else cs)
-                if quote_to_usd and quote_to_usd > 0:
-                    return cs * float(quote_to_usd)
-                return cs / 150.0 if quote == "JPY" else cs
-            if "XAU" in sym or "GOLD" in sym:
-                return 100.0
-            if "XAG" in sym or "SILVER" in sym:
-                return 5000.0
-            if any(c in sym for c in ("BTC", "ETH", "USDT", "SOL", "BNB", "XRP")):
-                return 1.0
-            return 100.0
-
-        def required_margin_per_lot(self, ref_price: float = 0.0, quote_to_usd: Optional[float] = None) -> float:
-            sym = self.symbol.upper()
-            clean = re.sub(r"[^A-Z]", "", sym)
-            lev = self.account_leverage
-            px = max(0.0, float(ref_price or 0.0))
-            FIATS = {"USD", "EUR", "GBP", "JPY", "AUD", "CAD", "CHF", "NZD", "SGD", "HKD", "CNH", "SEK", "NOK"}
-            if len(clean) >= 6 and clean[:3] in FIATS and clean[3:6] in FIATS:
-                base, quote = clean[:3], clean[3:6]
-                if base == "USD":
-                    return 100000.0 / lev
-                if quote == "USD":
-                    return (100000.0 * px) / lev
-                return (100000.0 * (px * float(quote_to_usd) if (quote_to_usd and px > 0) else 1.0)) / lev
-            if "XAU" in sym or "GOLD" in sym:
-                return (100.0 * px) / lev
-            if "XAG" in sym or "SILVER" in sym:
-                return (5000.0 * px) / lev
-            if any(c in sym for c in ("BTC", "ETH", "SOL", "BNB", "XRP")):
-                return (1.0 * px) / lev
-            return (100.0 * px) / lev
-
-        def clamp_lot_to_margin(self, lot: float, entry_price: float = 0.0, equity: Optional[float] = None, used_margin: float = 0.0) -> float:
-            calc_lot = round(float(lot or 0.0), 2)
-            if calc_lot < 0.01:
-                return 0.0
-            eq = float(equity if equity is not None else (self.equity if self.equity > 0 else self.initial_capital))
-            if eq <= 0.0:
-                return 0.0
-            m_per_lot = self.required_margin_per_lot(ref_price=entry_price)
-            avail_m = max(0.0, eq * (self.max_margin_usage_pct / 100.0) - max(0.0, float(used_margin or 0.0)))
-            if m_per_lot > 0.0:
-                calc_lot = min(calc_lot, math.floor((avail_m / m_per_lot) * 100.0 + 1e-9) / 100.0)
-            if self.max_lot_cap > 0.0:
-                calc_lot = min(calc_lot, math.floor(self.max_lot_cap * 100.0 + 1e-9) / 100.0)
-            return 0.0 if calc_lot < 0.01 else round(calc_lot, 2)
-
-        @property
-        def multiplier(self) -> float:
-            if "multiplier" in self.context and self.context["multiplier"]:
-                return float(self.context["multiplier"])
-            return self.usd_value_per_unit(ref_price=0.0)
-
-        @classmethod
-        def get_param_defs(cls) -> List[Dict[str, Any]]:
-            return []
-
-        @classmethod
-        def get_default_params(cls) -> Dict[str, Any]:
-            return {p["key"]: p.get("default") for p in cls.get_param_defs() if "key" in p}
-
-        @classmethod
-        def validate_params(cls, params: Dict[str, Any]) -> Optional[str]:
-            return None
-
-        def on_bar(self, bar_idx: int, state: Dict[str, Any]) -> Optional[Dict[str, Any]]:
-            return None
-
-        def check_intrabar_basket(self, state: Dict[str, Any]) -> Optional[Dict[str, Any]]:
-            return None
+from backend.strategies.base import BaseStrategy, coerce_bool
 
 
 class EmaRsiTrendStrategy(BaseStrategy):
@@ -1168,7 +999,7 @@ class EmaRsiTrendStrategy(BaseStrategy):
 ## ✅ Section 9: Pre-Output Verification Checklist for AI Assistants
 
 Before presenting the generated `.py` file to the user, verify all 17 items:
-1. [ ] **Class Inheritance & Fallback**: Subclasses `BaseStrategy` with the complete `@property`-based `try / except ImportError` fallback class.
+1. [ ] **Direct `BaseStrategy` Import & Core SDK Contract**: Imports `from backend.strategies.base import BaseStrategy, coerce_bool` directly (NEVER `base_strategy.py`, disk `os.walk` scanners, or a stub `except ImportError: class BaseStrategy:` fallback), defines `name` / `description` / `version` / `author`, reads ticker via `self.symbol`, and parses UTC hours/days from `df["time"]` (never `df.index.hour`).
 2. [ ] **Both `@classmethod` Parameter Methods**: Implements `get_param_defs(cls) -> List[Dict[str, Any]]` (returning a **List of Dicts** with `"key"`) AND `get_default_params(cls) -> Dict[str, Any]`.
 3. [ ] **2-Tier Library Compliance & ML Serialization / Labeling Parity (No `talib` / `pandas_ta` / `requests` / `NewsGuard`)**: `<strategy_id>.py` uses `pandas`/`numpy`/`math`/stdlib (`pickle`), or lazy-imported Tier 1 bundled libs (`sklearn`, `joblib`, `hmmlearn`, `arch`, `scipy`, `ta`) with batch inference outside loops + `_INFERENCE_CACHE`; if ML/RL is used, outputs BOTH `<strategy_id>.py` (`has_model = True`) and `trainers/train_<strategy_id>.py` (`REQUIRED_PACKAGES` + `train_strategy_model`), strictly matches Pattern A (`joblib.dump` ↔ `joblib.load`, `.joblib`) or Pattern B (`pickle.dump` ↔ `pickle.load`, `.pkl`) 1:1 (**NEVER `pickle.load()` on a `joblib.dump()` bundle**), and labels bidirectional filters direction-aware (TP hit before SL) or via per-direction models.
 4. [ ] **No Reserved Platform or News Guard Keys in `get_param_defs()`**: Does NOT define `initial_capital`, `lot_size`, `risk_pct`, `spread_usd`, `slippage_usd`, `sizing_mode`, `symbol`, `timeframe`, `account_leverage`, `max_lot_cap`, `max_margin_usage_pct`, `rollover_spread_mult`, `min_stop_level_points`, or `news_*` keys, and obeys parameter inequalities (`fast_period < slow_period`, `plus_ATR < trigger_BE_at_ATR`).
