@@ -1,0 +1,1218 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="dark">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>QuantDeck — Institutional Charting, Backtesting & Multi-Broker Workstation</title>
+  <meta name="description" content="One desktop workstation for charting, vectorized backtesting, Optuna optimization, and 24/7 automated execution across MT5, cTrader, SimpleFX, SET/TFEX, Crypto & Stocks." />
+  <meta property="og:title" content="QuantDeck — Institutional Charting & Multi-Broker Trading Workstation" />
+  <meta property="og:description" content="Connect MT5, cTrader, and SimpleFX simultaneously. 70+ drawing tools, visual backtester, 24/7 live bots, and AI Copilot." />
+  <meta property="og:url" content="https://quantdeck.pages.dev/" />
+  <meta property="og:type" content="website" />
+  <link rel="canonical" href="https://quantdeck.pages.dev/" />
+  <style>
+    :root {
+      --bg: #0b101b;
+      --bg-elev: #111827;
+      --bg-card: #151e30;
+      --bg-card-hover: #1a253b;
+      --border: rgba(148, 163, 184, 0.16);
+      --border-strong: rgba(56, 189, 248, 0.38);
+      --text: #f1f5f9;
+      --text-muted: #94a3b8;
+      --text-dim: #64748b;
+      --accent: #38bdf8;
+      --accent-2: #2563eb;
+      --green: #10b981;
+      --amber: #f59e0b;
+      --discord: #5865f2;
+      --youtube: #ef4444;
+      --shadow: 0 20px 50px rgba(0, 0, 0, 0.45);
+      --radius: 14px;
+    }
+
+    html[data-theme="light"] {
+      --bg: #f8fafc;
+      --bg-elev: #ffffff;
+      --bg-card: #ffffff;
+      --bg-card-hover: #f1f5f9;
+      --border: rgba(15, 23, 42, 0.12);
+      --border-strong: rgba(37, 99, 235, 0.35);
+      --text: #0f172a;
+      --text-muted: #475569;
+      --text-dim: #64748b;
+      --accent: #0284c7;
+      --accent-2: #2563eb;
+      --shadow: 0 14px 36px rgba(15, 23, 42, 0.08);
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    html { scroll-behavior: smooth; }
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Noto Sans Thai", "Helvetica Neue", Arial, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      line-height: 1.6;
+      -webkit-font-smoothing: antialiased;
+    }
+
+    a { color: inherit; text-decoration: none; }
+
+    .container {
+      width: 100%;
+      max-width: 1180px;
+      margin: 0 auto;
+      padding: 0 20px;
+    }
+
+    /* Navbar */
+    .navbar {
+      position: sticky;
+      top: 0;
+      z-index: 50;
+      backdrop-filter: blur(14px);
+      background: rgba(11, 16, 27, 0.82);
+      border-bottom: 1px solid var(--border);
+    }
+    html[data-theme="light"] .navbar {
+      background: rgba(248, 250, 252, 0.88);
+    }
+    .nav-inner {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      height: 64px;
+      gap: 16px;
+    }
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      font-weight: 800;
+      font-size: 18px;
+      letter-spacing: -0.02em;
+    }
+    .brand-badge {
+      width: 32px;
+      height: 32px;
+      border-radius: 9px;
+      background: linear-gradient(135deg, var(--accent-2), var(--accent));
+      display: grid;
+      place-items: center;
+      color: #fff;
+      font-weight: 900;
+      font-size: 15px;
+      box-shadow: 0 4px 14px rgba(37, 99, 235, 0.4);
+    }
+    .nav-links {
+      display: flex;
+      align-items: center;
+      gap: 22px;
+      font-size: 14px;
+      font-weight: 500;
+      color: var(--text-muted);
+    }
+    .nav-links a:hover { color: var(--text); }
+    .nav-actions {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+    .chip-btn {
+      background: var(--bg-card);
+      border: 1px solid var(--border);
+      color: var(--text);
+      padding: 6px 11px;
+      border-radius: 8px;
+      font-size: 12.5px;
+      font-weight: 600;
+      cursor: pointer;
+      transition: all 0.15s ease;
+    }
+    .chip-btn:hover { border-color: var(--border-strong); }
+
+    /* Buttons */
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      padding: 12px 20px;
+      border-radius: 10px;
+      font-weight: 700;
+      font-size: 14.5px;
+      cursor: pointer;
+      border: 1px solid transparent;
+      transition: transform 0.15s ease, box-shadow 0.15s ease, background 0.15s ease;
+    }
+    .btn:hover { transform: translateY(-1px); }
+    .btn-primary {
+      background: linear-gradient(135deg, var(--accent-2), #0284c7);
+      color: #fff;
+      box-shadow: 0 8px 24px rgba(37, 99, 235, 0.35);
+    }
+    .btn-secondary {
+      background: var(--bg-card);
+      border-color: var(--border);
+      color: var(--text);
+    }
+    .btn-secondary:hover { border-color: var(--border-strong); }
+    .btn-discord {
+      background: var(--discord);
+      color: #fff;
+      box-shadow: 0 8px 22px rgba(88, 101, 242, 0.32);
+    }
+    .btn-youtube {
+      background: rgba(239, 68, 68, 0.14);
+      border-color: rgba(239, 68, 68, 0.35);
+      color: #f87171;
+    }
+    html[data-theme="light"] .btn-youtube { color: #dc2626; }
+
+    /* Hero */
+    .hero {
+      padding: 68px 0 54px;
+      position: relative;
+      overflow: hidden;
+      background:
+        radial-gradient(900px 420px at 50% -10%, rgba(56, 189, 248, 0.15), transparent 65%),
+        radial-gradient(600px 320px at 85% 20%, rgba(37, 99, 235, 0.12), transparent 60%);
+    }
+    .hero-inner {
+      text-align: center;
+      max-width: 860px;
+      margin: 0 auto;
+    }
+    .pill-row {
+      display: inline-flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      margin-bottom: 20px;
+    }
+    .pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 5px 12px;
+      border-radius: 999px;
+      font-size: 12.5px;
+      font-weight: 600;
+      background: var(--bg-card);
+      border: 1px solid var(--border);
+      color: var(--text-muted);
+    }
+    .pill-live {
+      color: #34d399;
+      border-color: rgba(16, 185, 129, 0.35);
+      background: rgba(16, 185, 129, 0.1);
+    }
+    html[data-theme="light"] .pill-live { color: #059669; }
+    .hero h1 {
+      font-size: clamp(32px, 5vw, 52px);
+      line-height: 1.14;
+      font-weight: 850;
+      letter-spacing: -0.03em;
+      margin-bottom: 18px;
+    }
+    .gradient-text {
+      background: linear-gradient(135deg, #38bdf8, #60a5fa, #34d399);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+    }
+    .hero p {
+      font-size: clamp(15.5px, 2vw, 18.5px);
+      color: var(--text-muted);
+      max-width: 720px;
+      margin: 0 auto 28px;
+    }
+    .hero-cta {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: center;
+      gap: 12px;
+      margin-bottom: 22px;
+    }
+    .hero-meta {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: center;
+      gap: 18px;
+      font-size: 13px;
+      color: var(--text-dim);
+    }
+
+    /* Sections */
+    section { padding: 56px 0; }
+    .sec-head {
+      text-align: center;
+      max-width: 680px;
+      margin: 0 auto 36px;
+    }
+    .sec-kicker {
+      font-size: 12px;
+      font-weight: 800;
+      letter-spacing: 0.1em;
+      text-transform: uppercase;
+      color: var(--accent);
+      margin-bottom: 8px;
+    }
+    .sec-head h2 {
+      font-size: clamp(24px, 3.2vw, 34px);
+      font-weight: 800;
+      letter-spacing: -0.02em;
+      margin-bottom: 10px;
+    }
+    .sec-head p { color: var(--text-muted); font-size: 15px; }
+
+    /* Grid Cards */
+    .grid-3 {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 18px;
+    }
+    .grid-4 {
+      display: grid;
+      grid-template-columns: repeat(4, minmax(0, 1fr));
+      gap: 16px;
+    }
+    .grid-2 {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 20px;
+    }
+
+    .card {
+      background: var(--bg-card);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 22px;
+      transition: border-color 0.15s ease, transform 0.15s ease, background 0.15s ease;
+    }
+    .card:hover {
+      border-color: var(--border-strong);
+      background: var(--bg-card-hover);
+      transform: translateY(-2px);
+    }
+    .card-icon {
+      width: 42px;
+      height: 42px;
+      border-radius: 10px;
+      background: rgba(56, 189, 248, 0.12);
+      border: 1px solid rgba(56, 189, 248, 0.25);
+      display: grid;
+      place-items: center;
+      font-size: 20px;
+      margin-bottom: 14px;
+    }
+    .card h3 {
+      font-size: 17px;
+      font-weight: 700;
+      margin-bottom: 8px;
+    }
+    .card p {
+      font-size: 14px;
+      color: var(--text-muted);
+    }
+
+    /* Videos */
+    .video-card {
+      padding: 0;
+      overflow: hidden;
+      display: flex;
+      flex-direction: column;
+    }
+    .video-thumb {
+      position: relative;
+      aspect-ratio: 16 / 9;
+      background: #090d16;
+      overflow: hidden;
+    }
+    .video-thumb img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      display: block;
+      opacity: 0.9;
+      transition: transform 0.25s ease, opacity 0.25s ease;
+    }
+    .video-card:hover .video-thumb img {
+      transform: scale(1.03);
+      opacity: 1;
+    }
+    .play-badge {
+      position: absolute;
+      inset: 0;
+      display: grid;
+      place-items: center;
+      background: rgba(0, 0, 0, 0.28);
+    }
+    .play-circle {
+      width: 56px;
+      height: 56px;
+      border-radius: 50%;
+      background: rgba(239, 68, 68, 0.94);
+      color: #fff;
+      display: grid;
+      place-items: center;
+      font-size: 20px;
+      box-shadow: 0 8px 24px rgba(0, 0, 0, 0.5);
+    }
+    .video-body { padding: 18px; }
+    .video-body h3 { font-size: 16px; margin-bottom: 6px; }
+    .video-body p { font-size: 13.5px; color: var(--text-muted); margin-bottom: 12px; }
+    .video-link {
+      font-size: 13px;
+      font-weight: 700;
+      color: var(--accent);
+    }
+
+    /* Pricing */
+    .tier-card {
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      position: relative;
+    }
+    .tier-featured {
+      border-color: var(--border-strong);
+      box-shadow: var(--shadow);
+    }
+    .tier-premium {
+      border-color: rgba(245, 158, 11, 0.45);
+    }
+    .tier-badge {
+      position: absolute;
+      top: 14px;
+      right: 14px;
+      font-size: 11px;
+      font-weight: 700;
+      padding: 3px 9px;
+      border-radius: 999px;
+      background: rgba(56, 189, 248, 0.16);
+      color: var(--accent);
+    }
+    .tier-premium .tier-badge {
+      background: rgba(245, 158, 11, 0.16);
+      color: var(--amber);
+    }
+    .tier-name { font-size: 18px; font-weight: 800; margin-bottom: 4px; }
+    .tier-price { font-size: 26px; font-weight: 850; margin: 8px 0 6px; }
+    .tier-sub { font-size: 13px; color: var(--text-muted); margin-bottom: 16px; }
+    .tier-list {
+      list-style: none;
+      display: flex;
+      flex-direction: column;
+      gap: 9px;
+      font-size: 13.5px;
+      color: var(--text-muted);
+      margin-bottom: 20px;
+    }
+    .tier-list li.ok { color: var(--text); }
+    .tier-list li.lock { opacity: 0.6; }
+
+    /* Payment & Download panels */
+    .panel {
+      background: var(--bg-card);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 26px;
+    }
+    .code-box {
+      background: var(--bg);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 10px 14px;
+      font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+      font-size: 12.5px;
+      color: var(--accent);
+      overflow-x: auto;
+      margin-top: 10px;
+    }
+
+    /* Live GitHub Release Feed */
+    .release-box {
+      background: var(--bg-card);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 24px;
+    }
+    .release-header {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      padding-bottom: 14px;
+      border-bottom: 1px solid var(--border);
+      margin-bottom: 14px;
+    }
+    .release-notes {
+      font-size: 13.5px;
+      color: var(--text-muted);
+      max-height: 240px;
+      overflow-y: auto;
+      white-space: pre-wrap;
+      line-height: 1.55;
+    }
+
+    /* Footer */
+    footer {
+      border-top: 1px solid var(--border);
+      padding: 34px 0 44px;
+      color: var(--text-dim);
+      font-size: 13.5px;
+    }
+    .footer-inner {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: center;
+      gap: 16px;
+    }
+    .footer-links {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 18px;
+    }
+    .footer-links a:hover { color: var(--text); }
+
+    @media (max-width: 980px) {
+      .grid-4 { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+      .grid-3 { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+      .nav-links { display: none; }
+    }
+    @media (max-width: 640px) {
+      .grid-4, .grid-3, .grid-2 { grid-template-columns: 1fr; }
+      .hero { padding: 48px 0 36px; }
+      section { padding: 40px 0; }
+    }
+  </style>
+</head>
+<body>
+
+  <!-- Navbar -->
+  <header class="navbar">
+    <div class="container nav-inner">
+      <a href="#top" class="brand">
+        <span class="brand-badge">Q</span>
+        <span>QuantDeck</span>
+      </a>
+      <nav class="nav-links">
+        <a href="#features" data-i18n="nav_features">Features</a>
+        <a href="#videos" data-i18n="nav_videos">Videos</a>
+        <a href="#pricing" data-i18n="nav_pricing">Pricing</a>
+        <a href="#download" data-i18n="nav_download">Download</a>
+        <a href="#community" data-i18n="nav_community">Community</a>
+      </nav>
+      <div class="nav-actions">
+        <select id="langSelect" class="chip-btn" aria-label="Language">
+          <option value="en">🇺🇸 English</option>
+          <option value="th">🇹🇭 ไทย</option>
+          <option value="zh">🇨🇳 中文</option>
+          <option value="ja">🇯🇵 日本語</option>
+          <option value="ko">🇰🇷 한국어</option>
+          <option value="vi">🇻🇳 Tiếng Việt</option>
+          <option value="es">🇪🇸 Español</option>
+          <option value="de">🇩🇪 Deutsch</option>
+          <option value="ar">🇸🇦 العربية</option>
+        </select>
+        <button id="themeToggle" class="chip-btn" type="button">☀️ / 🌙</button>
+        <a class="btn btn-primary" style="padding: 7px 14px; font-size: 13px;" href="https://github.com/theoris/quantdeck/releases/latest/download/QuantDeck_Standalone_Setup.exe" data-i18n="nav_get_exe">⬇ Download .exe</a>
+      </div>
+    </div>
+  </header>
+
+  <!-- Hero -->
+  <main id="top">
+    <section class="hero">
+      <div class="container hero-inner">
+        <div class="pill-row">
+          <span class="pill pill-live" id="gh-version-pill">● Latest: v2.4.50 (GitHub)</span>
+          <span class="pill">Windows 10 / 11 x64</span>
+          <span class="pill">9 Languages • Local First</span>
+        </div>
+        <h1 data-i18n="hero_title">
+          Institutional Charting, Backtesting &amp; <span class="gradient-text">Multi-Broker Automation</span>
+        </h1>
+        <p data-i18n="hero_sub">
+          Connect MT5, cTrader, and SimpleFX simultaneously on one ultra-fast desktop workstation.
+          Analyze with 70+ drawing tools, run vectorized backtests &amp; Optuna optimization, and deploy 24/7 live bots.
+        </p>
+        <div class="hero-cta">
+          <a id="hero-exe-btn" class="btn btn-primary" href="https://github.com/theoris/quantdeck/releases/latest/download/QuantDeck_Standalone_Setup.exe" data-i18n="cta_download_exe">
+            ⬇ Download QuantDeck Setup (.exe)
+          </a>
+          <a class="btn btn-discord" href="https://discord.gg/qRmMWjcTE" target="_blank" rel="noopener noreferrer" data-i18n="cta_discord">
+            💬 Join Discord Community
+          </a>
+          <a class="btn btn-youtube" href="https://www.youtube.com/@QuantDeck" target="_blank" rel="noopener noreferrer" data-i18n="cta_youtube">
+            ▶ Watch on YouTube
+          </a>
+          <a class="btn btn-secondary" href="https://quantdeck.pages.dev/" target="_blank" rel="noopener noreferrer" data-i18n="cta_cloudflare">
+            🌐 Cloudflare Portal
+          </a>
+        </div>
+        <div class="hero-meta">
+          <span id="gh-size-meta">Installer ~5.9 MB • Portable .zip available</span>
+          <span>•</span>
+          <span id="gh-downloads-meta">Hosted &amp; Verified via GitHub Releases</span>
+          <span>•</span>
+          <span data-i18n="hero_trial">14-Day Free Trial Built-In</span>
+        </div>
+      </div>
+    </section>
+
+    <!-- Features -->
+    <section id="features">
+      <div class="container">
+        <div class="sec-head">
+          <div class="sec-kicker" data-i18n="feat_kicker">CORE CAPABILITIES</div>
+          <h2 data-i18n="feat_title">Everything Serious Traders &amp; Quants Need</h2>
+          <p data-i18n="feat_sub">Built in Python + TypeScript with native C/C++ (.pyd) acceleration — running locally on your PC without cloud lock-in.</p>
+        </div>
+
+        <div class="grid-3">
+          <div class="card">
+            <div class="card-icon">⚡</div>
+            <h3 data-i18n="f1_t">Multi-Broker Simultaneous Execution</h3>
+            <p data-i18n="f1_d">Trade MT5, cTrader Open API, and SimpleFX side-by-side. Each chart slot isolates its broker feed and order routing so trades never cross-fire.</p>
+          </div>
+          <div class="card">
+            <div class="card-icon">📈</div>
+            <h3 data-i18n="f2_t">Institutional Multi-Chart &amp; 70+ Tools</h3>
+            <p data-i18n="f2_d">Flexible 1×1 to 4×1 grid layouts with synchronized crosshair &amp; continuous time scale, Compare/Overlay mode, Fibonacci, Harmonic, Volume Profile, and Price &amp; PnL Ruler.</p>
+          </div>
+          <div class="card">
+            <div class="card-icon">🎯</div>
+            <h3 data-i18n="f3_t">Chart HUD &amp; Smart Trade Automation</h3>
+            <p data-i18n="f3_d">One-click Buy/Sell HUD, draggable SL/TP lines directly on candles, Stepped Trailing SL, Multi-TP scale-out tranches, and Economic News Guard.</p>
+          </div>
+          <div class="card">
+            <div class="card-icon">🧪</div>
+            <h3 data-i18n="f4_t">Vectorized Backtester &amp; Optuna Optimizer</h3>
+            <p data-i18n="f4_d">True Bid/Ask tick simulation, MT5-style deep statistics, Day/Hour P&amp;L distributions, Optuna parameter search, and instant HTML / CSV / JSON reports.</p>
+          </div>
+          <div class="card">
+            <div class="card-icon">🤖</div>
+            <h3 data-i18n="f5_t">24/7 Live Bot Fleet &amp; ML/RL Studio</h3>
+            <p data-i18n="f5_d">Launch autonomous bots with real-time Fleet monitoring, built-in HMM Regime, GARCH Volatility, K-Means Clustering, and a floating Model Trainer window.</p>
+          </div>
+          <div class="card">
+            <div class="card-icon">🧩</div>
+            <h3 data-i18n="f6_t">AI Blueprints (No-Code Indicators &amp; Bots)</h3>
+            <p data-i18n="f6_d">Includes official AI authoring specs and 9-language prompts so ChatGPT, Claude, or Gemini can generate custom TypeScript indicators and Python strategies in seconds.</p>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- YouTube Videos -->
+    <section id="videos">
+      <div class="container">
+        <div class="sec-head">
+          <div class="sec-kicker" data-i18n="vid_kicker">VIDEO WALKTHROUGHS</div>
+          <h2 data-i18n="vid_title">Learn QuantDeck on YouTube</h2>
+          <p data-i18n="vid_sub">Step-by-step tutorials covering setup, AI-assisted custom indicators, Python strategy creation, and live automation.</p>
+        </div>
+
+        <div class="grid-3">
+          <a class="card video-card" href="https://youtu.be/vnKYprGPdNY" target="_blank" rel="noopener noreferrer">
+            <div class="video-thumb">
+              <img src="https://img.youtube.com/vi/vnKYprGPdNY/hqdefault.jpg" alt="Custom Indicator AI Tutorial" loading="lazy" />
+              <div class="play-badge"><div class="play-circle">▶</div></div>
+            </div>
+            <div class="video-body">
+              <h3 data-i18n="v1_t">Build Custom Indicators with AI (No-Code)</h3>
+              <p data-i18n="v1_d">Use custom_indy.md and our No-Code prompt to generate TypeScript chart indicators and scan them live into QuantDeck.</p>
+              <span class="video-link" data-i18n="watch_yt">Watch on YouTube ↗</span>
+            </div>
+          </a>
+
+          <a class="card video-card" href="https://youtu.be/8qAOmPrWqhg" target="_blank" rel="noopener noreferrer">
+            <div class="video-thumb">
+              <img src="https://img.youtube.com/vi/8qAOmPrWqhg/hqdefault.jpg" alt="Custom Strategy AI Tutorial" loading="lazy" />
+              <div class="play-badge"><div class="play-circle">▶</div></div>
+            </div>
+            <div class="video-body">
+              <h3 data-i18n="v2_t">Create &amp; Backtest Python Strategies with AI</h3>
+              <p data-i18n="v2_d">Generate zero-lookahead strategies with ATR SL/TP, Optuna optimization, and News Guard compatibility in minutes.</p>
+              <span class="video-link" data-i18n="watch_yt">Watch on YouTube ↗</span>
+            </div>
+          </a>
+
+          <a class="card video-card" href="https://www.youtube.com/@QuantDeck" target="_blank" rel="noopener noreferrer">
+            <div class="video-thumb" style="display:grid; place-items:center; background:linear-gradient(135deg,#1e293b,#0f172a);">
+              <div style="text-align:center; padding:20px;">
+                <div style="font-size:40px; margin-bottom:8px;">📺</div>
+                <div style="font-weight:800; font-size:17px;">@QuantDeck Channel</div>
+                <div style="font-size:12.5px; color:#94a3b8;">All Tutorials &amp; Live Demos</div>
+              </div>
+            </div>
+            <div class="video-body">
+              <h3 data-i18n="v3_t">Full QuantDeck Playlist &amp; Feature Guides</h3>
+              <p data-i18n="v3_d">Subscribe for new release walkthroughs, Multi-Chart workflows, Stepped-SL tutorials, and quant bot blueprints.</p>
+              <span class="video-link" data-i18n="open_channel">Visit @QuantDeck Channel ↗</span>
+            </div>
+          </a>
+        </div>
+      </div>
+    </section>
+
+    <!-- Pricing / Licensing -->
+    <section id="pricing">
+      <div class="container">
+        <div class="sec-head">
+          <div class="sec-kicker" data-i18n="price_kicker">LICENSING PACKAGES</div>
+          <h2 data-i18n="price_title">Flexible Tiers for Every Stage</h2>
+          <p data-i18n="price_sub">Every fresh install starts with a built-in 14-Day Hybrid Trial. Upgrade anytime using your Hardware Machine ID.</p>
+        </div>
+
+        <div class="grid-4">
+          <div class="card tier-card">
+            <div>
+              <div class="tier-name">Free Tier</div>
+              <div class="tier-price">$0 <span style="font-size:13px; font-weight:600; color:var(--text-dim);">USD</span></div>
+              <div class="tier-sub" data-i18n="t_free_sub">Core charting &amp; data</div>
+              <ul class="tier-list">
+                <li class="ok" data-i18n="tf_1">✔ Yahoo, MT5 &amp; Local Tick</li>
+                <li class="ok" data-i18n="tf_2">✔ Multi-Chart &amp; 70+ Drawing Tools</li>
+                <li class="lock" data-i18n="tf_3">🔒 Extended Brokers (cTrader / SFX)</li>
+                <li class="lock" data-i18n="tf_4">🔒 Custom TS / ML Indicators</li>
+                <li class="lock" data-i18n="tf_5">🔒 Backtester &amp; 24/7 Live Bots</li>
+              </ul>
+            </div>
+            <a class="btn btn-secondary" href="#download" data-i18n="t_btn_free">Download Free</a>
+          </div>
+
+          <div class="card tier-card">
+            <div>
+              <div class="tier-name">14-Day Trial</div>
+              <div class="tier-price">$0 <span style="font-size:13px; font-weight:600; color:var(--text-dim);">USD / 14d</span></div>
+              <div class="tier-sub" data-i18n="t_trial_sub">Auto-enabled on first launch</div>
+              <ul class="tier-list">
+                <li class="ok" data-i18n="tt_1">✔ All Extended Broker Sources</li>
+                <li class="ok" data-i18n="tt_2">✔ Custom TS &amp; ML Indicators</li>
+                <li class="ok" data-i18n="tt_3">✔ Chart Trading &amp; Execution HUD</li>
+                <li class="ok" data-i18n="tt_4">✔ Stepped SL &amp; Multi-TP Rules</li>
+                <li class="lock" data-i18n="tt_5">🔒 Backtester &amp; 24/7 Live Bots</li>
+              </ul>
+            </div>
+            <a class="btn btn-secondary" href="#download" data-i18n="t_btn_trial">Start 14-Day Trial</a>
+          </div>
+
+          <div class="card tier-card tier-featured">
+            <span class="tier-badge">POPULAR</span>
+            <div>
+              <div class="tier-name">Pro Tier 💎</div>
+              <div class="tier-price" data-i18n="t_pro_p">USD Package</div>
+              <div class="tier-sub" data-i18n="t_pro_sub">Full Manual + Quant Backtesting (USD)</div>
+              <ul class="tier-list">
+                <li class="ok" data-i18n="tp_1">✔ Everything in Trial (Unlimited)</li>
+                <li class="ok" data-i18n="tp_2">✔ Visual Strategy Backtester</li>
+                <li class="ok" data-i18n="tp_3">✔ Optuna Parameter Optimizer</li>
+                <li class="ok" data-i18n="tp_4">✔ AI Copilot Studio &amp; Vision Lab</li>
+                <li class="lock" data-i18n="tp_5">🔒 24/7 Live Bot Fleet Engine</li>
+              </ul>
+            </div>
+            <a class="btn btn-primary" href="https://buymeacoffee.com/quantdeck" target="_blank" rel="noopener noreferrer" data-i18n="t_btn_upgrade">View USD Price &amp; Upgrade ↗</a>
+          </div>
+
+          <div class="card tier-card tier-premium">
+            <span class="tier-badge">LIFETIME</span>
+            <div>
+              <div class="tier-name">Premium Tier 👑</div>
+              <div class="tier-price" data-i18n="t_prem_p">USD Full Suite</div>
+              <div class="tier-sub" data-i18n="t_prem_sub">24/7 Bot Fleet + Custom Support (USD)</div>
+              <ul class="tier-list">
+                <li class="ok" data-i18n="tx_1">✔ Everything in Pro (Lifetime)</li>
+                <li class="ok" data-i18n="tx_2">✔ 24/7 Automated Live Bot Fleet</li>
+                <li class="ok" data-i18n="tx_3">✔ Multi-Symbol External Runners</li>
+                <li class="ok" data-i18n="tx_4">✔ Dedicated Backend &amp; Custom</li>
+                <li class="ok" data-i18n="tx_5">✔ Algorithm Support (6 Months)</li>
+              </ul>
+            </div>
+            <a class="btn btn-primary" style="background: linear-gradient(135deg, #d97706, #f59e0b);" href="https://buymeacoffee.com/quantdeck" target="_blank" rel="noopener noreferrer" data-i18n="t_btn_prem">View USD Price &amp; Get Premium ↗</a>
+          </div>
+        </div>
+
+        <!-- Payment Channels (USD Only) -->
+        <div class="panel" style="margin-top: 22px;">
+          <div class="grid-2">
+            <div>
+              <h3 style="margin-bottom: 6px;" data-i18n="pay_card_h">💳 Card / Apple Pay / PayPal (USD)</h3>
+              <p style="font-size: 13.5px; color: var(--text-muted);" data-i18n="pay_card_d">
+                Checkout in USD via <a href="https://buymeacoffee.com/quantdeck" target="_blank" rel="noopener noreferrer" style="color:var(--accent); font-weight:700;">buymeacoffee.com/quantdeck</a> and include your <strong>Hardware Machine ID</strong> + email in the note.
+              </p>
+            </div>
+            <div>
+              <h3 style="margin-bottom: 6px;" data-i18n="pay_usdt_h">🪙 USDT (USD-Pegged Crypto)</h3>
+              <p style="font-size: 13.5px; color: var(--text-muted);" data-i18n="pay_usdt_d">
+                Pay in USDT (TRC-20 / BEP-20 / Arbitrum) via <a href="https://discord.gg/qRmMWjcTE" target="_blank" rel="noopener noreferrer" style="color:var(--accent); font-weight:700;">Discord Ticket</a> and submit your TXID + Machine ID for instant activation.
+              </p>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Download & Live GitHub Release -->
+    <section id="download">
+      <div class="container">
+        <div class="sec-head">
+          <div class="sec-kicker" data-i18n="dl_kicker">WINDOWS DESKTOP RELEASE</div>
+          <h2 data-i18n="dl_title">Download &amp; Verify from GitHub</h2>
+          <p data-i18n="dl_sub">Direct binaries served straight from official GitHub Releases with SHA-256 integrity verification.</p>
+        </div>
+
+        <div class="grid-2">
+          <div class="panel">
+            <h3 style="font-size: 19px; margin-bottom: 8px;" data-i18n="dl_exe_h">1. Standalone Setup (.exe) — Recommended</h3>
+            <p style="font-size: 14px; color: var(--text-muted); margin-bottom: 16px;" data-i18n="dl_exe_d">
+              Self-contained Windows 10/11 x64 installer &amp; launcher (~5.9 MB). Automatically checks Python 3.12, creates shortcuts, and starts QuantDeck cleanly.
+            </p>
+            <div style="display:flex; flex-wrap:wrap; gap:10px;">
+              <a id="dl-exe-link" class="btn btn-primary" href="https://github.com/theoris/quantdeck/releases/latest/download/QuantDeck_Standalone_Setup.exe">
+                ⬇ Download QuantDeck_Standalone_Setup.exe
+              </a>
+              <a id="dl-zip-link" class="btn btn-secondary" href="https://github.com/theoris/quantdeck/releases/latest/download/QuantDeck_Standalone_Release.zip">
+                📦 Portable (.zip)
+              </a>
+              <a class="btn btn-secondary" href="https://github.com/theoris/quantdeck/releases/latest/download/SHA256SUMS.txt" target="_blank" rel="noopener noreferrer">
+                🔐 SHA256SUMS.txt
+              </a>
+            </div>
+            <div class="code-box">Get-FileHash .\QuantDeck_Standalone_Setup.exe -Algorithm SHA256</div>
+          </div>
+
+          <div class="release-box">
+            <div class="release-header">
+              <div>
+                <strong id="gh-rel-title">QuantDeck Latest Release</strong>
+                <div style="font-size: 12.5px; color: var(--text-dim);" id="gh-rel-date">Fetching latest release from GitHub...</div>
+              </div>
+              <a id="gh-rel-url" class="chip-btn" href="https://github.com/theoris/quantdeck/releases/latest" target="_blank" rel="noopener noreferrer">View on GitHub ↗</a>
+            </div>
+            <div id="gh-rel-notes" class="release-notes">Loading release notes from github.com/theoris/quantdeck...</div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Community & Docs -->
+    <section id="community">
+      <div class="container">
+        <div class="panel" style="display:flex; flex-wrap:wrap; align-items:center; justify-content:space-between; gap:20px;">
+          <div style="max-width: 600px;">
+            <div class="sec-kicker" data-i18n="com_kicker">COMMUNITY &amp; AI BLUEPRINTS</div>
+            <h2 style="font-size: 26px; margin-bottom: 8px;" data-i18n="com_title">Join Traders &amp; Quant Developers on Discord</h2>
+            <p style="font-size: 14.5px; color: var(--text-muted);" data-i18n="com_sub">
+              Get fast support, share custom TypeScript indicators &amp; Python strategies, download AI prompt specs, or request license activation.
+            </p>
+          </div>
+          <div style="display:flex; flex-wrap:wrap; gap:10px;">
+            <a class="btn btn-discord" href="https://discord.gg/qRmMWjcTE" target="_blank" rel="noopener noreferrer">💬 Discord (qRmMWjcTE)</a>
+            <a class="btn btn-secondary" href="https://github.com/theoris/quantdeck/tree/main/docs" target="_blank" rel="noopener noreferrer">📘 AI Blueprints (GitHub)</a>
+            <a class="btn btn-secondary" href="https://x.com/theoris" target="_blank" rel="noopener noreferrer">𝕏 @theoris</a>
+          </div>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <footer>
+    <div class="container footer-inner">
+      <div>© <span id="yr">2026</span> <strong>QuantDeck</strong> • Windows Desktop Trading Workstation</div>
+      <div class="footer-links">
+        <a href="https://quantdeck.pages.dev/" target="_blank" rel="noopener noreferrer">Cloudflare Landing</a>
+        <a href="https://github.com/theoris/quantdeck" target="_blank" rel="noopener noreferrer">GitHub</a>
+        <a href="https://discord.gg/qRmMWjcTE" target="_blank" rel="noopener noreferrer">Discord</a>
+        <a href="https://www.youtube.com/@QuantDeck" target="_blank" rel="noopener noreferrer">YouTube</a>
+        <a href="https://buymeacoffee.com/quantdeck" target="_blank" rel="noopener noreferrer">Buy Me a Coffee</a>
+      </div>
+    </div>
+  </footer>
+
+  <script>
+    (function () {
+      document.getElementById('yr').textContent = String(new Date().getFullYear());
+
+      // Theme Toggle
+      const root = document.documentElement;
+      const savedTheme = localStorage.getItem('qd_landing_theme');
+      if (savedTheme === 'light' || savedTheme === 'dark') {
+        root.setAttribute('data-theme', savedTheme);
+      }
+      document.getElementById('themeToggle').addEventListener('click', function () {
+        const next = root.getAttribute('data-theme') === 'light' ? 'dark' : 'light';
+        root.setAttribute('data-theme', next);
+        localStorage.setItem('qd_landing_theme', next);
+      });
+
+      // 9-Language i18n (Default: English 'en')
+      const i18n = {
+        en: {
+          nav_features: 'Features', nav_videos: 'Videos', nav_pricing: 'Pricing', nav_download: 'Download', nav_community: 'Community', nav_get_exe: '⬇ Download .exe',
+          hero_title: 'Institutional Charting, Backtesting & <span class="gradient-text">Multi-Broker Automation</span>',
+          hero_sub: 'Connect MT5, cTrader, and SimpleFX simultaneously on one ultra-fast desktop workstation. Analyze with 70+ drawing tools, run vectorized backtests & Optuna optimization, and deploy 24/7 live bots.',
+          cta_download_exe: '⬇ Download QuantDeck Setup (.exe)', cta_discord: '💬 Join Discord Community', cta_youtube: '▶ Watch on YouTube', cta_cloudflare: '🌐 Cloudflare Portal', hero_trial: '14-Day Free Trial Built-In',
+          feat_kicker: 'CORE CAPABILITIES', feat_title: 'Everything Serious Traders & Quants Need', feat_sub: 'Built in Python + TypeScript with native C/C++ (.pyd) acceleration — running locally on your PC without cloud lock-in.',
+          f1_t: 'Multi-Broker Simultaneous Execution', f1_d: 'Trade MT5, cTrader Open API, and SimpleFX side-by-side. Each chart slot isolates its broker feed and order routing so trades never cross-fire.',
+          f2_t: 'Institutional Multi-Chart & 70+ Tools', f2_d: 'Flexible 1×1 to 4×1 grid layouts with synchronized crosshair & continuous time scale, Compare/Overlay mode, Fibonacci, Harmonic, Volume Profile, and Price & PnL Ruler.',
+          f3_t: 'Chart HUD & Smart Trade Automation', f3_d: 'One-click Buy/Sell HUD, draggable SL/TP lines directly on candles, Stepped Trailing SL, Multi-TP scale-out tranches, and Economic News Guard.',
+          f4_t: 'Vectorized Backtester & Optuna Optimizer', f4_d: 'True Bid/Ask tick simulation, MT5-style deep statistics, Day/Hour P&L distributions, Optuna parameter search, and instant HTML / CSV / JSON reports.',
+          f5_t: '24/7 Live Bot Fleet & ML/RL Studio', f5_d: 'Launch autonomous bots with real-time Fleet monitoring, built-in HMM Regime, GARCH Volatility, K-Means Clustering, and a floating Model Trainer window.',
+          f6_t: 'AI Blueprints (No-Code Indicators & Bots)', f6_d: 'Includes official AI authoring specs and 9-language prompts so ChatGPT, Claude, or Gemini can generate custom TypeScript indicators and Python strategies in seconds.',
+          vid_kicker: 'VIDEO WALKTHROUGHS', vid_title: 'Learn QuantDeck on YouTube', vid_sub: 'Step-by-step tutorials covering setup, AI-assisted custom indicators, Python strategy creation, and live automation.',
+          v1_t: 'Build Custom Indicators with AI (No-Code)', v1_d: 'Use custom_indy.md and our No-Code prompt to generate TypeScript chart indicators and scan them live into QuantDeck.',
+          v2_t: 'Create & Backtest Python Strategies with AI', v2_d: 'Generate zero-lookahead strategies with ATR SL/TP, Optuna optimization, and News Guard compatibility in minutes.',
+          v3_t: 'Full QuantDeck Playlist & Feature Guides', v3_d: 'Subscribe for new release walkthroughs, Multi-Chart workflows, Stepped-SL tutorials, and quant bot blueprints.',
+          watch_yt: 'Watch on YouTube ↗', open_channel: 'Visit @QuantDeck Channel ↗',
+          price_kicker: 'USD LICENSING PACKAGES', price_title: 'Flexible Tiers for Every Stage (USD)', price_sub: 'Every fresh install starts with a built-in 14-Day Hybrid Trial. Upgrade anytime in USD using your Hardware Machine ID.',
+          t_free_sub: 'Core charting & data', t_trial_sub: 'Auto-enabled on first launch', t_pro_p: 'USD Package', t_pro_sub: 'Full Manual + Quant Backtesting (USD)', t_prem_p: 'USD Full Suite', t_prem_sub: '24/7 Bot Fleet + Custom Support (USD)',
+          t_btn_free: 'Download Free', t_btn_trial: 'Start 14-Day Trial', t_btn_upgrade: 'View USD Price & Upgrade ↗', t_btn_prem: 'View USD Price & Get Premium ↗',
+          tf_1: '✔ Yahoo, MT5 & Local Tick', tf_2: '✔ Multi-Chart & 70+ Drawing Tools', tf_3: '🔒 Extended Brokers (cTrader / SFX)', tf_4: '🔒 Custom TS / ML Indicators', tf_5: '🔒 Backtester & 24/7 Live Bots',
+          tt_1: '✔ All Extended Broker Sources', tt_2: '✔ Custom TS & ML Indicators', tt_3: '✔ Chart Trading & Execution HUD', tt_4: '✔ Stepped SL & Multi-TP Rules', tt_5: '🔒 Backtester & 24/7 Live Bots',
+          tp_1: '✔ Everything in Trial (Unlimited)', tp_2: '✔ Visual Strategy Backtester', tp_3: '✔ Optuna Parameter Optimizer', tp_4: '✔ AI Copilot Studio & Vision Lab', tp_5: '🔒 24/7 Live Bot Fleet Engine',
+          tx_1: '✔ Everything in Pro (Lifetime)', tx_2: '✔ 24/7 Automated Live Bot Fleet', tx_3: '✔ Multi-Symbol External Runners', tx_4: '✔ Dedicated Backend & Custom', tx_5: '✔ Algorithm Support (6 Months)',
+          pay_card_h: '💳 Card / Apple Pay / PayPal (USD)', pay_card_d: 'Checkout in USD via <a href="https://buymeacoffee.com/quantdeck" target="_blank" rel="noopener noreferrer" style="color:var(--accent); font-weight:700;">buymeacoffee.com/quantdeck</a> and include your <strong>Hardware Machine ID</strong> + email in the note.',
+          pay_usdt_h: '🪙 USDT (USD-Pegged Crypto)', pay_usdt_d: 'Pay in USDT (TRC-20 / BEP-20 / Arbitrum) via <a href="https://discord.gg/qRmMWjcTE" target="_blank" rel="noopener noreferrer" style="color:var(--accent); font-weight:700;">Discord Ticket</a> and submit your TXID + Machine ID for instant activation.',
+          dl_kicker: 'WINDOWS DESKTOP RELEASE', dl_title: 'Download & Verify from GitHub', dl_sub: 'Direct binaries served straight from official GitHub Releases with SHA-256 integrity verification.',
+          dl_exe_h: '1. Standalone Setup (.exe) — Recommended', dl_exe_d: 'Self-contained Windows 10/11 x64 installer & launcher (~5.9 MB). Automatically checks Python 3.12, creates shortcuts, and starts QuantDeck cleanly.',
+          com_kicker: 'COMMUNITY & AI BLUEPRINTS', com_title: 'Join Traders & Quant Developers on Discord', com_sub: 'Get fast support, share custom TypeScript indicators & Python strategies, download AI prompt specs, or request license activation.'
+        },
+        th: {
+          nav_features: 'ฟีเจอร์หลัก', nav_videos: 'วิดีโอสอนใช้', nav_pricing: 'แพ็กเกจ (USD)', nav_download: 'ดาวน์โหลด', nav_community: 'คอมมูนิตี้', nav_get_exe: '⬇ โหลด .exe',
+          hero_title: 'แพลตฟอร์มชาร์ต วิเคราะห์ Backtest และ <span class="gradient-text">บอทเทรดหลายโบรกเกอร์</span>',
+          hero_sub: 'เชื่อมต่อ MT5, cTrader และ SimpleFX พร้อมกันบนหน้าจอเดียว ครบทั้งเครื่องมือวาดกว่า 70 ชนิด, Backtest + Optuna, และ Live Bot รัน 24/7 บนเครื่องของคุณเอง',
+          cta_download_exe: '⬇ ดาวน์โหลด QuantDeck Setup (.exe)', cta_discord: '💬 เข้ากลุ่ม Discord', cta_youtube: '▶ ดูคลิปใน YouTube', cta_cloudflare: '🌐 หน้าเว็บ Cloudflare', hero_trial: 'ทดลองใช้ฟรี 14 วันในตัว',
+          feat_kicker: 'ความสามารถหลัก', feat_title: 'ครบทุกเครื่องมือสำหรับเทรดเดอร์และสาย Quant', feat_sub: 'พัฒนาด้วย Python + TypeScript พร้อมโมดูล C/C++ (.pyd) ทำงานบนเครื่องผู้ใช้ 100% ปลอดภัยและรวดเร็ว',
+          f1_t: 'เทรดหลายโบรกเกอร์พร้อมกันในจอเดียว', f1_d: 'เชื่อม MT5, cTrader Open API และ SimpleFX แยก Slot ชาร์ตอิสระ ออเดอร์และฟีดราคาไม่ปะปนกัน',
+          f2_t: 'Multi-Chart และเครื่องมือวาด 70+ ชนิด', f2_d: 'จัดเลย์เอาต์ 1×1 ถึง 4×1 พร้อม Sync Crosshair / Time Scale, Compare Overlay, Fibonacci, Volume Profile และ Price & PnL Ruler',
+          f3_t: 'เทรดบนกราฟ & ระบบจัดการออเดอร์อัจฉริยะ', f3_d: 'ส่งคำสั่ง 1-Click ผ่าน HUD, ลากปรับเส้น SL/TP บนแท่งเทียน, Stepped Trailing SL, แบ่งปิด Multi-TP และ News Guard กันข่าวแรง',
+          f4_t: 'Backtester ความเร็วสูง & Optuna Optimizer', f4_d: 'จำลองราคา Bid/Ask จาก Tick จริง สรุปสถิติสไตล์ MT5 ครบถ้วน พร้อมค้นหาค่าพารามิเตอร์ที่ดีที่สุดด้วย Optuna และออกรายงาน HTML/CSV/JSON',
+          f5_t: 'บอทเทรดอัตโนมัติ 24/7 & ML/RL Studio', f5_d: 'รันบอทแยกโปรเซสคุมผ่าน Bot Fleet พร้อมโมเดล HMM Regime, GARCH Volatility, K-Means และหน้าต่างเทรนโมเดล AI ในตัว',
+          f6_t: 'คู่มือให้ AI ช่วยเขียน Indicator & Strategy', f6_d: 'มีสเปกและ Prompt สำเร็จรูป 9 ภาษา ให้ ChatGPT, Claude หรือ Gemini สร้าง Indicator (.ts) และ Strategy (.py) พร้อมใช้งานได้ทันที',
+          vid_kicker: 'วิดีโอสอนการใช้งาน', vid_title: 'เรียนรู้ QuantDeck ผ่าน YouTube', vid_sub: 'คลิปแนะนำตั้งแต่การติดตั้ง การให้ AI สร้าง Indicator/Strategy ไปจนถึงการรันระบบจริง',
+          v1_t: 'ให้ AI สร้าง Custom Indicator (ไม่ต้องเขียนโค้ด)', v1_d: 'ใช้ไฟล์ custom_indy.md คู่กับ No-Code Prompt ให้ AI สร้างอินดิเคเตอร์ TypeScript แล้วกด Scan ใช้งานบนชาร์ตทันที',
+          v2_t: 'สร้างและทดสอบ Strategy Python ด้วย AI', v2_d: 'สร้างกลยุทธ์แบบ Zero-Lookahead พร้อม ATR SL/TP, Optuna Optimization และรองรับ News Guard ในไม่กี่นาที',
+          v3_t: 'เพลย์ลิสต์และคลิปอัปเดตฟีเจอร์ทั้งหมด', v3_d: 'ติดตามคลิปสอน Multi-Chart, การตั้ง Stepped-SL และแนวทางพัฒนาระบบเทรดได้ที่ช่อง @QuantDeck',
+          watch_yt: 'ดูวิดีโอบน YouTube ↗', open_channel: 'ไปที่ช่อง @QuantDeck ↗',
+          price_kicker: 'แพ็กเกจและสิทธิ์การใช้งาน (USD)', price_title: 'เลือกแพ็กเกจที่เหมาะกับสไตล์การเทรด (USD)', price_sub: 'ติดตั้งใหม่รับสิทธิ์ทดลองใช้ Hybrid Trial 14 วันทันที อัปเกรดเป็นสกุลเงิน USD ด้วย Hardware Machine ID',
+          t_free_sub: 'ดูกราฟและข้อมูลพื้นฐาน', t_trial_sub: 'เปิดให้อัตโนมัติเมื่อติดตั้ง', t_pro_p: 'แพ็กเกจ USD', t_pro_sub: 'เทรดมือเต็มระบบ + Backtest/Optuna (USD)', t_prem_p: 'USD Full Suite', t_prem_sub: 'บอท 24/7 + ทีมช่วยปรับจูนโค้ด (USD)',
+          t_btn_free: 'ดาวน์โหลดฟรี', t_btn_trial: 'เริ่มทดลองใช้ 14 วัน', t_btn_upgrade: 'ดูราคา USD & อัปเกรด Pro ↗', t_btn_prem: 'ดูราคา USD & อัปเกรด Premium ↗',
+          tf_1: '✔ Yahoo, MT5 และ Local Tick', tf_2: '✔ Multi-Chart และเครื่องมือวาด 70+', tf_3: '🔒 โบรกเกอร์เสริม (cTrader / SFX)', tf_4: '🔒 Custom TS / ML Indicators', tf_5: '🔒 Backtester และ Live Bot 24/7',
+          tt_1: '✔ โบรกเกอร์เสริมทั้งหมด', tt_2: '✔ Custom TS / ML Indicators', tt_3: '✔ เทรดบนกราฟ & Execution HUD', tt_4: '✔ Stepped SL & Multi-TP', tt_5: '🔒 Backtester และ Live Bot 24/7',
+          tp_1: '✔ ทุกฟีเจอร์ใน Trial (ไม่จำกัดวัน)', tp_2: '✔ Visual Strategy Backtester', tp_3: '✔ Optuna Parameter Optimizer', tp_4: '✔ AI Copilot Studio & Vision Lab', tp_5: '🔒 ระบบบอทอัตโนมัติ 24/7',
+          tx_1: '✔ ทุกฟีเจอร์ใน Pro (ถาวร)', tx_2: '✔ บอทเทรดอัตโนมัติ 24/7 Fleet', tx_3: '✔ Multi-Symbol External Runners', tx_4: '✔ ปรับจูน Backend และอัลกอริทึม', tx_5: '✔ ดูแลและซัพพอร์ตพิเศษ 6 เดือน',
+          pay_card_h: '💳 บัตรเครดิต / Apple Pay / PayPal (USD)', pay_card_d: 'ชำระเป็นสกุล USD ผ่าน <a href="https://buymeacoffee.com/quantdeck" target="_blank" rel="noopener noreferrer" style="color:var(--accent); font-weight:700;">buymeacoffee.com/quantdeck</a> พร้อมระบุ <strong>Machine ID</strong> และอีเมลในโน้ต',
+          pay_usdt_h: '🪙 USDT (Crypto อ้างอิง USD)', pay_usdt_d: 'ชำระด้วย USDT (TRC-20 / BEP-20 / Arbitrum) ผ่าน <a href="https://discord.gg/qRmMWjcTE" target="_blank" rel="noopener noreferrer" style="color:var(--accent); font-weight:700;">Discord Ticket</a> และแจ้ง TXID + Machine ID เพื่อรับ Key',
+          dl_kicker: 'ดาวน์โหลดสำหรับ WINDOWS PC', dl_title: 'ดาวน์โหลดไฟล์ตรงจาก GitHub Release', dl_sub: 'ไฟล์ติดตั้งทางการจาก GitHub Releases พร้อมไฟล์ SHA256SUMS.txt สำหรับตรวจสอบความถูกต้อง',
+          dl_exe_h: '1. ตัวติดตั้ง Standalone Setup (.exe) — แนะนำ', dl_exe_d: 'ไฟล์ติดตั้งสำหรับ Windows 10/11 x64 (~5.9 MB) ตรวจสอบ Python 3.12 และสร้างทางลัดให้พร้อมใช้งานในคลิกเดียว',
+          com_kicker: 'คอมมูนิตี้และคู่มือ AI', com_title: 'เข้าร่วมกลุ่มเทรดเดอร์และนักพัฒนาบน Discord', com_sub: 'สอบถามปัญหาการใช้งาน แชร์อินดิเคเตอร์/กลยุทธ์ โหลดคู่มือ AI หรือเปิดตั๋วขอรับ License Key'
+        },
+        zh: {
+          nav_features: '核心功能', nav_videos: '视频教程', nav_pricing: '价格方案 (USD)', nav_download: '下载', nav_community: '社区', nav_get_exe: '⬇ 下载 .exe',
+          hero_title: '机构级图表、策略回测与 <span class="gradient-text">多券商自动交易</span>',
+          hero_sub: '在一个高速桌面终端同时连接 MT5、cTrader 和 SimpleFX。内置 70+ 画线工具、向量化回测与 Optuna 优化，以及 24/7 实盘机器人。',
+          cta_download_exe: '⬇ 下载 QuantDeck 安装包 (.exe)', cta_discord: '💬 加入 Discord 社区', cta_youtube: '▶ 观看 YouTube 教程', cta_cloudflare: '🌐 Cloudflare 门户', hero_trial: '内置 14 天免费试用',
+          feat_kicker: '核心能力', feat_title: '为专业交易员与量化开发者打造', feat_sub: '基于 Python + TypeScript 与原生 C/C++ (.pyd) 加速，全本地运行，数据与密钥完全掌控。',
+          f1_t: '多券商同步交易执行', f1_d: '同屏连接 MT5、cTrader Open API 与 SimpleFX，每个图表槽位独立隔离行情与下单通道。',
+          f2_t: '多图表布局与 70+ 专业工具', f2_d: '支持 1×1 至 4×1 网格、十字线与时间轴同步、对比叠加模式、斐波那契、成交量分布与盈亏标尺。',
+          f3_t: '图表下单 HUD 与智能风控', f3_d: '一键买卖 HUD、图表直接拖拽止损止盈、阶梯追踪止损、分批止盈与财经新闻风控保护。',
+          f4_t: '高速向量化回测与 Optuna 优化', f4_d: '真实 Bid/Ask Tick 模拟、MT5 风格深度统计报表、分日/分时段盈亏分析及 HTML/CSV/JSON 导出。',
+          f5_t: '24/7 实盘机器人矩阵与 ML/RL 工作室', f5_d: '独立后台进程托管、Bot Fleet 实时监控、内置 HMM/GARCH/K-Means 模型及浮动训练窗口。',
+          f6_t: 'AI 零代码指标与策略蓝图', f6_d: '附带官方 SDK 规范与 9 国语言提示词，让 ChatGPT / Claude / Gemini 秒级生成可用指标与策略。',
+          vid_kicker: '视频指南', vid_title: '在 YouTube 学习 QuantDeck', vid_sub: '涵盖安装配置、AI 辅助编写指标与策略以及实盘自动化的完整视频教程。',
+          v1_t: '用 AI 零代码构建自定义指标', v1_d: '结合 custom_indy.md 与无代码提示词生成 TypeScript 指标并即时扫描加载。',
+          v2_t: '用 AI 创建并回测 Python 策略', v2_d: '几分钟内生成无未来函数、支持 ATR 止损止盈与 Optuna 优化的量化策略。',
+          v3_t: 'QuantDeck 完整视频播放列表', v3_d: '订阅 @QuantDeck 频道获取新版本演示与高级交易工作流教程。',
+          watch_yt: '在 YouTube 观看 ↗', open_channel: '访问 @QuantDeck 频道 ↗',
+          price_kicker: 'USD 授权方案', price_title: '适合不同阶段的授权套餐 (USD)', price_sub: '全新安装即享 14 天混合试用。随时使用您的硬件 Machine ID 以美元升级。',
+          t_free_sub: '基础图表与行情', t_trial_sub: '首次启动自动开启', t_pro_p: 'USD 套餐', t_pro_sub: '完整手动交易 + 量化回测 (USD)', t_prem_p: 'USD 全功能版', t_prem_sub: '24/7 机器人矩阵 + 专属支持 (USD)',
+          t_btn_free: '免费下载', t_btn_trial: '开始 14 天试用', t_btn_upgrade: '查看 USD 价格并升级 ↗', t_btn_prem: '查看 USD 价格并获取 Premium ↗',
+          tf_1: '✔ Yahoo、MT5 与本地 Tick', tf_2: '✔ 多图表与 70+ 画线工具', tf_3: '🔒 扩展券商 (cTrader / SFX)', tf_4: '🔒 自定义 TS / ML 指标', tf_5: '🔒 回测引擎与 24/7 实盘机器人',
+          tt_1: '✔ 全部扩展券商数据源', tt_2: '✔ 自定义 TS / ML 指标', tt_3: '✔ 图表下单与执行 HUD', tt_4: '✔ 阶梯止损与分批止盈', tt_5: '🔒 回测引擎与 24/7 实盘机器人',
+          tp_1: '✔ 包含试用版全部功能（永久）', tp_2: '✔ 可视化策略回测引擎', tp_3: '✔ Optuna 参数优化器', tp_4: '✔ AI Copilot 与视觉分析', tp_5: '🔒 24/7 实盘机器人矩阵',
+          tx_1: '✔ 包含 Pro 全部功能（永久）', tx_2: '✔ 24/7 自动实盘机器人矩阵', tx_3: '✔ 多品种外部独立运行器', tx_4: '✔ 专属后端与算法定制', tx_5: '✔ 6 个月专属技术支持',
+          pay_card_h: '💳 信用卡 / Apple Pay / PayPal (USD)', pay_card_d: '通过 <a href="https://buymeacoffee.com/quantdeck" target="_blank" rel="noopener noreferrer" style="color:var(--accent); font-weight:700;">buymeacoffee.com/quantdeck</a> 以 USD 结算，并在备注填写 <strong>Machine ID</strong> 与邮箱。',
+          pay_usdt_h: '🪙 USDT（美元锚定稳定币）', pay_usdt_d: '通过 <a href="https://discord.gg/qRmMWjcTE" target="_blank" rel="noopener noreferrer" style="color:var(--accent); font-weight:700;">Discord 工单</a> 使用 USDT (TRC-20 / BEP-20 / Arbitrum) 支付并提交 TXID 与 Machine ID。',
+          dl_kicker: 'WINDOWS 桌面版下载', dl_title: '从 GitHub 官方发布页下载与校验', dl_sub: '直接从 GitHub Releases 获取安装包并提供 SHA-256 校验文件。',
+          dl_exe_h: '1. 独立安装程序 (.exe) — 推荐', dl_exe_d: 'Windows 10/11 x64 一键安装与启动器 (~5.9 MB)，自动检测 Python 3.12 并创建快捷方式。',
+          com_kicker: '社区与 AI 蓝图', com_title: '加入 Discord 交易员与量化开发者社区', com_sub: '获取快速技术支持、分享自定义指标与策略、下载 AI 提示词或申请许可证激活。'
+        },
+        ja: {
+          nav_features: '主な機能', nav_videos: '動画ガイド', nav_pricing: '料金 (USD)', nav_download: 'ダウンロード', nav_community: 'コミュニティ', nav_get_exe: '⬇ .exe 取得',
+          hero_title: '機関投資家レベルのチャート・バックテスト・<span class="gradient-text">マルチブローカー自動売買</span>',
+          hero_sub: 'MT5、cTrader、SimpleFX を1つの高速デスクトップ環境で同時接続。70種類以上の描画ツール、高速バックテスト＋Optuna最適化、24時間稼働ボットを搭載。',
+          cta_download_exe: '⬇ QuantDeck Setup (.exe) をダウンロード', cta_discord: '💬 Discord に参加', cta_youtube: '▶ YouTube で視聴', cta_cloudflare: '🌐 Cloudflare ポータル', hero_trial: '14日間無料トライアル内蔵',
+          feat_kicker: 'コア機能', feat_title: '本格トレーダーとクオンツのための統合環境', feat_sub: 'Python + TypeScript と C/C++ (.pyd) ネイティブ高速化により、クラウド依存なしの完全ローカル実行を実現。',
+          f1_t: 'マルチブローカー同時執行', f1_d: 'MT5、cTrader Open API、SimpleFX を並列接続。各チャート枠ごとにフィードと注文ルートを分離します。',
+          f2_t: 'マルチチャート＆70+ 描画ツール', f2_d: '1×1〜4×1 レイアウト、時間軸・クロスヘア同期、比較オーバーレイ、フィボナッチ、出来高プロファイル、損益ルーラーを搭載。',
+          f3_t: 'チャートHUD＆スマート注文管理', f3_d: 'ワンクリック売買、チャート上での SL/TP ドラッグ変更、段階的トレーリングSL、分割利確、経済指標ニュースガード対応。',
+          f4_t: '高速バックテスト＆Optuna最適化', f4_d: '実 Bid/Ask ティック検証、MT5準拠の統計分析、曜日・時間帯別損益チャート、HTML/CSV/JSON レポート出力。',
+          f5_t: '24/7 ライブボット＆ML/RL スタジオ', f5_d: '独立プロセスでの自動売買管理（Bot Fleet）、HMM・GARCH・K-Means モデルと学習ウィンドウを標準搭載。',
+          f6_t: 'AI ブループリント（ノーコード開発）', f6_d: '9言語対応のAI仕様書とプロンプトを同梱し、ChatGPT等でカスタム指標(.ts)や戦略(.py)を即座に生成可能。',
+          vid_kicker: '動画チュートリアル', vid_title: 'YouTube で QuantDeck を学ぶ', vid_sub: '初期設定からAIによるインジケーター・戦略作成、自動売買までステップ形式で解説。',
+          v1_t: 'AI でカスタムインジケーター作成（ノーコード）', v1_d: 'custom_indy.md とノーコードプロンプトで TypeScript 指標を生成し即座にチャートへ反映。',
+          v2_t: 'AI で Python 戦略を作成＆バックテスト', v2_d: 'リペイントなし・ATR損益管理・Optuna対応の戦略を数分で構築できます。',
+          v3_t: 'QuantDeck 公式チャンネル＆再生リスト', v3_d: '新機能レビュー、マルチチャート運用、段階的SLの設定動画を @QuantDeck で公開中。',
+          watch_yt: 'YouTube で見る ↗', open_channel: '@QuantDeck チャンネルへ ↗',
+          price_kicker: 'USD ライセンスプラン', price_title: '用途に合わせた料金プラン (USD)', price_sub: '初回起動時に14日間のハイブリッドトライアルが自動開始。Machine ID を使っていつでも USD でアップグレード可能。',
+          t_free_sub: '基本チャート・データ', t_trial_sub: '初回起動時に自動有効化', t_pro_p: 'USD プラン', t_pro_sub: '裁量取引＋定量バックテスト (USD)', t_prem_p: 'USD フルスイート', t_prem_sub: '24時間ボット＋カスタム支援 (USD)',
+          t_btn_free: '無料ダウンロード', t_btn_trial: '14日間トライアル開始', t_btn_upgrade: 'USD 価格を確認・Pro 取得 ↗', t_btn_prem: 'USD 価格を確認・Premium 取得 ↗',
+          tf_1: '✔ Yahoo, MT5, ローカルTick', tf_2: '✔ マルチチャート＆70+描画ツール', tf_3: '🔒 拡張ブローカー (cTrader / SFX)', tf_4: '🔒 カスタム TS / ML 指標', tf_5: '🔒 バックテスト＆24/7 自動ボット',
+          tt_1: '✔ 全拡張ブローカー接続', tt_2: '✔ カスタム TS / ML 指標', tt_3: '✔ チャート売買＆実行 HUD', tt_4: '✔ 段階的SL＆分割TPルール', tt_5: '🔒 バックテスト＆24/7 自動ボット',
+          tp_1: '✔ Trial の全機能（無期限）', tp_2: '✔ ビジュアル戦略バックテスト', tp_3: '✔ Optuna パラメータ最適化', tp_4: '✔ AI Copilot ＆ ビジョン解析', tp_5: '🔒 24/7 ライブボット Fleet',
+          tx_1: '✔ Pro の全機能（永久ライセンス）', tx_2: '✔ 24/7 自動売買ボット Fleet', tx_3: '✔ マルチ銘柄外部ランナー', tx_4: '✔ 専用バックエンド＆カスタム', tx_5: '✔ アルゴリズム開発支援（6ヶ月）',
+          pay_card_h: '💳 クレジットカード / Apple Pay / PayPal (USD)', pay_card_d: '<a href="https://buymeacoffee.com/quantdeck" target="_blank" rel="noopener noreferrer" style="color:var(--accent); font-weight:700;">buymeacoffee.com/quantdeck</a> より USD で決済し、備考欄に <strong>Machine ID</strong> とメールをご記入ください。',
+          pay_usdt_h: '🪙 USDT（USD連動暗号資産）', pay_usdt_d: '<a href="https://discord.gg/qRmMWjcTE" target="_blank" rel="noopener noreferrer" style="color:var(--accent); font-weight:700;">Discord チケット</a> にて USDT (TRC-20 / BEP-20 / Arbitrum) で送金し、TXID と Machine ID をお知らせください。',
+          dl_kicker: 'WINDOWS デスクトップ版', dl_title: 'GitHub 公式リリースからダウンロード', dl_sub: 'GitHub Releases から直接配信。SHA-256 ハッシュによる改ざん検証に対応しています。',
+          dl_exe_h: '1. スタンドアロンインストーラー (.exe) — 推奨', dl_exe_d: 'Windows 10/11 x64 対応 (~5.9 MB)。Python 3.12 を自動確認しショートカットを作成して起動します。',
+          com_kicker: 'コミュニティ＆AIブループリント', com_title: 'Discord でトレーダー・開発者と交流', com_sub: '技術サポート、自作インジケーター・戦略の共有、AI 仕様書の取得やライセンス発行に対応。'
+        },
+        ko: {
+          nav_features: '핵심 기능', nav_videos: '영상 가이드', nav_pricing: '요금제 (USD)', nav_download: '다운로드', nav_community: '커뮤니티', nav_get_exe: '⬇ .exe 다운로드',
+          hero_title: '기관급 차트, 백테스트 및 <span class="gradient-text">멀티 브로커 자동매매</span>',
+          hero_sub: 'MT5, cTrader, SimpleFX를 하나의 초고속 데스크톱에서 동시에 연결하세요. 70+ 드로잉 툴, 벡터 백테스트 + Optuna 최적화, 24/7 라이브 봇을 지원합니다.',
+          cta_download_exe: '⬇ QuantDeck 설치 파일 (.exe) 다운로드', cta_discord: '💬 Discord 참여하기', cta_youtube: '▶ YouTube 시청', cta_cloudflare: '🌐 Cloudflare 포털', hero_trial: '14일 무료 체험 기본 탑재',
+          feat_kicker: '핵심 기능', feat_title: '진지한 트레이더와 퀀트를 위한 모든 도구', feat_sub: 'Python + TypeScript와 C/C++ (.pyd) 네이티브 가속으로 내 PC에서 안전하게 로컬 실행됩니다.',
+          f1_t: '멀티 브로커 동시 주문 실행', f1_d: 'MT5, cTrader Open API, SimpleFX를 한 화면에서 실행하며 차트 슬롯별로 주문과 시세를 완벽히 분리합니다.',
+          f2_t: '멀티 차트 & 70+ 전문가용 툴', f2_d: '1×1~4×1 그리드, 크로스헤어·시간축 동기화, 비교 오버레이, 피보나치, 매물대(Volume Profile), 손익 눈금자를 제공합니다.',
+          f3_t: '차트 HUD & 스마트 자동 청산', f3_d: '원클릭 매수/매도 HUD, 캔들 위 SL/TP 드래그 수정, 단계별 트레일링 SL, 분할 익절 및 뉴스 가드를 지원합니다.',
+          f4_t: '초고속 백테스터 & Optuna 최적화', f4_d: '실제 Bid/Ask 틱 시뮬레이션, MT5 스타일 통계, 요일/시간대별 손익 분석 및 HTML/CSV/JSON 리포트를 생성합니다.',
+          f5_t: '24/7 라이브 봇 플릿 & ML/RL 스튜디오', f5_d: '자율 백그라운드 봇 실행 및 실시간 모니터링, 내장 HMM/GARCH/K-Means 모델과 학습 창을 제공합니다.',
+          f6_t: 'AI 블루프린트 (노코드 지표/전략)', f6_d: '공식 AI 규격서와 9개 언어 프롬프트를 제공하여 ChatGPT/Claude/Gemini로 지표와 전략을 즉시 생성할 수 있습니다.',
+          vid_kicker: '동영상 튜토리얼', vid_title: 'YouTube에서 QuantDeck 배우기', vid_sub: '설치부터 AI 기반 커스텀 지표·전략 제작, 실전 자동매매까지 단계별로 확인하세요.',
+          v1_t: 'AI로 커스텀 지표 만들기 (노코드)', v1_d: 'custom_indy.md와 노코드 프롬프트로 TypeScript 지표를 생성하고 차트에 즉시 적용하세요.',
+          v2_t: 'AI로 Python 전략 생성 및 백테스트', v2_d: '미래참조 없는 Zero-Lookahead 전략과 ATR 손절/익절, Optuna 최적화를 몇 분 만에 완성하세요.',
+          v3_t: 'QuantDeck 전체 재생목록 & 기능 가이드', v3_d: '@QuantDeck 채널에서 신규 릴리스 안내와 멀티 차트 활용법을 확인하세요.',
+          watch_yt: 'YouTube에서 보기 ↗', open_channel: '@QuantDeck 채널 방문 ↗',
+          price_kicker: 'USD 라이선스 패키지', price_title: '모든 단계에 맞는 유연한 요금제 (USD)', price_sub: '최초 설치 시 14일 하이브리드 체험판이 자동 활성화됩니다. Hardware Machine ID로 언제든 USD 결제로 업그레이드하세요.',
+          t_free_sub: '기본 차트 및 데이터', t_trial_sub: '최초 실행 시 자동 활성화', t_pro_p: 'USD 패키지', t_pro_sub: '수동 매매 + 퀀트 백테스트 (USD)', t_prem_p: 'USD 풀 스위트', t_prem_sub: '24/7 봇 플릿 + 맞춤 지원 (USD)',
+          t_btn_free: '무료 다운로드', t_btn_trial: '14일 체험 시작', t_btn_upgrade: 'USD 가격 확인 & Pro 업그레이드 ↗', t_btn_prem: 'USD 가격 확인 & Premium 구매 ↗',
+          tf_1: '✔ Yahoo, MT5 & 로컬 틱', tf_2: '✔ 멀티 차트 & 70+ 드로잉 툴', tf_3: '🔒 확장 브로커 (cTrader / SFX)', tf_4: '🔒 커스텀 TS / ML 지표', tf_5: '🔒 백테스터 & 24/7 라이브 봇',
+          tt_1: '✔ 모든 확장 브로커 연동', tt_2: '✔ 커스텀 TS / ML 지표', tt_3: '✔ 차트 매매 & 실행 HUD', tt_4: '✔ 단계별 SL & 분할 TP', tt_5: '🔒 백테스터 & 24/7 라이브 봇',
+          tp_1: '✔ Trial의 모든 기능 (무제한)', tp_2: '✔ 비주얼 전략 백테스터', tp_3: '✔ Optuna 파라미터 최적화', tp_4: '✔ AI Copilot 스튜디오 & 비전', tp_5: '🔒 24/7 라이브 봇 플릿 엔진',
+          tx_1: '✔ Pro의 모든 기능 (평생 소장)', tx_2: '✔ 24/7 자동 라이브 봇 플릿', tx_3: '✔ 멀티 심볼 외부 러너', tx_4: '✔ 전용 백엔드 & 커스텀', tx_5: '✔ 알고리즘 지원 (6개월)',
+          pay_card_h: '💳 카드 / Apple Pay / PayPal (USD)', pay_card_d: '<a href="https://buymeacoffee.com/quantdeck" target="_blank" rel="noopener noreferrer" style="color:var(--accent); font-weight:700;">buymeacoffee.com/quantdeck</a>에서 USD로 결제 후 메모에 <strong>Machine ID</strong>와 이메일을 남겨주세요.',
+          pay_usdt_h: '🪙 USDT (USD 연동 암호화폐)', pay_usdt_d: '<a href="https://discord.gg/qRmMWjcTE" target="_blank" rel="noopener noreferrer" style="color:var(--accent); font-weight:700;">Discord 티켓</a>을 통해 USDT (TRC-20 / BEP-20 / Arbitrum)로 결제하고 TXID + Machine ID를 제출하세요.',
+          dl_kicker: 'WINDOWS 데스크톱 릴리스', dl_title: 'GitHub에서 다운로드 및 무결성 검증', dl_sub: '공식 GitHub Releases에서 직접 제공되며 SHA-256 검증을 지원합니다.',
+          dl_exe_h: '1. 독립 실행형 설치 파일 (.exe) — 권장', dl_exe_d: 'Windows 10/11 x64용 통합 설치 프로그램(~5.9 MB)으로 Python 3.12 확인 및 바로가기 생성을 자동 처리합니다.',
+          com_kicker: '커뮤니티 & AI 블루프린트', com_title: 'Discord에서 트레이더 및 퀀트 개발자와 함께하세요', com_sub: '빠른 기술 지원, 커스텀 지표/전략 공유, AI 프롬프트 규격 다운로드 및 라이선스 발급을 지원합니다.'
+        },
+        vi: {
+          nav_features: 'Tính năng', nav_videos: 'Video', nav_pricing: 'Bảng giá (USD)', nav_download: 'Tải xuống', nav_community: 'Cộng đồng', nav_get_exe: '⬇ Tải .exe',
+          hero_title: 'Biểu đồ Chuyên nghiệp, Backtest & <span class="gradient-text">Tự động hóa Đa sàn</span>',
+          hero_sub: 'Kết nối đồng thời MT5, cTrader và SimpleFX trên một ứng dụng desktop siêu nhanh. Tích hợp 70+ công cụ vẽ, backtest vector + Optuna và bot chạy 24/7.',
+          cta_download_exe: '⬇ Tải QuantDeck Setup (.exe)', cta_discord: '💬 Tham gia Discord', cta_youtube: '▶ Xem trên YouTube', cta_cloudflare: '🌐 Cổng Cloudflare', hero_trial: 'Tích hợp 14 ngày dùng thử',
+          feat_kicker: 'TÍNH NĂNG CỐT LÕI', feat_title: 'Mọi công cụ Trader & Quant cần', feat_sub: 'Xây dựng bằng Python + TypeScript cùng tăng tốc C/C++ (.pyd), chạy hoàn toàn trên máy cá nhân của bạn.',
+          f1_t: 'Thực thi đa sàn đồng thời', f1_d: 'Giao dịch MT5, cTrader Open API và SimpleFX song song với luồng dữ liệu và lệnh tách biệt cho từng biểu đồ.',
+          f2_t: 'Đa biểu đồ & 70+ Công cụ vẽ', f2_d: 'Bố cục lưới 1×1 đến 4×1 đồng bộ thước ngắm & trục thời gian, chế độ So sánh, Fibonacci, Volume Profile và Thước đo PnL.',
+          f3_t: 'HUD Giao dịch & Quản lý lệnh thông minh', f3_d: 'Đặt lệnh 1-Click, kéo thả SL/TP trực tiếp trên nến, Stepped Trailing SL, chia nhiều mức TP và News Guard tránh tin mạnh.',
+          f4_t: 'Backtest Tốc độ cao & Optuna', f4_d: 'Mô phỏng Bid/Ask từ dữ liệu Tick thật, thống kê chi tiết chuẩn MT5, phân tích theo ngày/giờ và xuất báo cáo HTML/CSV/JSON.',
+          f5_t: 'Bot Live 24/7 & ML/RL Studio', f5_d: 'Vận hành bot tự động qua Bot Fleet, tích hợp mô hình HMM, GARCH, K-Means và cửa sổ huấn luyện mô hình AI trực tiếp.',
+          f6_t: 'Bản thiết kế AI (No-Code)', f6_d: 'Cung cấp đặc tả SDK và prompt 9 ngôn ngữ giúp ChatGPT, Claude hoặc Gemini tạo chỉ báo (.ts) và chiến lược (.py) tức thì.',
+          vid_kicker: 'VIDEO HƯỚNG DẪN', vid_title: 'Học QuantDeck trên YouTube', vid_sub: 'Hướng dẫn từng bước từ cài đặt, tạo chỉ báo/chiến lược bằng AI đến vận hành bot tự động.',
+          v1_t: 'Tạo Chỉ báo Tùy chỉnh bằng AI (No-Code)', v1_d: 'Dùng custom_indy.md và Prompt No-Code để AI viết chỉ báo TypeScript và quét trực tiếp vào biểu đồ.',
+          v2_t: 'Tạo & Backtest Chiến lược Python với AI', v2_d: 'Tạo chiến lược Zero-Lookahead kèm ATR SL/TP, tối ưu Optuna và tương thích News Guard chỉ trong vài phút.',
+          v3_t: 'Danh sách phát & Hướng dẫn đầy đủ', v3_d: 'Đăng ký kênh @QuantDeck để xem hướng dẫn Multi-Chart, Stepped-SL và các bản cập nhật mới.',
+          watch_yt: 'Xem trên YouTube ↗', open_channel: 'Đến kênh @QuantDeck ↗',
+          price_kicker: 'GÓI BẢN QUYỀN (USD)', price_title: 'Các gói linh hoạt theo nhu cầu (USD)', price_sub: 'Mỗi cài đặt mới đều có sẵn 14 ngày Hybrid Trial. Nâng cấp bằng USD bất cứ lúc nào qua Hardware Machine ID.',
+          t_free_sub: 'Biểu đồ & dữ liệu cơ bản', t_trial_sub: 'Tự động kích hoạt lần đầu', t_pro_p: 'Gói USD', t_pro_sub: 'Giao dịch tay + Backtest Quant (USD)', t_prem_p: 'USD Full Suite', t_prem_sub: 'Bot 24/7 + Hỗ trợ riêng (USD)',
+          t_btn_free: 'Tải miễn phí', t_btn_trial: 'Dùng thử 14 ngày', t_btn_upgrade: 'Xem giá USD & Nâng cấp Pro ↗', t_btn_prem: 'Xem giá USD & Mua Premium ↗',
+          tf_1: '✔ Yahoo, MT5 & Tick nội bộ', tf_2: '✔ Đa biểu đồ & 70+ Công cụ vẽ', tf_3: '🔒 Sàn mở rộng (cTrader / SFX)', tf_4: '🔒 Chỉ báo TS / ML tùy chỉnh', tf_5: '🔒 Backtester & Bot Live 24/7',
+          tt_1: '✔ Tất cả nguồn sàn mở rộng', tt_2: '✔ Chỉ báo TS / ML tùy chỉnh', tt_3: '✔ Giao dịch trên biểu đồ & HUD', tt_4: '✔ Stepped SL & Chia nhiều TP', tt_5: '🔒 Backtester & Bot Live 24/7',
+          tp_1: '✔ Mọi tính năng Trial (Không giới hạn)', tp_2: '✔ Backtester chiến lược trực quan', tp_3: '✔ Bộ tối ưu tham số Optuna', tp_4: '✔ AI Copilot Studio & Vision', tp_5: '🔒 Hệ thống Bot Live 24/7',
+          tx_1: '✔ Mọi tính năng Pro (Trọn đời)', tx_2: '✔ Đội Bot Live tự động 24/7', tx_3: '✔ Bộ chạy đa mã độc lập', tx_4: '✔ Tùy chỉnh Backend & Thuật toán', tx_5: '✔ Hỗ trợ kỹ thuật riêng (6 tháng)',
+          pay_card_h: '💳 Thẻ / Apple Pay / PayPal (USD)', pay_card_d: 'Thanh toán bằng USD qua <a href="https://buymeacoffee.com/quantdeck" target="_blank" rel="noopener noreferrer" style="color:var(--accent); font-weight:700;">buymeacoffee.com/quantdeck</a> và ghi rõ <strong>Machine ID</strong> + email.',
+          pay_usdt_h: '🪙 USDT (Tiền mã hóa neo USD)', pay_usdt_d: 'Thanh toán bằng USDT (TRC-20 / BEP-20 / Arbitrum) qua <a href="https://discord.gg/qRmMWjcTE" target="_blank" rel="noopener noreferrer" style="color:var(--accent); font-weight:700;">Discord Ticket</a> kèm TXID + Machine ID.',
+          dl_kicker: 'BẢN CÀI ĐẶT WINDOWS PC', dl_title: 'Tải xuống & Xác thực từ GitHub', dl_sub: 'Tải trực tiếp từ GitHub Releases chính thức kèm mã kiểm tra SHA-256.',
+          dl_exe_h: '1. Bộ cài đặt Standalone (.exe) — Khuyên dùng', dl_exe_d: 'Trình cài đặt Windows 10/11 x64 (~5.9 MB), tự kiểm tra Python 3.12 và tạo lối tắt.',
+          com_kicker: 'CỘNG ĐỒNG & TÀI LIỆU AI', com_title: 'Tham gia cộng đồng Trader & Quant trên Discord', com_sub: 'Nhận hỗ trợ nhanh, chia sẻ chỉ báo/chiến lược, tải prompt AI hoặc kích hoạt bản quyền.'
+        },
+        es: {
+          nav_features: 'Funciones', nav_videos: 'Videos', nav_pricing: 'Precios (USD)', nav_download: 'Descargar', nav_community: 'Comunidad', nav_get_exe: '⬇ Descargar .exe',
+          hero_title: 'Gráficos Institucionales, Backtesting y <span class="gradient-text">Automatización Multi-Broker</span>',
+          hero_sub: 'Conecta MT5, cTrader y SimpleFX simultáneamente en una estación de escritorio ultrarrápida. 70+ herramientas de dibujo, backtest vectorizado con Optuna y bots 24/7.',
+          cta_download_exe: '⬇ Descargar QuantDeck Setup (.exe)', cta_discord: '💬 Unirse a Discord', cta_youtube: '▶ Ver en YouTube', cta_cloudflare: '🌐 Portal Cloudflare', hero_trial: 'Prueba gratuita de 14 días incluida',
+          feat_kicker: 'CAPACIDADES PRINCIPALES', feat_title: 'Todo lo que necesitan Traders y Quants', feat_sub: 'Desarrollado en Python + TypeScript con aceleración nativa C/C++ (.pyd), ejecutándose localmente en tu PC.',
+          f1_t: 'Ejecución Multi-Broker Simultánea', f1_d: 'Opera MT5, cTrader Open API y SimpleFX en paralelo con aislamiento total de feeds y órdenes por gráfico.',
+          f2_t: 'Multi-Gráfico y 70+ Herramientas', f2_d: 'Diseños 1×1 a 4×1 con cursor y escala temporal sincronizados, modo Comparar, Fibonacci, Perfil de Volumen y Regla de PnL.',
+          f3_t: 'HUD de Trading y Automatización', f3_d: 'Compra/Venta en 1 clic, líneas SL/TP arrastrables, Stepped Trailing SL, salidas parciales Multi-TP y News Guard.',
+          f4_t: 'Backtester Vectorizado y Optuna', f4_d: 'Simulación real Bid/Ask por ticks, estadísticas estilo MT5, desglose por día/hora y reportes HTML/CSV/JSON.',
+          f5_t: 'Flota de Bots 24/7 y Estudio ML/RL', f5_d: 'Lanza bots autónomos con monitoreo en vivo, modelos HMM, GARCH, K-Means y ventana flotante de entrenamiento.',
+          f6_t: 'Planos IA (Indicadores y Bots sin Código)', f6_d: 'Incluye especificaciones oficiales y prompts en 9 idiomas para crear indicadores y estrategias con ChatGPT o Claude.',
+          vid_kicker: 'VIDEOTUTORIALES', vid_title: 'Aprende QuantDeck en YouTube', vid_sub: 'Guías paso a paso sobre instalación, creación de indicadores/estrategias con IA y automatización.',
+          v1_t: 'Crea Indicadores con IA (Sin Código)', v1_d: 'Usa custom_indy.md y el prompt No-Code para generar indicadores TypeScript al instante.',
+          v2_t: 'Crea y Prueba Estrategias Python con IA', v2_d: 'Genera estrategias sin lookahead con SL/TP por ATR, Optuna y News Guard en minutos.',
+          v3_t: 'Lista Completa y Guías en YouTube', v3_d: 'Suscríbete a @QuantDeck para ver novedades, flujos Multi-Chart y tutoriales avanzados.',
+          watch_yt: 'Ver en YouTube ↗', open_channel: 'Ir al canal @QuantDeck ↗',
+          price_kicker: 'PAQUETES DE LICENCIA (USD)', price_title: 'Planes Flexibles en USD', price_sub: 'Cada instalación inicia con 14 días de Prueba Híbrida. Actualiza en USD en cualquier momento usando tu Machine ID.',
+          t_free_sub: 'Gráficos y datos básicos', t_trial_sub: 'Activado al primer inicio', t_pro_p: 'Paquete USD', t_pro_sub: 'Trading Manual + Backtesting (USD)', t_prem_p: 'USD Full Suite', t_prem_sub: 'Bots 24/7 + Soporte Dedicado (USD)',
+          t_btn_free: 'Descargar Gratis', t_btn_trial: 'Iniciar Prueba 14 Días', t_btn_upgrade: 'Ver Precio USD y Mejorar ↗', t_btn_prem: 'Ver Precio USD y Obtener Premium ↗',
+          tf_1: '✔ Yahoo, MT5 y Tick Local', tf_2: '✔ Multi-Gráfico y 70+ Herramientas', tf_3: '🔒 Brokers Extendidos (cTrader / SFX)', tf_4: '🔒 Indicadores TS / ML Propios', tf_5: '🔒 Backtester y Bots 24/7',
+          tt_1: '✔ Todos los Brokers Extendidos', tt_2: '✔ Indicadores TS / ML Propios', tt_3: '✔ Trading en Gráfico y HUD', tt_4: '✔ Stepped SL y Multi-TP', tt_5: '🔒 Backtester y Bots 24/7',
+          tp_1: '✔ Todo lo de Trial (Ilimitado)', tp_2: '✔ Backtester Visual de Estrategias', tp_3: '✔ Optimizador Optuna', tp_4: '✔ AI Copilot Studio y Visión', tp_5: '🔒 Flota de Bots en Vivo 24/7',
+          tx_1: '✔ Todo lo de Pro (De por vida)', tx_2: '✔ Flota de Bots Automáticos 24/7', tx_3: '✔ Ejecutores Externos Multi-Símbolo', tx_4: '✔ Backend y Algoritmos a Medida', tx_5: '✔ Soporte Dedicado (6 Meses)',
+          pay_card_h: '💳 Tarjeta / Apple Pay / PayPal (USD)', pay_card_d: 'Paga en USD vía <a href="https://buymeacoffee.com/quantdeck" target="_blank" rel="noopener noreferrer" style="color:var(--accent); font-weight:700;">buymeacoffee.com/quantdeck</a> e incluye tu <strong>Machine ID</strong> + email.',
+          pay_usdt_h: '🪙 USDT (Cripto referenciada al USD)', pay_usdt_d: 'Paga en USDT (TRC-20 / BEP-20 / Arbitrum) abriendo un <a href="https://discord.gg/qRmMWjcTE" target="_blank" rel="noopener noreferrer" style="color:var(--accent); font-weight:700;">Ticket en Discord</a> con tu TXID + Machine ID.',
+          dl_kicker: 'VERSIÓN DE ESCRITORIO WINDOWS', dl_title: 'Descarga y Verifica desde GitHub', dl_sub: 'Binarios oficiales servidos directamente desde GitHub Releases con verificación SHA-256.',
+          dl_exe_h: '1. Instalador Independiente (.exe) — Recomendado', dl_exe_d: 'Instalador para Windows 10/11 x64 (~5.9 MB). Verifica Python 3.12, crea accesos directos e inicia QuantDeck.',
+          com_kicker: 'COMUNIDAD Y PLANOS IA', com_title: 'Únete a Traders y Quants en Discord', com_sub: 'Obtén soporte rápido, comparte indicadores y estrategias, descarga guías IA o solicita tu licencia.'
+        },
+        de: {
+          nav_features: 'Funktionen', nav_videos: 'Videos', nav_pricing: 'Preise (USD)', nav_download: 'Download', nav_community: 'Community', nav_get_exe: '⬇ .exe laden',
+          hero_title: 'Institutionelles Charting, Backtesting & <span class="gradient-text">Multi-Broker-Automation</span>',
+          hero_sub: 'Verbinde MT5, cTrader und SimpleFX gleichzeitig auf einer schnellen Desktop-Workstation. 70+ Zeichenwerkzeuge, vektorisiertes Backtesting mit Optuna und 24/7 Live-Bots.',
+          cta_download_exe: '⬇ QuantDeck Setup (.exe) laden', cta_discord: '💬 Discord beitreten', cta_youtube: '▶ Auf YouTube ansehen', cta_cloudflare: '🌐 Cloudflare-Portal', hero_trial: '14-Tage-Testversion integriert',
+          feat_kicker: 'KERNFUNKTIONEN', feat_title: 'Alles für anspruchsvolle Trader & Quants', feat_sub: 'Entwickelt in Python + TypeScript mit nativer C/C++ (.pyd) Beschleunigung — läuft lokal auf deinem PC.',
+          f1_t: 'Simultane Multi-Broker-Ausführung', f1_d: 'Handle MT5, cTrader Open API und SimpleFX parallel mit strikt isolierten Feeds und Order-Routing pro Chart.',
+          f2_t: 'Multi-Chart & 70+ Werkzeuge', f2_d: 'Flexible 1×1 bis 4×1 Grids mit synchronisiertem Fadenkreuz & Zeitachse, Vergleichsmodus, Fibonacci, Volume Profile und PnL-Lineal.',
+          f3_t: 'Chart-HUD & Smarte Automation', f3_d: '1-Klick-Order-HUD, ziehbare SL/TP-Linien, Stepped Trailing SL, Multi-TP-Teilverkäufe und News Guard.',
+          f4_t: 'Vektorisierter Backtester & Optuna', f4_d: 'Echte Bid/Ask-Tick-Simulation, MT5-Statistiken, Tages-/Stunden-P&L und Export als HTML, CSV und JSON.',
+          f5_t: '24/7 Live-Bot-Flotte & ML/RL Studio', f5_d: 'Autonome Bots mit Echtzeit-Fleet-Monitoring, integriertem HMM-, GARCH- & K-Means-Modell sowie Trainer-Fenster.',
+          f6_t: 'KI-Blueprints (No-Code Indikatoren & Bots)', f6_d: 'Enthält offizielle SDK-Spezifikationen und 9-Sprachen-Prompts für ChatGPT, Claude oder Gemini.',
+          vid_kicker: 'VIDEO-TUTORIALS', vid_title: 'QuantDeck auf YouTube lernen', vid_sub: 'Schritt-für-Schritt-Anleitungen zu Setup, KI-Indikatoren, Python-Strategien und Live-Automation.',
+          v1_t: 'Eigene Indikatoren mit KI bauen (No-Code)', v1_d: 'Nutze custom_indy.md und den No-Code-Prompt, um TypeScript-Indikatoren sofort in QuantDeck zu laden.',
+          v2_t: 'Python-Strategien mit KI erstellen & testen', v2_d: 'Erstelle Lookahead-freie Strategien mit ATR SL/TP, Optuna und News Guard in Minuten.',
+          v3_t: 'Alle QuantDeck-Playlists & Guides', v3_d: 'Abonniere @QuantDeck für Release-Walkthroughs, Multi-Chart-Workflows und Stepped-SL-Guides.',
+          watch_yt: 'Auf YouTube ansehen ↗', open_channel: 'Zum @QuantDeck Kanal ↗',
+          price_kicker: 'USD-LIZENZPAKETE', price_title: 'Flexible Tarife in USD', price_sub: 'Jede Neuinstallation startet mit einer 14-tägigen Hybrid-Testphase. Jederzeit in USD per Machine ID upgraden.',
+          t_free_sub: 'Basis-Charts & Daten', t_trial_sub: 'Beim ersten Start aktiv', t_pro_p: 'USD-Paket', t_pro_sub: 'Manuelles Trading + Backtesting (USD)', t_prem_p: 'USD Full Suite', t_prem_sub: '24/7 Bot-Flotte + Support (USD)',
+          t_btn_free: 'Kostenlos laden', t_btn_trial: '14 Tage testen', t_btn_upgrade: 'USD-Preis ansehen & Pro holen ↗', t_btn_prem: 'USD-Preis ansehen & Premium holen ↗',
+          tf_1: '✔ Yahoo, MT5 & Lokale Ticks', tf_2: '✔ Multi-Chart & 70+ Tools', tf_3: '🔒 Erweiterte Broker (cTrader / SFX)', tf_4: '🔒 Eigene TS / ML Indikatoren', tf_5: '🔒 Backtester & 24/7 Live-Bots',
+          tt_1: '✔ Alle erweiterten Broker', tt_2: '✔ Eigene TS / ML Indikatoren', tt_3: '✔ Chart-Trading & HUD', tt_4: '✔ Stepped SL & Multi-TP', tt_5: '🔒 Backtester & 24/7 Live-Bots',
+          tp_1: '✔ Alles aus Trial (Unbegrenzt)', tp_2: '✔ Visueller Strategie-Backtester', tp_3: '✔ Optuna Parameter-Optimierer', tp_4: '✔ AI Copilot Studio & Vision', tp_5: '🔒 24/7 Live-Bot-Flotte',
+          tx_1: '✔ Alles aus Pro (Lifetime)', tx_2: '✔ 24/7 Automatisierte Bot-Flotte', tx_3: '✔ Multi-Symbol External Runner', tx_4: '✔ Dediziertes Backend & Custom', tx_5: '✔ Algorithmus-Support (6 Monate)',
+          pay_card_h: '💳 Karte / Apple Pay / PayPal (USD)', pay_card_d: 'Bezahle in USD über <a href="https://buymeacoffee.com/quantdeck" target="_blank" rel="noopener noreferrer" style="color:var(--accent); font-weight:700;">buymeacoffee.com/quantdeck</a> und gib deine <strong>Machine ID</strong> + E-Mail an.',
+          pay_usdt_h: '🪙 USDT (USD-gebundene Krypto)', pay_usdt_d: 'Zahle in USDT (TRC-20 / BEP-20 / Arbitrum) über ein <a href="https://discord.gg/qRmMWjcTE" target="_blank" rel="noopener noreferrer" style="color:var(--accent); font-weight:700;">Discord-Ticket</a> mit TXID + Machine ID.',
+          dl_kicker: 'WINDOWS DESKTOP-RELEASE', dl_title: 'Direkt von GitHub laden & prüfen', dl_sub: 'Offizielle Binärdateien direkt von GitHub Releases inklusive SHA-256-Prüfsummen.',
+          dl_exe_h: '1. Standalone-Setup (.exe) — Empfohlen', dl_exe_d: 'Eigenständiger Windows 10/11 x64 Installer (~5.9 MB). Prüft Python 3.12 automatisch und erstellt Verknüpfungen.',
+          com_kicker: 'COMMUNITY & KI-BLUEPRINTS', com_title: 'Tritt Tradern & Quants auf Discord bei', com_sub: 'Schneller Support, Austausch von Indikatoren & Strategien, KI-Prompts oder Lizenzaktivierung.'
+        },
+        ar: {
+          nav_features: 'المميزات', nav_videos: 'الفيديوهات', nav_pricing: 'الأسعار (USD)', nav_download: 'التحميل', nav_community: 'المجتمع', nav_get_exe: '⬇ تحميل .exe',
+          hero_title: 'رسوم بيانية احترافية، اختبار خلفي و<span class="gradient-text">أتمتة متعددة الوسطاء</span>',
+          hero_sub: 'اتصل بـ MT5 و cTrader و SimpleFX في آنٍ واحد على محطة عمل سطح مكتب فائقة السرعة. أكثر من 70 أداة رسم، اختبار خلفي مع Optuna، وبوتات تداول 24/7.',
+          cta_download_exe: '⬇ تحميل QuantDeck Setup (.exe)', cta_discord: '💬 انضم إلى Discord', cta_youtube: '▶ شاهد على YouTube', cta_cloudflare: '🌐 بوابة Cloudflare', hero_trial: 'تجربة مجانية مدمجة لمدة 14 يومًا',
+          feat_kicker: 'القدرات الأساسية', feat_title: 'كل ما يحتاجه المتداولون والمطورون الكميون', feat_sub: 'مبني بـ Python + TypeScript مع تسريع C/C++ (.pyd) ويعمل محليًا بالكامل على جهازك.',
+          f1_t: 'تنفيذ متزامن عبر عدة وسطاء', f1_d: 'تداول على MT5 و cTrader Open API و SimpleFX جنبًا إلى جنب مع عزل تام لكل نافذة رسم.',
+          f2_t: 'تخطيط متعدد الرسوم و70+ أداة', f2_d: 'شبكات 1×1 إلى 4×1 مع مزامنة المؤشر والوقت، وضع المقارنة، فيبوناتشي، Volume Profile ومسطرة الأرباح.',
+          f3_t: 'لوحة تداول على الشارت وأتمتة ذكية', f3_d: 'شراء/بيع بنقرة واحدة، سحب خطوط SL/TP مباشرة، وقف خسارة متدرج، إغلاق متعدد الأهداف وحماية الأخبار.',
+          f4_t: 'اختبار خلفي سريع ومحسن Optuna', f4_d: 'محاكاة حقيقية لأسعار Bid/Ask، إحصائيات شاملة بنمط MT5، وتقارير HTML/CSV/JSON فورية.',
+          f5_t: 'أسطول بوتات 24/7 واستوديو ML/RL', f5_d: 'تشغيل بوتات مستقلة مع مراقبة فورية ونماذج HMM و GARCH و K-Means ونافذة تدريب مدمجة.',
+          f6_t: 'مخططات الذكاء الاصطناعي (بدون برمجة)', f6_d: 'مواصفات رسمية وقوالب أوامر بـ 9 لغات لإنشاء مؤشرات واستراتيجيات عبر ChatGPT أو Claude.',
+          vid_kicker: 'شروحات الفيديو', vid_title: 'تعلّم QuantDeck على يوتيوب', vid_sub: 'دروس عملية خطوة بخطوة للإعداد وإنشاء المؤشرات والاستراتيجيات بالذكاء الاصطناعي.',
+          v1_t: 'إنشاء مؤشرات مخصصة بالذكاء الاصطناعي', v1_d: 'استخدم custom_indy.md وقالب No-Code لتوليد مؤشرات TypeScript وتشغيلها فورًا.',
+          v2_t: 'إنشاء واختبار استراتيجيات بايثون بالذكاء الاصطناعي', v2_d: 'أنشئ استراتيجيات بدون تطلع مستقبلي مع إدارة مخاطر ATR وOptuna في دقائق.',
+          v3_t: 'قائمة التشغيل الكاملة لقناة QuantDeck', v3_d: 'اشترك في قناة @QuantDeck لمتابعة شروحات الإصدارات الجديدة وسير العمل الاحترافي.',
+          watch_yt: 'شاهد على يوتيوب ↗', open_channel: 'زيارة قناة @QuantDeck ↗',
+          price_kicker: 'باقات الترخيص (USD)', price_title: 'باقات مرنة بالدولار الأمريكي (USD)', price_sub: 'يبدأ كل تثبيت جديد بتجربة هجينة لمدة 14 يومًا. يمكنك الترقية بالدولار عبر معرف الجهاز Machine ID.',
+          t_free_sub: 'رسوم وبيانات أساسية', t_trial_sub: 'مفعّلة تلقائيًا عند أول تشغيل', t_pro_p: 'باقة USD', t_pro_sub: 'تداول يدوي كامل + اختبار خلفي (USD)', t_prem_p: 'USD Full Suite', t_prem_sub: 'بوتات 24/7 + دعم مخصص (USD)',
+          t_btn_free: 'تحميل مجاني', t_btn_trial: 'ابدأ تجربة 14 يومًا', t_btn_upgrade: 'عرض السعر بـ USD والترقية ↗', t_btn_prem: 'عرض السعر بـ USD والحصول على Premium ↗',
+          tf_1: '✔ Yahoo و MT5 وبيانات Tick المحلية', tf_2: '✔ تخطيط متعدد و70+ أداة رسم', tf_3: '🔒 الوسطاء الموسعون (cTrader / SFX)', tf_4: '🔒 مؤشرات TS / ML المخصصة', tf_5: '🔒 المختبر الخلفي وبوتات 24/7',
+          tt_1: '✔ جميع مصادر الوسطاء الموسعة', tt_2: '✔ مؤشرات TS / ML المخصصة', tt_3: '✔ التداول على الشارت ولوحة HUD', tt_4: '✔ وقف متدرج وأهداف متعددة', tt_5: '🔒 المختبر الخلفي وبوتات 24/7',
+          tp_1: '✔ كل ميزات التجربة (غير محدود)', tp_2: '✔ مختبر الاستراتيجيات المرئي', tp_3: '✔ محسن المعاملات Optuna', tp_4: '✔ استوديو AI Copilot والتحليل', tp_5: '🔒 أسطول البوتات الحية 24/7',
+          tx_1: '✔ كل ميزات Pro (مدى الحياة)', tx_2: '✔ أسطول بوتات آلي 24/7', tx_3: '✔ مشغلات خارجية متعددة الرموز', tx_4: '✔ خادم مخصص وتخصيص الخوارزميات', tx_5: '✔ دعم تقني مخصص (6 أشهر)',
+          pay_card_h: '💳 بطاقة / Apple Pay / PayPal (USD)', pay_card_d: 'ادفع بالدولار عبر <a href="https://buymeacoffee.com/quantdeck" target="_blank" rel="noopener noreferrer" style="color:var(--accent); font-weight:700;">buymeacoffee.com/quantdeck</a> وأرفق <strong>Machine ID</strong> والبريد الإلكتروني.',
+          pay_usdt_h: '🪙 USDT (عملة رقمية مربوطة بالدولار)', pay_usdt_d: 'ادفع بـ USDT (TRC-20 / BEP-20 / Arbitrum) عبر <a href="https://discord.gg/qRmMWjcTE" target="_blank" rel="noopener noreferrer" style="color:var(--accent); font-weight:700;">تذكرة Discord</a> مع إرسال TXID و Machine ID.',
+          dl_kicker: 'إصدار سطح المكتب لـ WINDOWS', dl_title: 'التحميل والتحقق عبر GitHub', dl_sub: 'ملفات رسمية مباشرة من GitHub Releases مع التحقق عبر بصمة SHA-256.',
+          dl_exe_h: '1. المثبت المستقل (.exe) — موصى به', dl_exe_d: 'مثبت Windows 10/11 x64 (~5.9 MB) يتحقق تلقائيًا من Python 3.12 وينشئ الاختصارات.',
+          com_kicker: 'المجتمع ومخططات الذكاء الاصطناعي', com_title: 'انضم إلى المتداولين والمطورين على Discord', com_sub: 'احصل على دعم سريع، شارك المؤشرات والاستراتيجيات، أو اطلب تفعيل الترخيص.'
+        }
+      };
+
+      const langSelect = document.getElementById('langSelect');
+
+      function detectPreferredLang() {
+        try {
+          const urlLang = new URLSearchParams(window.location.search).get('lang');
+          if (urlLang) {
+            const normUrl = urlLang.toLowerCase().split('-')[0];
+            if (i18n[normUrl]) return normUrl;
+          }
+        } catch (e) {}
+
+        const saved = localStorage.getItem('qd_landing_lang');
+        if (saved && i18n[saved]) return saved;
+
+        const browserLangs = Array.isArray(navigator.languages) && navigator.languages.length
+          ? navigator.languages
+          : [navigator.language || navigator.userLanguage || 'en'];
+        for (let i = 0; i < browserLangs.length; i++) {
+          const code = String(browserLangs[i] || '').toLowerCase().split('-')[0];
+          if (i18n[code]) return code;
+        }
+        return 'en';
+      }
+
+      let curLang = detectPreferredLang();
+
+      function applyLang(lang, persist) {
+        curLang = i18n[lang] ? lang : 'en';
+        if (persist) {
+          localStorage.setItem('qd_landing_lang', curLang);
+        }
+        root.setAttribute('lang', curLang);
+        root.setAttribute('dir', curLang === 'ar' ? 'rtl' : 'ltr');
+        if (langSelect) langSelect.value = curLang;
+        const dict = i18n[curLang] || i18n.en;
+        document.querySelectorAll('[data-i18n]').forEach(function (el) {
+          const k = el.getAttribute('data-i18n');
+          if (dict[k]) el.innerHTML = dict[k];
+        });
+      }
+      applyLang(curLang, false);
+      if (langSelect) {
+        langSelect.addEventListener('change', function (e) {
+          applyLang(e.target.value, true);
+        });
+      }
+
+      // Live GitHub Release Sync
+      fetch('https://api.github.com/repos/theoris/quantdeck/releases/latest')
+        .then(function (r) { return r.ok ? r.json() : null; })
+        .then(function (rel) {
+          if (!rel || !rel.tag_name) return;
+          const tag = rel.tag_name;
+          const pill = document.getElementById('gh-version-pill');
+          if (pill) pill.textContent = '● Latest: ' + tag + ' (GitHub)';
+          const titleEl = document.getElementById('gh-rel-title');
+          if (titleEl) titleEl.textContent = rel.name || ('QuantDeck ' + tag);
+          const dateEl = document.getElementById('gh-rel-date');
+          if (dateEl && rel.published_at) {
+            dateEl.textContent = 'Published ' + new Date(rel.published_at).toLocaleDateString();
+          }
+          const urlEl = document.getElementById('gh-rel-url');
+          if (urlEl && rel.html_url) urlEl.href = rel.html_url;
+
+          if (Array.isArray(rel.assets)) {
+            const exeAsset = rel.assets.find(function (a) { return a.name && a.name.endsWith('.exe'); });
+            const zipAsset = rel.assets.find(function (a) { return a.name && a.name.endsWith('.zip'); });
+            if (exeAsset) {
+              const mb = (exeAsset.size / (1024 * 1024)).toFixed(2);
+              const sizeEl = document.getElementById('gh-size-meta');
+              if (sizeEl) sizeEl.textContent = 'Setup.exe ' + mb + ' MB • Portable .zip available';
+              const dlExe = document.getElementById('dl-exe-link');
+              const heroExe = document.getElementById('hero-exe-btn');
+              if (dlExe) dlExe.href = exeAsset.browser_download_url;
+              if (heroExe) heroExe.href = exeAsset.browser_download_url;
+            }
+            if (zipAsset) {
+              const dlZip = document.getElementById('dl-zip-link');
+              if (dlZip) dlZip.href = zipAsset.browser_download_url;
+            }
+          }
+
+          const notesEl = document.getElementById('gh-rel-notes');
+          if (notesEl && rel.body) {
+            notesEl.textContent = rel.body.slice(0, 1800) + (rel.body.length > 1800 ? '\n\n... Read full release notes on GitHub ↗' : '');
+          }
+        })
+        .catch(function () {});
+    })();
+  </script>
+</body>
+</html>
