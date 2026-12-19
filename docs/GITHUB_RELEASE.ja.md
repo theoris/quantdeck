@@ -9,7 +9,7 @@
 ![License Tiers](https://img.shields.io/badge/tiers-Free%20%7C%20Trial%20%7C%20Pro%20%7C%20Premium-orange)
 ![Download Size](https://img.shields.io/badge/download-~4%20MB-brightgreen)
 [![GitHub Downloads](https://img.shields.io/github/downloads/theoris/quantdeck/total?color=brightgreen&label=Downloads)](https://github.com/theoris/quantdeck/releases)
-[![Discord](https://img.shields.io/badge/Discord-Community-5865F2?logo=discord&logoColor=white)](https://discord.gg/qRmMWjcTE)
+[![Discord](https://img.shields.io/badge/Discord-Community-5865F2?logo=discord&logoColor=white)](https://discord.gg/E9ZmQx2u3K)
 [![YouTube](https://img.shields.io/badge/YouTube-@QuantDeck-FF0000?logo=youtube&logoColor=white)](https://www.youtube.com/@QuantDeck)
 [![X](https://img.shields.io/badge/X-@theoris-black?logo=x&logoColor=white)](https://x.com/theoris)
 [![Buy Me A Coffee](https://img.shields.io/badge/Buy%20Me%20A%20Coffee-Support-yellow?logo=buymeacoffee&logoColor=black)](https://buymeacoffee.com/quantdeck)
@@ -94,7 +94,7 @@ Get-FileHash .\QuantDeck_Standalone_Setup.exe -Algorithm SHA256
 - **方法 B: 暗号資産（USDT）**
   - **USDT (TRC-20):** `[後日更新 / Discordコミュニティにて随時対応]`
   - **USDT (BEP-20 / Arbitrum):** `[後日更新 / Discordコミュニティにて随時対応]`
-  - 送金後、[**Discord コミュニティ**](https://discord.gg/qRmMWjcTE) にてチケットを作成いただくか、[@theoris](https://x.com/theoris) まで TXID と Machine ID をご連絡ください。
+  - 送金後、[**Discord コミュニティ**](https://discord.gg/E9ZmQx2u3K) にてチケットを作成いただくか、[@theoris](https://x.com/theoris) まで TXID と Machine ID をご連絡ください。
 - **方法 C: タイ国内決済 (Thai QR PromptPay)**
   - Discord の `#license-ticket` チャンネルよりお問い合わせください。
 
@@ -119,7 +119,7 @@ Get-FileHash .\QuantDeck_Standalone_Setup.exe -Algorithm SHA256
 
 ## 💬 コミュニティ＆公式サポート
 
-- 💬 **Discord コミュニティ:** [discord.gg/qRmMWjcTE](https://discord.gg/qRmMWjcTE) *(トレーダー交流、インジケーター共有、質疑応答)*
+- 💬 **Discord コミュニティ:** [discord.gg/E9ZmQx2u3K](https://discord.gg/E9ZmQx2u3K) *(トレーダー交流、インジケーター共有、質疑応答)*
 - 📺 **YouTube チャンネル:** [@QuantDeck](https://www.youtube.com/@QuantDeck) *(チュートリアル動画、ボット設計解説)*
 - 🐦 **X (Twitter):** [@theoris](https://x.com/theoris) *(アップデート速報、クオンツ分析)*
 - ☕ **Buy Me a Coffee:** [buymeacoffee.com/quantdeck](https://buymeacoffee.com/quantdeck) *(スポンサー支援・ライセンス購入)*

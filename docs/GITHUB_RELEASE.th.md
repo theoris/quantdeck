@@ -9,7 +9,7 @@
 ![License Tiers](https://img.shields.io/badge/tiers-Free%20%7C%20Trial%20%7C%20Pro%20%7C%20Premium-orange)
 ![Download Size](https://img.shields.io/badge/download-~4%20MB-brightgreen)
 [![GitHub Downloads](https://img.shields.io/github/downloads/theoris/quantdeck/total?color=brightgreen&label=Downloads)](https://github.com/theoris/quantdeck/releases)
-[![Discord](https://img.shields.io/badge/Discord-Community-5865F2?logo=discord&logoColor=white)](https://discord.gg/qRmMWjcTE)
+[![Discord](https://img.shields.io/badge/Discord-Community-5865F2?logo=discord&logoColor=white)](https://discord.gg/E9ZmQx2u3K)
 [![YouTube](https://img.shields.io/badge/YouTube-@QuantDeck-FF0000?logo=youtube&logoColor=white)](https://www.youtube.com/@QuantDeck)
 [![X](https://img.shields.io/badge/X-@theoris-black?logo=x&logoColor=white)](https://x.com/theoris)
 [![Buy Me A Coffee](https://img.shields.io/badge/Buy%20Me%20A%20Coffee-Support-yellow?logo=buymeacoffee&logoColor=black)](https://buymeacoffee.com/quantdeck)
@@ -108,10 +108,10 @@ Yahoo / MT5 / Ticks     ทดลองใช้อินดิเคเตอ�
 #### ช่องทางที่ 2: โอนเหรียญดิจิทัล (USDT Cryptocurrency) — เป็นส่วนตัวและระดับสากล
 - **USDT (TRC-20):** `[รออัปเดตเลขกระเป๋า / สามารถติดต่อขอรับได้ทาง Discord]`
 - **USDT (BEP-20 / Arbitrum):** `[รออัปเดตเลขกระเป๋า / สามารถติดต่อขอรับได้ทาง Discord]`
-- หลังจากโอนเงินแล้ว กรุณาเปิด Ticket ใน [**Discord Community**](https://discord.gg/qRmMWjcTE) หรือส่งข้อความหา [@theoris](https://x.com/theoris) พร้อมแนบ Transaction Hash (TXID) และ Machine ID
+- หลังจากโอนเงินแล้ว กรุณาเปิด Ticket ใน [**Discord Community**](https://discord.gg/E9ZmQx2u3K) หรือส่งข้อความหา [@theoris](https://x.com/theoris) พร้อมแนบ Transaction Hash (TXID) และ Machine ID
 
 #### ช่องทางที่ 3: สแกน Thai QR PromptPay (สำหรับผู้ใช้งานในไทย)
-- เข้าร่วม Discord ของเราได้ที่ [**discord.gg/qRmMWjcTE**](https://discord.gg/qRmMWjcTE)
+- เข้าร่วม Discord ของเราได้ที่ [**discord.gg/E9ZmQx2u3K**](https://discord.gg/E9ZmQx2u3K)
 - เปิดห้องตั๋วในช่อง `#license-ticket` เพื่อขอรับ QR PromptPay สำหรับสแกนโอน
 - แนบสลิปการโอนเงินพร้อมแจ้ง **Machine ID** เพื่อให้ทีมงานออก License Key ให้คุณทันที
 
@@ -269,7 +269,7 @@ QuantDeck/
 
 ร่วมพูดคุยแลกเปลี่ยนกับกลุ่มเทรดเดอร์ รับชมวิดีโอแนะนำฟังก์ชัน และติดต่อทีมพัฒนาได้ตามช่องทางต่อไปนี้:
 
-- 💬 **Discord Community:** [discord.gg/qRmMWjcTE](https://discord.gg/qRmMWjcTE) *(ห้องพูดคุย แจกอินดิเคเตอร์ และแจ้งปัญหาการใช้งาน)*
+- 💬 **Discord Community:** [discord.gg/E9ZmQx2u3K](https://discord.gg/E9ZmQx2u3K) *(ห้องพูดคุย แจกอินดิเคเตอร์ และแจ้งปัญหาการใช้งาน)*
 - 📺 **YouTube Channel:** [@QuantDeck](https://www.youtube.com/@QuantDeck) *(วิดีโอสอนการใช้งาน ระบบบอท และการตั้งค่า)*
 - 🐦 **X (Twitter):** [@theoris](https://x.com/theoris) *(ข่าวสารการอัปเดตและบทวิเคราะห์เชิงปริมาณ)*
 - ☕ **Buy Me a Coffee:** [buymeacoffee.com/quantdeck](https://buymeacoffee.com/quantdeck) *(สนับสนุนผู้พัฒนาและสั่งซื้อแพ็กเกจ License)*

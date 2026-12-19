@@ -9,7 +9,7 @@
 ![License Tiers](https://img.shields.io/badge/tiers-Free%20%7C%20Trial%20%7C%20Pro%20%7C%20Premium-orange)
 ![Download Size](https://img.shields.io/badge/download-~4%20MB-brightgreen)
 [![GitHub Downloads](https://img.shields.io/github/downloads/theoris/quantdeck/total?color=brightgreen&label=Downloads)](https://github.com/theoris/quantdeck/releases)
-[![Discord](https://img.shields.io/badge/Discord-Community-5865F2?logo=discord&logoColor=white)](https://discord.gg/qRmMWjcTE)
+[![Discord](https://img.shields.io/badge/Discord-Community-5865F2?logo=discord&logoColor=white)](https://discord.gg/E9ZmQx2u3K)
 [![YouTube](https://img.shields.io/badge/YouTube-@QuantDeck-FF0000?logo=youtube&logoColor=white)](https://www.youtube.com/@QuantDeck)
 [![X](https://img.shields.io/badge/X-@theoris-black?logo=x&logoColor=white)](https://x.com/theoris)
 [![Buy Me A Coffee](https://img.shields.io/badge/Buy%20Me%20A%20Coffee-Support-yellow?logo=buymeacoffee&logoColor=black)](https://buymeacoffee.com/quantdeck)
@@ -115,10 +115,10 @@ Chọn kênh thanh toán thuận tiện nhất cho bạn:
 #### Lựa chọn B: Tiền mã hóa (USDT) — Toàn cầu & Bảo mật
 - **USDT (TRC-20):** `[Đang cập nhật / Nhận địa chỉ ví qua Discord]`
 - **USDT (BEP-20 / Arbitrum):** `[Đang cập nhật / Nhận địa chỉ ví qua Discord]`
-- Sau khi chuyển tiền, vui lòng tạo ticket trong [**Cộng đồng Discord**](https://discord.gg/qRmMWjcTE) hoặc nhắn tin tới [@theoris](https://x.com/theoris) kèm mã băm giao dịch (TXID) và Machine ID.
+- Sau khi chuyển tiền, vui lòng tạo ticket trong [**Cộng đồng Discord**](https://discord.gg/E9ZmQx2u3K) hoặc nhắn tin tới [@theoris](https://x.com/theoris) kèm mã băm giao dịch (TXID) và Machine ID.
 
 #### Lựa chọn C: Thai QR PromptPay (Dành riêng cho người dùng Thái Lan)
-- Tham gia Discord tại [**discord.gg/qRmMWjcTE**](https://discord.gg/qRmMWjcTE)
+- Tham gia Discord tại [**discord.gg/E9ZmQx2u3K**](https://discord.gg/E9ZmQx2u3K)
 - Mở ticket tại kênh `#license-ticket` để nhận mã Thai QR PromptPay
 - Gửi biên lai chuyển tiền cùng **Machine ID** để nhận Khóa bản quyền ngay lập tức.
 
@@ -260,7 +260,7 @@ QuantDeck/
 
 Giao lưu cùng cộng đồng các nhà giao dịch định lượng, theo dõi các bài hướng dẫn xây dựng thuật toán và nhận hỗ trợ kỹ thuật nhanh từ đội ngũ phát triển:
 
-- 💬 **Cộng đồng Discord:** [discord.gg/qRmMWjcTE](https://discord.gg/qRmMWjcTE) *(Thảo luận trực tiếp, chia sẻ chỉ báo tùy chỉnh & hỗ trợ kỹ thuật)*
+- 💬 **Cộng đồng Discord:** [discord.gg/E9ZmQx2u3K](https://discord.gg/E9ZmQx2u3K) *(Thảo luận trực tiếp, chia sẻ chỉ báo tùy chỉnh & hỗ trợ kỹ thuật)*
 - 📺 **Kênh YouTube:** [@QuantDeck](https://www.youtube.com/@QuantDeck) *(Video hướng dẫn thực hành, kiến trúc bot & giải thích tính năng)*
 - 🐦 **X (Twitter):** [@theoris](https://x.com/theoris) *(Thông báo bản phát hành mới & thông tin thị trường định lượng)*
 - ☕ **Buy Me a Coffee:** [buymeacoffee.com/quantdeck](https://buymeacoffee.com/quantdeck) *(Ủng hộ dự án & nâng cấp bản quyền)*

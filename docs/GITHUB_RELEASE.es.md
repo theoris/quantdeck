@@ -9,7 +9,7 @@
 ![License Tiers](https://img.shields.io/badge/tiers-Free%20%7C%20Trial%20%7C%20Pro%20%7C%20Premium-orange)
 ![Download Size](https://img.shields.io/badge/download-~4%20MB-brightgreen)
 [![GitHub Downloads](https://img.shields.io/github/downloads/theoris/quantdeck/total?color=brightgreen&label=Downloads)](https://github.com/theoris/quantdeck/releases)
-[![Discord](https://img.shields.io/badge/Discord-Community-5865F2?logo=discord&logoColor=white)](https://discord.gg/qRmMWjcTE)
+[![Discord](https://img.shields.io/badge/Discord-Community-5865F2?logo=discord&logoColor=white)](https://discord.gg/E9ZmQx2u3K)
 [![YouTube](https://img.shields.io/badge/YouTube-@QuantDeck-FF0000?logo=youtube&logoColor=white)](https://www.youtube.com/@QuantDeck)
 [![X](https://img.shields.io/badge/X-@theoris-black?logo=x&logoColor=white)](https://x.com/theoris)
 [![Buy Me A Coffee](https://img.shields.io/badge/Buy%20Me%20A%20Coffee-Support-yellow?logo=buymeacoffee&logoColor=black)](https://buymeacoffee.com/quantdeck)
@@ -115,10 +115,10 @@ Seleccione el canal de pago que le resulte más conveniente:
 #### Opción B: Criptomonedas (USDT) — Global y Privado
 - **USDT (TRC-20):** `[Próxima actualización / Disponible mediante ticket de Discord]`
 - **USDT (BEP-20 / Arbitrum):** `[Próxima actualización / Disponible mediante ticket de Discord]`
-- Tras realizar la transferencia, abra un ticket en nuestra [**Comunidad de Discord**](https://discord.gg/qRmMWjcTE) o escriba a [@theoris](https://x.com/theoris) con el Hash de Transacción (TXID) y su Machine ID.
+- Tras realizar la transferencia, abra un ticket en nuestra [**Comunidad de Discord**](https://discord.gg/E9ZmQx2u3K) o escriba a [@theoris](https://x.com/theoris) con el Hash de Transacción (TXID) y su Machine ID.
 
 #### Opción C: Thai QR PromptPay (Exclusivo para usuarios en Tailandia)
-- Únase a nuestro Discord en [**discord.gg/qRmMWjcTE**](https://discord.gg/qRmMWjcTE)
+- Únase a nuestro Discord en [**discord.gg/E9ZmQx2u3K**](https://discord.gg/E9ZmQx2u3K)
 - Abra un ticket en el canal `#license-ticket` para solicitar el código Thai QR PromptPay
 - Adjunte el comprobante de transferencia junto con su **Machine ID** para recibir su Clave de Licencia al instante.
 
@@ -260,7 +260,7 @@ QuantDeck/
 
 Conéctese con otros traders algorítmicos, vea tutoriales de desarrollo cuantitativo y obtenga asistencia técnica directa:
 
-- 💬 **Comunidad de Discord:** [discord.gg/qRmMWjcTE](https://discord.gg/qRmMWjcTE) *(Debates en directo, scripts de indicadores y resolución de dudas)*
+- 💬 **Comunidad de Discord:** [discord.gg/E9ZmQx2u3K](https://discord.gg/E9ZmQx2u3K) *(Debates en directo, scripts de indicadores y resolución de dudas)*
 - 📺 **Canal de YouTube:** [@QuantDeck](https://www.youtube.com/@QuantDeck) *(Tutoriales prácticos, arquitectura de bots y guías de funciones)*
 - 🐦 **X (Twitter):** [@theoris](https://x.com/theoris) *(Novedades de versiones e inteligencia de mercados cuantitativos)*
 - ☕ **Buy Me a Coffee:** [buymeacoffee.com/quantdeck](https://buymeacoffee.com/quantdeck) *(Apoyo al proyecto y adquisición de licencias)*

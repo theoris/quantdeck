@@ -9,7 +9,7 @@
 ![License Tiers](https://img.shields.io/badge/tiers-Free%20%7C%20Trial%20%7C%20Pro%20%7C%20Premium-orange)
 ![Download Size](https://img.shields.io/badge/download-~4%20MB-brightgreen)
 [![GitHub Downloads](https://img.shields.io/github/downloads/theoris/quantdeck/total?color=brightgreen&label=Downloads)](https://github.com/theoris/quantdeck/releases)
-[![Discord](https://img.shields.io/badge/Discord-Community-5865F2?logo=discord&logoColor=white)](https://discord.gg/qRmMWjcTE)
+[![Discord](https://img.shields.io/badge/Discord-Community-5865F2?logo=discord&logoColor=white)](https://discord.gg/E9ZmQx2u3K)
 [![YouTube](https://img.shields.io/badge/YouTube-@QuantDeck-FF0000?logo=youtube&logoColor=white)](https://www.youtube.com/@QuantDeck)
 [![X](https://img.shields.io/badge/X-@theoris-black?logo=x&logoColor=white)](https://x.com/theoris)
 [![Buy Me A Coffee](https://img.shields.io/badge/Buy%20Me%20A%20Coffee-Support-yellow?logo=buymeacoffee&logoColor=black)](https://buymeacoffee.com/quantdeck)
@@ -115,10 +115,10 @@ Yahoo / MT5 / 로컬 틱     모든 지표/주문 기능 테스트        백테
 #### 옵션 B: 암호화폐 (USDT) — 글로벌 & 프라이버시
 - **USDT (TRC-20):** `[업데이트 예정 / Discord 티켓에서 안내]`
 - **USDT (BEP-20 / Arbitrum):** `[업데이트 예정 / Discord 티켓에서 안내]`
-- 이체 완료 후, 공식 [**Discord 커뮤니티**](https://discord.gg/qRmMWjcTE)에서 티켓을 생성하거나 [@theoris](https://x.com/theoris)로 트랜잭션 해시(TXID) 및 Machine ID를 보내주세요.
+- 이체 완료 후, 공식 [**Discord 커뮤니티**](https://discord.gg/E9ZmQx2u3K)에서 티켓을 생성하거나 [@theoris](https://x.com/theoris)로 트랜잭션 해시(TXID) 및 Machine ID를 보내주세요.
 
 #### 옵션 C: 태국 QR PromptPay (태국 사용자 전용)
-- 공식 Discord [**discord.gg/qRmMWjcTE**](https://discord.gg/qRmMWjcTE) 접속
+- 공식 Discord [**discord.gg/E9ZmQx2u3K**](https://discord.gg/E9ZmQx2u3K) 접속
 - `#license-ticket` 채널에서 티켓을 열고 PromptPay QR 코드 요청
 - 이체 영수증과 **Machine ID**를 제출하면 즉시 라이선스 키가 발급됩니다.
 
@@ -260,7 +260,7 @@ QuantDeck/
 
 전 세계의 퀀트 트레이더들과 교류하고, 알고리즘 튜토리얼을 시청하며, 개발팀의 빠른 지원을 받아보세요:
 
-- 💬 **Discord 커뮤니티:** [discord.gg/qRmMWjcTE](https://discord.gg/qRmMWjcTE) *(실시간 질의응답, 지표 스크립트 공유 & 문제 해결)*
+- 💬 **Discord 커뮤니티:** [discord.gg/E9ZmQx2u3K](https://discord.gg/E9ZmQx2u3K) *(실시간 질의응답, 지표 스크립트 공유 & 문제 해결)*
 - 📺 **YouTube 채널:** [@QuantDeck](https://www.youtube.com/@QuantDeck) *(동영상 튜토리얼, 봇 설계 가이드 & 기능 소개)*
 - 🐦 **X (구 Twitter):** [@theoris](https://x.com/theoris) *(릴리스 업데이트 & 퀀트 시장 인텔리전스)*
 - ☕ **Buy Me a Coffee:** [buymeacoffee.com/quantdeck](https://buymeacoffee.com/quantdeck) *(프로젝트 후원 & 라이선스 업그레이드)*

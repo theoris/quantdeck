@@ -9,7 +9,7 @@
 ![License Tiers](https://img.shields.io/badge/tiers-Free%20%7C%20Trial%20%7C%20Pro%20%7C%20Premium-orange)
 ![Download Size](https://img.shields.io/badge/download-~4%20MB-brightgreen)
 [![GitHub Downloads](https://img.shields.io/github/downloads/theoris/quantdeck/total?color=brightgreen&label=Downloads)](https://github.com/theoris/quantdeck/releases)
-[![Discord](https://img.shields.io/badge/Discord-Community-5865F2?logo=discord&logoColor=white)](https://discord.gg/qRmMWjcTE)
+[![Discord](https://img.shields.io/badge/Discord-Community-5865F2?logo=discord&logoColor=white)](https://discord.gg/E9ZmQx2u3K)
 [![YouTube](https://img.shields.io/badge/YouTube-@QuantDeck-FF0000?logo=youtube&logoColor=white)](https://www.youtube.com/@QuantDeck)
 [![X](https://img.shields.io/badge/X-@theoris-black?logo=x&logoColor=white)](https://x.com/theoris)
 [![Buy Me A Coffee](https://img.shields.io/badge/Buy%20Me%20A%20Coffee-Support-yellow?logo=buymeacoffee&logoColor=black)](https://buymeacoffee.com/quantdeck)
@@ -115,10 +115,10 @@ Yahoo / MT5 / تيك محلي           اختبار المؤشرات وتنفي
 #### الخيار (ب): العملات المشفرة (USDT) — عالمي وبخصوصية تامة
 - **USDT (TRC-20):** `[سيتم التحديث قريباً / متوفر عبر تذكرة الديسكورد]`
 - **USDT (BEP-20 / Arbitrum):** `[سيتم التحديث قريباً / متوفر عبر تذكرة الديسكورد]`
-- بعد إتمام التحويل، يُرجى فتح تذكرة دعم في [**مجتمع الديسكورد**](https://discord.gg/qRmMWjcTE) أو مراسلة [@theoris](https://x.com/theoris) مع إرفاق رمز المعاملة (TXID) ومعرّف جهازك Machine ID.
+- بعد إتمام التحويل، يُرجى فتح تذكرة دعم في [**مجتمع الديسكورد**](https://discord.gg/E9ZmQx2u3K) أو مراسلة [@theoris](https://x.com/theoris) مع إرفاق رمز المعاملة (TXID) ومعرّف جهازك Machine ID.
 
 #### الخيار (ج): الدفع المباشر عبر البنوك التايلاندية (Thai QR PromptPay)
-- انضم إلى مجتمع الديسكورد: [**discord.gg/qRmMWjcTE**](https://discord.gg/qRmMWjcTE)
+- انضم إلى مجتمع الديسكورد: [**discord.gg/E9ZmQx2u3K**](https://discord.gg/E9ZmQx2u3K)
 - افتح تذكرة في قناة `#license-ticket` لطلب رمز الدفع السريع QR PromptPay
 - أرفق إشعار التحويل ومعرّف جهازك **Machine ID** لاستلام مفتاح الترخيص فوراً.
 
@@ -260,7 +260,7 @@ QuantDeck/
 
 تواصل مع زملائك من متداولي الأنظمة الكمية، وشاهد شروحات بناء الخوارزميات، واحصل على مساعدة فنية مباشرة من فريق التطوير:
 
-- 💬 **مجتمع الديسكورد (Discord):** [discord.gg/qRmMWjcTE](https://discord.gg/qRmMWjcTE) *(نقاشات حية، نصوص المؤشرات المخصصة وحل المشكلات)*
+- 💬 **مجتمع الديسكورد (Discord):** [discord.gg/E9ZmQx2u3K](https://discord.gg/E9ZmQx2u3K) *(نقاشات حية، نصوص المؤشرات المخصصة وحل المشكلات)*
 - 📺 **قناة اليوتيوب (YouTube):** [@QuantDeck](https://www.youtube.com/@QuantDeck) *(شروحات عملية بالفيديو، هيكلية الروبوتات وتفاصيل المزايا)*
 - 🐦 **حساب إكس (تويتر سابقاً):** [@theoris](https://x.com/theoris) *(إعلانات التحديثات ورؤى التداول الكمي)*
 - ☕ **صفحة الدعم Buy Me a Coffee:** [buymeacoffee.com/quantdeck](https://buymeacoffee.com/quantdeck) *(دعم استمرارية المشروع والترقية للتراخيص)*

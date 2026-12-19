@@ -9,7 +9,7 @@
 ![License Tiers](https://img.shields.io/badge/tiers-Free%20%7C%20Trial%20%7C%20Pro%20%7C%20Premium-orange)
 ![Download Size](https://img.shields.io/badge/download-~5.3%20MB-brightgreen)
 [![GitHub Downloads](https://img.shields.io/github/downloads/theoris/quantdeck/total?color=brightgreen&label=Downloads)](https://github.com/theoris/quantdeck/releases)
-[![Discord](https://img.shields.io/badge/Discord-Community-5865F2?logo=discord&logoColor=white)](https://discord.gg/qRmMWjcTE)
+[![Discord](https://img.shields.io/badge/Discord-Community-5865F2?logo=discord&logoColor=white)](https://discord.gg/E9ZmQx2u3K)
 [![YouTube](https://img.shields.io/badge/YouTube-@QuantDeck-FF0000?logo=youtube&logoColor=white)](https://www.youtube.com/@QuantDeck)
 [![X](https://img.shields.io/badge/X-@theoris-black?logo=x&logoColor=white)](https://x.com/theoris)
 [![Buy Me A Coffee](https://img.shields.io/badge/Buy%20Me%20A%20Coffee-Support-yellow?logo=buymeacoffee&logoColor=black)](https://buymeacoffee.com/quantdeck)
@@ -139,8 +139,8 @@
 ### 🔐 Cryptographic Verification (SHA-256)
 
 ```text
-E34661C81F8C8493F63F3BCABE5212A0C180E36B10C17544DAE8E2C4DF4F8653  QuantDeck_Standalone_Release.zip
-5616A14E479EF7CE17E688F83C1C9CCEC7D8E2504D10EFE7C5CA0E9B8F5E8CBA  QuantDeck_Standalone_Setup.exe
+99A27ABAA8062573083B308E3BABAB9BCDA9C1EB3254DB893D338ED45C9FF657  QuantDeck_Standalone_Release.zip
+95D9DCCD39D33C0850A70B871EA74482128AF2D244B1D06EE565A6FA02537C37  QuantDeck_Standalone_Setup.exe
 ```
 
 To verify the file integrity in Windows PowerShell:
@@ -197,10 +197,10 @@ Choose the payment channel that best suits you:
 #### Option B: Cryptocurrency (USDT) — Global & Privacy
 - **USDT (TRC-20):** `[To be updated / Available upon request in Discord]`
 - **USDT (BEP-20 / Arbitrum):** `[To be updated / Available upon request in Discord]`
-- After transferring, please open a ticket in our [**Discord Community**](https://discord.gg/qRmMWjcTE) or message [@theoris](https://x.com/theoris) with your Transaction Hash (TXID) and Machine ID.
+- After transferring, please open a ticket in our [**Discord Community**](https://discord.gg/E9ZmQx2u3K) or message [@theoris](https://x.com/theoris) with your Transaction Hash (TXID) and Machine ID.
 
 #### Option C: Thai QR PromptPay (สำหรับผู้ใช้คนไทย)
-- เข้าร่วม Discord ของเราที่ [**discord.gg/qRmMWjcTE**](https://discord.gg/qRmMWjcTE)
+- เข้าร่วม Discord ของเราที่ [**discord.gg/E9ZmQx2u3K**](https://discord.gg/E9ZmQx2u3K)
 - เปิดห้องตั๋วในช่อง `#license-ticket` เพื่อรับ Thai QR PromptPay
 - แนบสลิปการโอนเงินพร้อมแจ้ง **Machine ID** เพื่อรับ License Key ได้ทันที
 
@@ -358,7 +358,7 @@ QuantDeck/
 
 Connect with fellow quantitative traders, watch algorithm walk-throughs, and receive fast developer assistance:
 
-- 💬 **Discord Community:** [discord.gg/qRmMWjcTE](https://discord.gg/qRmMWjcTE) *(Live discussion, indicator scripts & troubleshooting)*
+- 💬 **Discord Community:** [discord.gg/E9ZmQx2u3K](https://discord.gg/E9ZmQx2u3K) *(Live discussion, indicator scripts & troubleshooting)*
 - 📺 **YouTube Channel:** [@QuantDeck](https://www.youtube.com/@QuantDeck) *(Video tutorials, bot blueprints & feature guides)*
 - 🐦 **X (Twitter):** [@theoris](https://x.com/theoris) *(Release announcements & quantitative market intelligence)*
 - ☕ **Buy Me a Coffee:** [buymeacoffee.com/quantdeck](https://buymeacoffee.com/quantdeck) *(Platform sponsorship & license upgrades)*

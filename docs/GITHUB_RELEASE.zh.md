@@ -9,7 +9,7 @@
 ![License Tiers](https://img.shields.io/badge/tiers-Free%20%7C%20Trial%20%7C%20Pro%20%7C%20Premium-orange)
 ![Download Size](https://img.shields.io/badge/download-~4%20MB-brightgreen)
 [![GitHub Downloads](https://img.shields.io/github/downloads/theoris/quantdeck/total?color=brightgreen&label=Downloads)](https://github.com/theoris/quantdeck/releases)
-[![Discord](https://img.shields.io/badge/Discord-Community-5865F2?logo=discord&logoColor=white)](https://discord.gg/qRmMWjcTE)
+[![Discord](https://img.shields.io/badge/Discord-Community-5865F2?logo=discord&logoColor=white)](https://discord.gg/E9ZmQx2u3K)
 [![YouTube](https://img.shields.io/badge/YouTube-@QuantDeck-FF0000?logo=youtube&logoColor=white)](https://www.youtube.com/@QuantDeck)
 [![X](https://img.shields.io/badge/X-@theoris-black?logo=x&logoColor=white)](https://x.com/theoris)
 [![Buy Me A Coffee](https://img.shields.io/badge/Buy%20Me%20A%20Coffee-Support-yellow?logo=buymeacoffee&logoColor=black)](https://buymeacoffee.com/quantdeck)
@@ -97,9 +97,9 @@ QuantDeck 采用分层授权体系，全面满足普通投资者、专业量化�
 - **方式 B：加密货币 (USDT) — 适合全球专业交易者**
   - **USDT (TRC-20):** `[待更新钱包地址 / 可在 Discord 内向管理团队索取]`
   - **USDT (BEP-20 / Arbitrum):** `[待更新钱包地址 / 可在 Discord 内向管理团队索取]`
-  - 付款后，请在官方 [**Discord 社区**](https://discord.gg/qRmMWjcTE) 提交工单，或私信 [@theoris](https://x.com/theoris) 提供交易哈希（TXID）与 Machine ID。
+  - 付款后，请在官方 [**Discord 社区**](https://discord.gg/E9ZmQx2u3K) 提交工单，或私信 [@theoris](https://x.com/theoris) 提供交易哈希（TXID）与 Machine ID。
 - **方式 C：泰国本土 QR PromptPay**
-  - 加入 [**Discord**](https://discord.gg/qRmMWjcTE) 并在 `#license-ticket` 频道发起申请。
+  - 加入 [**Discord**](https://discord.gg/E9ZmQx2u3K) 并在 `#license-ticket` 频道发起申请。
 
 ### 第三步：输入授权密钥并激活
 在 License 弹窗中粘贴收到的密钥，点击 **Activate** 即可瞬间解锁相应等级的全部功能，无需重新下载安装。
@@ -131,7 +131,7 @@ QuantDeck 采用分层授权体系，全面满足普通投资者、专业量化�
 
 ## 💬 官方社区与技术支持
 
-- 💬 **Discord 社区：** [discord.gg/qRmMWjcTE](https://discord.gg/qRmMWjcTE) *(策略讨论、指标分享与技术支持)*
+- 💬 **Discord 社区：** [discord.gg/E9ZmQx2u3K](https://discord.gg/E9ZmQx2u3K) *(策略讨论、指标分享与技术支持)*
 - 📺 **YouTube 频道：** [@QuantDeck](https://www.youtube.com/@QuantDeck) *(功能演练、量化机器人架构指南)*
 - 🐦 **X (Twitter)：** [@theoris](https://x.com/theoris) *(版本更新公告与量化市场动态)*
 - ☕ **Buy Me a Coffee：** [buymeacoffee.com/quantdeck](https://buymeacoffee.com/quantdeck) *(开发者支持与授权方案购买)*
