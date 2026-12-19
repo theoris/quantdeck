@@ -478,13 +478,46 @@
     }
     .footer-links a:hover { color: var(--text); }
 
+    /* Edge Differentiators Strip */
+    .edge-grid {
+      display: grid;
+      grid-template-columns: repeat(4, minmax(0, 1fr));
+      gap: 12px;
+      margin-bottom: 34px;
+    }
+    .edge-pill {
+      background: linear-gradient(145deg, rgba(56, 189, 248, 0.08), rgba(16, 185, 129, 0.05));
+      border: 1px solid rgba(56, 189, 248, 0.24);
+      border-radius: 12px;
+      padding: 14px 16px;
+      transition: border-color 0.15s ease, transform 0.15s ease;
+    }
+    .edge-pill:hover {
+      border-color: var(--border-strong);
+      transform: translateY(-2px);
+    }
+    .edge-pill-title {
+      font-size: 13.5px;
+      font-weight: 800;
+      color: var(--text);
+      margin-bottom: 4px;
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+    .edge-pill-desc {
+      font-size: 12.5px;
+      color: var(--text-muted);
+      line-height: 1.45;
+    }
+
     @media (max-width: 980px) {
-      .grid-4 { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+      .grid-4, .edge-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
       .grid-3 { grid-template-columns: repeat(2, minmax(0, 1fr)); }
       .nav-links { display: none; }
     }
     @media (max-width: 640px) {
-      .grid-4, .grid-3, .grid-2 { grid-template-columns: 1fr; }
+      .grid-4, .grid-3, .grid-2, .edge-grid { grid-template-columns: 1fr; }
       .hero { padding: 48px 0 36px; }
       section { padding: 40px 0; }
     }
@@ -568,9 +601,45 @@
     <section id="features">
       <div class="container">
         <div class="sec-head">
-          <div class="sec-kicker" data-i18n="feat_kicker">CORE CAPABILITIES</div>
-          <h2 data-i18n="feat_title">Everything Serious Traders &amp; Quants Need</h2>
-          <p data-i18n="feat_sub">Built in Python + TypeScript with native C/C++ (.pyd) acceleration — running locally on your PC without cloud lock-in.</p>
+          <div class="sec-kicker" data-i18n="feat_kicker">WHY QUANTDECK • NO MONTHLY FEES</div>
+          <h2 data-i18n="feat_title">Pro Features Other Platforms Charge Monthly For — Included</h2>
+          <p data-i18n="feat_sub">Zero ads, zero recurring subscriptions, and no artificial caps. Built in Python + TypeScript with native C/C++ (.pyd) speed on your own PC.</p>
+        </div>
+
+        <!-- Standout Edge Highlights -->
+        <div class="edge-grid">
+          <div class="edge-pill">
+            <div class="edge-pill-title" data-i18n="e1_t">🚫 No Ads • No Monthly Fee</div>
+            <div class="edge-pill-desc" data-i18n="e1_d">100% ad-free desktop app. Own Pro or Premium with a single one-time payment.</div>
+          </div>
+          <div class="edge-pill">
+            <div class="edge-pill-title" data-i18n="e2_t">♾️ Unlimited Everything</div>
+            <div class="edge-pill-desc" data-i18n="e2_d">Unlimited drawings, custom indicators, alerts, workspaces &amp; freestyle multi-layouts.</div>
+          </div>
+          <div class="edge-pill">
+            <div class="edge-pill-title" data-i18n="e3_t">📐 Spread &amp; Formula Charts</div>
+            <div class="edge-pill-desc" data-i18n="e3_d">Plot synthetic spreads &amp; ratios like XAUUSD/XAGUSD natively in real time.</div>
+          </div>
+          <div class="edge-pill">
+            <div class="edge-pill-title" data-i18n="e4_t">📊 Compare Overlay Charts</div>
+            <div class="edge-pill-desc" data-i18n="e4_d">Dual-Axis &amp; % Performance comparison with built-in trade &amp; drawing safety guards.</div>
+          </div>
+          <div class="edge-pill">
+            <div class="edge-pill-title" data-i18n="e5_t">⏰ News Alarms &amp; Guard</div>
+            <div class="edge-pill-desc" data-i18n="e5_d">Pre-trade countdown on order bar + 4-stage automated Freeze ➔ Flat ➔ Resume.</div>
+          </div>
+          <div class="edge-pill">
+            <div class="edge-pill-title" data-i18n="e6_t">🧠 Built-In ML Quant Tools</div>
+            <div class="edge-pill-desc" data-i18n="e6_d">HMM Regime, GARCH Volatility, K-Means Clustering, Anomaly Detection &amp; Trainer UI.</div>
+          </div>
+          <div class="edge-pill">
+            <div class="edge-pill-title" data-i18n="e7_t">🤖 AI Copilot &amp; Blueprints</div>
+            <div class="edge-pill-desc" data-i18n="e7_d">Vision/Prompt Lab + 9-language AI specs to generate .ts indicators &amp; .py bots.</div>
+          </div>
+          <div class="edge-pill">
+            <div class="edge-pill-title" data-i18n="e8_t">⚡ Pro Execution &amp; Optuna</div>
+            <div class="edge-pill-desc" data-i18n="e8_d">Simultaneous MT5/cTrader/SFX, Stepped-SL, Multi-TP &amp; Bid/Ask Tick Backtester.</div>
+          </div>
         </div>
 
         <div class="grid-3">
@@ -859,7 +928,15 @@
           hero_title: 'Institutional Charting, Backtesting & <span class="gradient-text">Multi-Broker Automation</span>',
           hero_sub: 'Connect MT5, cTrader, and SimpleFX simultaneously on one ultra-fast desktop workstation. Analyze with 70+ drawing tools, run vectorized backtests & Optuna optimization, and deploy 24/7 live bots.',
           cta_download_exe: '⬇ Download QuantDeck Setup (.exe)', cta_discord: '💬 Join Discord Community', cta_youtube: '▶ Watch on YouTube', cta_cloudflare: '🌐 Cloudflare Portal', hero_trial: '14-Day Free Trial Built-In',
-          feat_kicker: 'CORE CAPABILITIES', feat_title: 'Everything Serious Traders & Quants Need', feat_sub: 'Built in Python + TypeScript with native C/C++ (.pyd) acceleration — running locally on your PC without cloud lock-in.',
+          feat_kicker: 'WHY QUANTDECK • NO MONTHLY FEES', feat_title: 'Pro Features Other Platforms Charge Monthly For — Included', feat_sub: 'Zero ads, zero recurring subscriptions, and no artificial caps. Built in Python + TypeScript with native C/C++ (.pyd) speed on your own PC.',
+          e1_t: '🚫 No Ads • No Monthly Fee', e1_d: '100% ad-free desktop app. Own Pro or Premium with a single one-time payment.',
+          e2_t: '♾️ Unlimited Everything', e2_d: 'Unlimited drawings, custom indicators, alerts, workspaces & freestyle multi-layouts.',
+          e3_t: '📐 Spread & Formula Charts', e3_d: 'Plot synthetic spreads & ratios like XAUUSD/XAGUSD natively in real time.',
+          e4_t: '📊 Compare Overlay Charts', e4_d: 'Dual-Axis & % Performance comparison with built-in trade & drawing safety guards.',
+          e5_t: '⏰ News Alarms & Guard', e5_d: 'Pre-trade countdown on order bar + 4-stage automated Freeze ➔ Flat ➔ Resume.',
+          e6_t: '🧠 Built-In ML Quant Tools', e6_d: 'HMM Regime, GARCH Volatility, K-Means Clustering, Anomaly Detection & Trainer UI.',
+          e7_t: '🤖 AI Copilot & Blueprints', e7_d: 'Vision/Prompt Lab + 9-language AI specs to generate .ts indicators & .py bots.',
+          e8_t: '⚡ Pro Execution & Optuna', e8_d: 'Simultaneous MT5/cTrader/SFX, Stepped-SL, Multi-TP & Bid/Ask Tick Backtester.',
           f1_t: 'Multi-Broker Simultaneous Execution', f1_d: 'Trade MT5, cTrader Open API, and SimpleFX side-by-side. Each chart slot isolates its broker feed and order routing so trades never cross-fire.',
           f2_t: 'Institutional Multi-Chart & 70+ Tools', f2_d: 'Flexible 1×1 to 4×1 grid layouts with synchronized crosshair & continuous time scale, Compare/Overlay mode, Fibonacci, Harmonic, Volume Profile, and Price & PnL Ruler.',
           f3_t: 'Chart HUD & Smart Trade Automation', f3_d: 'One-click Buy/Sell HUD, draggable SL/TP lines directly on candles, Stepped Trailing SL, Multi-TP scale-out tranches, and Economic News Guard.',
@@ -892,7 +969,15 @@
           hero_title: 'แพลตฟอร์มชาร์ต วิเคราะห์ Backtest และ <span class="gradient-text">บอทเทรดหลายโบรกเกอร์</span>',
           hero_sub: 'เชื่อมต่อ MT5, cTrader และ SimpleFX พร้อมกันบนหน้าจอเดียว ครบทั้งเครื่องมือวาดกว่า 70 ชนิด, Backtest + Optuna, และ Live Bot รัน 24/7 บนเครื่องของคุณเอง',
           cta_download_exe: '⬇ ดาวน์โหลด QuantDeck Setup (.exe)', cta_discord: '💬 เข้ากลุ่ม Discord', cta_youtube: '▶ ดูคลิปใน YouTube', cta_cloudflare: '🌐 หน้าเว็บ Cloudflare', hero_trial: 'ทดลองใช้ฟรี 14 วันในตัว',
-          feat_kicker: 'ความสามารถหลัก', feat_title: 'ครบทุกเครื่องมือสำหรับเทรดเดอร์และสาย Quant', feat_sub: 'พัฒนาด้วย Python + TypeScript พร้อมโมดูล C/C++ (.pyd) ทำงานบนเครื่องผู้ใช้ 100% ปลอดภัยและรวดเร็ว',
+          feat_kicker: 'จุดเด่นที่แอปอื่นคิดรายเดือน — แต่เราให้จบในครั้งเดียว', feat_title: 'ฟีเจอร์ระดับโปร ครบจบโดยไม่ต้องจ่ายรายเดือน', feat_sub: 'ไม่มีโฆษณา ไม่มีค่าสมาชิกรายเดือน และไม่จำกัดจำนวนอินดิเคเตอร์หรือเส้นวาด รันบนเครื่องของคุณ 100%',
+          e1_t: '🚫 ไม่มีโฆษณา • ไม่เก็บรายเดือน', e1_d: 'ใช้งานสะอาดตาไร้ Ads จ่ายครั้งเดียวเป็นเจ้าของสิทธิ์ Pro หรือ Premium ถาวร',
+          e2_t: '♾️ ไม่จำกัด Drawing & Layout', e2_d: 'วาดเส้น วางอินดิเคเตอร์ แจ้งเตือน เซฟ Workspace และจัด Multi-Layout ได้ไม่จำกัด',
+          e3_t: '📐 Spread & Formula Charts', e3_d: 'สร้างกราฟสเปรดหรืออัตราส่วน เช่น XAUUSD/XAGUSD ได้แบบเรียลไทม์',
+          e4_t: '📊 Compare Overlay Charts', e4_d: 'เทียบหลายสินทรัพย์แบบ Dual-Axis หรือ % Change พร้อมระบบล็อกกันพลาดการส่งคำสั่ง',
+          e5_t: '⏰ News Alarms & Guard', e5_d: 'แจ้งเตือนและนับถอยหลังข่าวบนแถบออเดอร์ + ระบบกันข่าวอัตโนมัติ 4 ขั้นตอน',
+          e6_t: '🧠 โมเดล ML ในตัว', e6_d: 'มี HMM Regime, GARCH Volatility, K-Means, Anomaly Detection และหน้าต่างเทรนโมเดล',
+          e7_t: '🤖 AI Copilot & Blueprints', e7_d: 'วิเคราะห์ชาร์ตด้วย AI + คู่มือ 9 ภาษาให้ AI ช่วยเขียน Indicator (.ts) และ Bot (.py)',
+          e8_t: '⚡ เทรดขั้นสูง & Optuna', e8_d: 'เชื่อม MT5/cTrader/SFX พร้อมกัน, Stepped-SL, Multi-TP และ Tick Backtester',
           f1_t: 'เทรดหลายโบรกเกอร์พร้อมกันในจอเดียว', f1_d: 'เชื่อม MT5, cTrader Open API และ SimpleFX แยก Slot ชาร์ตอิสระ ออเดอร์และฟีดราคาไม่ปะปนกัน',
           f2_t: 'Multi-Chart และเครื่องมือวาด 70+ ชนิด', f2_d: 'จัดเลย์เอาต์ 1×1 ถึง 4×1 พร้อม Sync Crosshair / Time Scale, Compare Overlay, Fibonacci, Volume Profile และ Price & PnL Ruler',
           f3_t: 'เทรดบนกราฟ & ระบบจัดการออเดอร์อัจฉริยะ', f3_d: 'ส่งคำสั่ง 1-Click ผ่าน HUD, ลากปรับเส้น SL/TP บนแท่งเทียน, Stepped Trailing SL, แบ่งปิด Multi-TP และ News Guard กันข่าวแรง',
@@ -925,7 +1010,15 @@
           hero_title: '机构级图表、策略回测与 <span class="gradient-text">多券商自动交易</span>',
           hero_sub: '在一个高速桌面终端同时连接 MT5、cTrader 和 SimpleFX。内置 70+ 画线工具、向量化回测与 Optuna 优化，以及 24/7 实盘机器人。',
           cta_download_exe: '⬇ 下载 QuantDeck 安装包 (.exe)', cta_discord: '💬 加入 Discord 社区', cta_youtube: '▶ 观看 YouTube 教程', cta_cloudflare: '🌐 Cloudflare 门户', hero_trial: '内置 14 天免费试用',
-          feat_kicker: '核心能力', feat_title: '为专业交易员与量化开发者打造', feat_sub: '基于 Python + TypeScript 与原生 C/C++ (.pyd) 加速，全本地运行，数据与密钥完全掌控。',
+          feat_kicker: '告别高昂月费与功能限制', feat_title: '其他平台按月收费的专业功能 — QuantDeck 一次拥有', feat_sub: '零广告、零月费订阅、无人工指标/画线数量上限。基于 Python + TypeScript 与 C/C++ (.pyd) 本地极速运行。',
+          e1_t: '🚫 零广告 • 零月费订阅', e1_d: '100% 无广告桌面端，一次性买断即可永久拥有 Pro 或 Premium 授权。',
+          e2_t: '♾️ 无限画线、指标与多布局', e2_d: '不限画线工具、自定义指标、价格警报、工作区与自由多图表网格。',
+          e3_t: '📐 价差与公式图表', e3_d: '原生实时绘制合成价差与比值图表（例如 XAUUSD/XAGUSD）。',
+          e4_t: '📊 多品种对比叠加图', e4_d: '支持双坐标轴与百分比涨跌对比，内置防误触下单保护。',
+          e5_t: '⏰ 新闻预警与 4 阶段风控', e5_d: '下单栏实时新闻倒计时 + 自动冻结开仓 ➔ 平仓 ➔ 恢复运行。',
+          e6_t: '🧠 内置机器学习量化工具', e6_d: '集成 HMM 状态识别、GARCH 波动率预测、K-Means 聚类与独立训练窗口。',
+          e7_t: '🤖 AI Copilot 与无代码蓝图', e7_d: '视觉分析实验室 + 9 语言 AI 规范，自动生成 .ts 指标与 .py 策略。',
+          e8_t: '⚡ 专业执行与 Optuna 回测', e8_d: 'MT5/cTrader/SFX 同步交易、阶梯追踪止损、分批止盈与 Bid/Ask 回测。',
           f1_t: '多券商同步交易执行', f1_d: '同屏连接 MT5、cTrader Open API 与 SimpleFX，每个图表槽位独立隔离行情与下单通道。',
           f2_t: '多图表布局与 70+ 专业工具', f2_d: '支持 1×1 至 4×1 网格、十字线与时间轴同步、对比叠加模式、斐波那契、成交量分布与盈亏标尺。',
           f3_t: '图表下单 HUD 与智能风控', f3_d: '一键买卖 HUD、图表直接拖拽止损止盈、阶梯追踪止损、分批止盈与财经新闻风控保护。',
@@ -958,7 +1051,15 @@
           hero_title: '機関投資家レベルのチャート・バックテスト・<span class="gradient-text">マルチブローカー自動売買</span>',
           hero_sub: 'MT5、cTrader、SimpleFX を1つの高速デスクトップ環境で同時接続。70種類以上の描画ツール、高速バックテスト＋Optuna最適化、24時間稼働ボットを搭載。',
           cta_download_exe: '⬇ QuantDeck Setup (.exe) をダウンロード', cta_discord: '💬 Discord に参加', cta_youtube: '▶ YouTube で視聴', cta_cloudflare: '🌐 Cloudflare ポータル', hero_trial: '14日間無料トライアル内蔵',
-          feat_kicker: 'コア機能', feat_title: '本格トレーダーとクオンツのための統合環境', feat_sub: 'Python + TypeScript と C/C++ (.pyd) ネイティブ高速化により、クラウド依存なしの完全ローカル実行を実現。',
+          feat_kicker: '広告なし・月額課金なし', feat_title: '他社が月額課金するプロ機能を、買い切りで提供', feat_sub: '広告ゼロ・月額サブスクゼロ・機能制限なし。Python + TypeScript と C/C++ (.pyd) でローカル高速動作。',
+          e1_t: '🚫 広告なし • 月額費用なし', e1_d: '完全広告フリー。Pro / Premium も一度の買い切りで永久所有できます。',
+          e2_t: '♾️ 描画・指標・レイアウト無制限', e2_d: '描画ツール、カスタム指標、アラート、マルチレイアウトを上限なしで作成可能。',
+          e3_t: '📐 スプレッド・数式チャート', e3_d: 'XAUUSD/XAGUSD などの合成スプレッドや比率チャートをリアルタイム描画。',
+          e4_t: '📊 比較オーバーレイチャート', e4_d: '2軸表示・％パフォーマンス比較に加え、誤発注防止ガードを標準搭載。',
+          e5_t: '⏰ ニュースアラーム＆保護', e5_d: '注文バーでの指標カウントダウン＋4段階の自動 News Guard を搭載。',
+          e6_t: '🧠 内蔵 ML クオンツツール', e6_d: 'HMM、GARCH、K-Means、異常検知と学習ウィンドウを標準搭載。',
+          e7_t: '🤖 AI Copilot ＆ 設計図', e7_d: 'チャート画像解析と9言語AIプロンプトで .ts 指標や .py 戦略を即生成。',
+          e8_t: '⚡ 高度な執行＆Optuna最適化', e8_d: 'MT5/cTrader/SFX 同時接続、段階的SL、分割TP、Bid/Ask バックテスト。',
           f1_t: 'マルチブローカー同時執行', f1_d: 'MT5、cTrader Open API、SimpleFX を並列接続。各チャート枠ごとにフィードと注文ルートを分離します。',
           f2_t: 'マルチチャート＆70+ 描画ツール', f2_d: '1×1〜4×1 レイアウト、時間軸・クロスヘア同期、比較オーバーレイ、フィボナッチ、出来高プロファイル、損益ルーラーを搭載。',
           f3_t: 'チャートHUD＆スマート注文管理', f3_d: 'ワンクリック売買、チャート上での SL/TP ドラッグ変更、段階的トレーリングSL、分割利確、経済指標ニュースガード対応。',
@@ -991,7 +1092,15 @@
           hero_title: '기관급 차트, 백테스트 및 <span class="gradient-text">멀티 브로커 자동매매</span>',
           hero_sub: 'MT5, cTrader, SimpleFX를 하나의 초고속 데스크톱에서 동시에 연결하세요. 70+ 드로잉 툴, 벡터 백테스트 + Optuna 최적화, 24/7 라이브 봇을 지원합니다.',
           cta_download_exe: '⬇ QuantDeck 설치 파일 (.exe) 다운로드', cta_discord: '💬 Discord 참여하기', cta_youtube: '▶ YouTube 시청', cta_cloudflare: '🌐 Cloudflare 포털', hero_trial: '14일 무료 체험 기본 탑재',
-          feat_kicker: '핵심 기능', feat_title: '진지한 트레이더와 퀀트를 위한 모든 도구', feat_sub: 'Python + TypeScript와 C/C++ (.pyd) 네이티브 가속으로 내 PC에서 안전하게 로컬 실행됩니다.',
+          feat_kicker: '광고 없음 • 월 구독료 없음', feat_title: '타사 유료 월간 구독 기능을 평생 소장으로 제공', feat_sub: '광고 제로, 월 결제 제로, 인위적인 제한 없음. Python + TypeScript 및 C/C++ (.pyd) 네이티브 속도로 로컬 실행됩니다.',
+          e1_t: '🚫 광고 없음 • 월 구독료 없음', e1_d: '100% 광고 없는 데스크톱 앱. 단 한 번의 결제로 Pro / Premium을 평생 소장하세요.',
+          e2_t: '♾️ 드로잉·지표·레이아웃 무제한', e2_d: '드로잉, 커스텀 지표, 알림, 워크스페이스 및 자유 멀티 차트 그리드를 무제한 지원합니다.',
+          e3_t: '📐 스프레드 & 수식 차트', e3_d: 'XAUUSD/XAGUSD 등 합성 스프레드 및 비율 차트를 실시간으로 기본 지원합니다.',
+          e4_t: '📊 비교 오버레이 차트', e4_d: '이중 축 및 % 수익률 비교와 주문/드로잉 오작동 방지 가드를 함께 제공합니다.',
+          e5_t: '⏰ 뉴스 알람 & 4단계 가드', e5_d: '주문 바 실시간 뉴스 카운트다운 + 자동 진입 중단 ➔ 청산 ➔ 재개 보호 기능.',
+          e6_t: '🧠 내장형 ML 퀀트 도구', e6_d: 'HMM 국면 분류, GARCH 변동성, K-Means 클러스터링, 이상 탐지 및 학습 창 내장.',
+          e7_t: '🤖 AI Copilot & 블루프린트', e7_d: '비전 차트 분석 + 9개 언어 AI 규격서로 .ts 지표와 .py 봇을 즉시 생성합니다.',
+          e8_t: '⚡ 프로 주문 실행 & Optuna', e8_d: 'MT5/cTrader/SFX 동시 매매, 단계별 SL, 분할 TP 및 Bid/Ask 틱 백테스트.',
           f1_t: '멀티 브로커 동시 주문 실행', f1_d: 'MT5, cTrader Open API, SimpleFX를 한 화면에서 실행하며 차트 슬롯별로 주문과 시세를 완벽히 분리합니다.',
           f2_t: '멀티 차트 & 70+ 전문가용 툴', f2_d: '1×1~4×1 그리드, 크로스헤어·시간축 동기화, 비교 오버레이, 피보나치, 매물대(Volume Profile), 손익 눈금자를 제공합니다.',
           f3_t: '차트 HUD & 스마트 자동 청산', f3_d: '원클릭 매수/매도 HUD, 캔들 위 SL/TP 드래그 수정, 단계별 트레일링 SL, 분할 익절 및 뉴스 가드를 지원합니다.',
@@ -1024,7 +1133,15 @@
           hero_title: 'Biểu đồ Chuyên nghiệp, Backtest & <span class="gradient-text">Tự động hóa Đa sàn</span>',
           hero_sub: 'Kết nối đồng thời MT5, cTrader và SimpleFX trên một ứng dụng desktop siêu nhanh. Tích hợp 70+ công cụ vẽ, backtest vector + Optuna và bot chạy 24/7.',
           cta_download_exe: '⬇ Tải QuantDeck Setup (.exe)', cta_discord: '💬 Tham gia Discord', cta_youtube: '▶ Xem trên YouTube', cta_cloudflare: '🌐 Cổng Cloudflare', hero_trial: 'Tích hợp 14 ngày dùng thử',
-          feat_kicker: 'TÍNH NĂNG CỐT LÕI', feat_title: 'Mọi công cụ Trader & Quant cần', feat_sub: 'Xây dựng bằng Python + TypeScript cùng tăng tốc C/C++ (.pyd), chạy hoàn toàn trên máy cá nhân của bạn.',
+          feat_kicker: 'KHÔNG QUẢNG CÁO • KHÔNG PHÍ HÀNG THÁNG', feat_title: 'Tính năng Pro mà nơi khác thu phí hàng tháng — Đã có sẵn', feat_sub: 'Không quảng cáo, không gia hạn hàng tháng, không giới hạn chỉ báo hay công cụ vẽ. Chạy cục bộ siêu nhanh trên PC của bạn.',
+          e1_t: '🚫 Không Ads • Không phí tháng', e1_d: 'Ứng dụng sạch 100%, thanh toán 1 lần để sở hữu Pro hoặc Premium trọn đời.',
+          e2_t: '♾️ Không giới hạn Vẽ & Layout', e2_d: 'Thoải mái vẽ, thêm chỉ báo, cảnh báo, lưu Workspace và chia nhiều khung biểu đồ.',
+          e3_t: '📐 Biểu đồ Spread & Công thức', e3_d: 'Vẽ biểu đồ tỷ lệ & chênh lệch như XAUUSD/XAGUSD theo thời gian thực.',
+          e4_t: '📊 Biểu đồ So sánh Overlay', e4_d: 'So sánh 2 trục hoặc theo % thay đổi kèm lớp bảo vệ tránh đặt nhầm lệnh.',
+          e5_t: '⏰ Cảnh báo Tin & News Guard', e5_d: 'Đếm ngược tin tức trên thanh lệnh + tự động Đóng băng ➔ Đóng lệnh ➔ Chạy lại.',
+          e6_t: '🧠 Công cụ ML Quant tích hợp', e6_d: 'HMM Regime, GARCH Volatility, K-Means, Anomaly Detection & cửa sổ huấn luyện.',
+          e7_t: '🤖 AI Copilot & Tài liệu mẫu', e7_d: 'Phân tích biểu đồ bằng AI + bộ prompt 9 ngôn ngữ tạo chỉ báo .ts và bot .py.',
+          e8_t: '⚡ Giao dịch Pro & Optuna', e8_d: 'Đa sàn MT5/cTrader/SFX, Stepped-SL, Multi-TP & Backtest Tick Bid/Ask thật.',
           f1_t: 'Thực thi đa sàn đồng thời', f1_d: 'Giao dịch MT5, cTrader Open API và SimpleFX song song với luồng dữ liệu và lệnh tách biệt cho từng biểu đồ.',
           f2_t: 'Đa biểu đồ & 70+ Công cụ vẽ', f2_d: 'Bố cục lưới 1×1 đến 4×1 đồng bộ thước ngắm & trục thời gian, chế độ So sánh, Fibonacci, Volume Profile và Thước đo PnL.',
           f3_t: 'HUD Giao dịch & Quản lý lệnh thông minh', f3_d: 'Đặt lệnh 1-Click, kéo thả SL/TP trực tiếp trên nến, Stepped Trailing SL, chia nhiều mức TP và News Guard tránh tin mạnh.',
@@ -1057,7 +1174,15 @@
           hero_title: 'Gráficos Institucionales, Backtesting y <span class="gradient-text">Automatización Multi-Broker</span>',
           hero_sub: 'Conecta MT5, cTrader y SimpleFX simultáneamente en una estación de escritorio ultrarrápida. 70+ herramientas de dibujo, backtest vectorizado con Optuna y bots 24/7.',
           cta_download_exe: '⬇ Descargar QuantDeck Setup (.exe)', cta_discord: '💬 Unirse a Discord', cta_youtube: '▶ Ver en YouTube', cta_cloudflare: '🌐 Portal Cloudflare', hero_trial: 'Prueba gratuita de 14 días incluida',
-          feat_kicker: 'CAPACIDADES PRINCIPALES', feat_title: 'Todo lo que necesitan Traders y Quants', feat_sub: 'Desarrollado en Python + TypeScript con aceleración nativa C/C++ (.pyd), ejecutándose localmente en tu PC.',
+          feat_kicker: 'SIN ANUNCIOS • SIN PAGOS MENSUALES', feat_title: 'Funciones Pro por las que otros cobran cada mes — Incluidas', feat_sub: 'Cero anuncios, cero suscripciones mensuales y sin límites artificiales. Ejecución local ultrarrápida en tu propio PC.',
+          e1_t: '🚫 Sin Anuncios • Sin Cuotas', e1_d: 'App de escritorio 100% libre de publicidad. Pago único de por vida para Pro o Premium.',
+          e2_t: '♾️ Dibujos y Layouts Ilimitados', e2_d: 'Dibujos, indicadores propios, alertas, espacios de trabajo y cuadrículas sin límites.',
+          e3_t: '📐 Gráficos de Spread y Fórmula', e3_d: 'Grafica spreads y ratios sintéticos como XAUUSD/XAGUSD en tiempo real.',
+          e4_t: '📊 Gráficos Comparativos Overlay', e4_d: 'Comparación en Doble Eje o % con protección inteligente contra órdenes accidentales.',
+          e5_t: '⏰ Alertas y News Guard', e5_d: 'Cuenta regresiva de noticias en barra de órdenes + protección automática en 4 etapas.',
+          e6_t: '🧠 Herramientas ML Integradas', e6_d: 'Régimen HMM, Volatilidad GARCH, K-Means, Detección de Anomalías y Entrenador.',
+          e7_t: '🤖 AI Copilot y Planos IA', e7_d: 'Análisis visual con IA y especificaciones en 9 idiomas para crear indicadores y bots.',
+          e8_t: '⚡ Ejecución Pro y Optuna', e8_d: 'MT5/cTrader/SFX simultáneos, Stepped-SL, Multi-TP y Backtester Bid/Ask.',
           f1_t: 'Ejecución Multi-Broker Simultánea', f1_d: 'Opera MT5, cTrader Open API y SimpleFX en paralelo con aislamiento total de feeds y órdenes por gráfico.',
           f2_t: 'Multi-Gráfico y 70+ Herramientas', f2_d: 'Diseños 1×1 a 4×1 con cursor y escala temporal sincronizados, modo Comparar, Fibonacci, Perfil de Volumen y Regla de PnL.',
           f3_t: 'HUD de Trading y Automatización', f3_d: 'Compra/Venta en 1 clic, líneas SL/TP arrastrables, Stepped Trailing SL, salidas parciales Multi-TP y News Guard.',
@@ -1090,7 +1215,15 @@
           hero_title: 'Institutionelles Charting, Backtesting & <span class="gradient-text">Multi-Broker-Automation</span>',
           hero_sub: 'Verbinde MT5, cTrader und SimpleFX gleichzeitig auf einer schnellen Desktop-Workstation. 70+ Zeichenwerkzeuge, vektorisiertes Backtesting mit Optuna und 24/7 Live-Bots.',
           cta_download_exe: '⬇ QuantDeck Setup (.exe) laden', cta_discord: '💬 Discord beitreten', cta_youtube: '▶ Auf YouTube ansehen', cta_cloudflare: '🌐 Cloudflare-Portal', hero_trial: '14-Tage-Testversion integriert',
-          feat_kicker: 'KERNFUNKTIONEN', feat_title: 'Alles für anspruchsvolle Trader & Quants', feat_sub: 'Entwickelt in Python + TypeScript mit nativer C/C++ (.pyd) Beschleunigung — läuft lokal auf deinem PC.',
+          feat_kicker: 'KEINE WERBUNG • KEINE MONATSGEBÜHREN', feat_title: 'Pro-Features, die woanders monatlich kosten — Inklusive', feat_sub: 'Keine Werbung, keine Abos, keine künstlichen Limits. Läuft lokal und blitzschnell in Python + TypeScript + C/C++ (.pyd).',
+          e1_t: '🚫 Werbefrei • Ohne Abo', e1_d: '100% werbefreie Desktop-App. Einmalzahlung für lebenslangen Pro- oder Premium-Besitz.',
+          e2_t: '♾️ Unbegrenzte Zeichnungen & Layouts', e2_d: 'Unbegrenzte Zeichenwerkzeuge, Indikatoren, Alarme, Workspaces & Multi-Layouts.',
+          e3_t: '📐 Spread- & Formel-Charts', e3_d: 'Synthetische Spreads & Ratios wie XAUUSD/XAGUSD nativ in Echtzeit darstellen.',
+          e4_t: '📊 Compare-Overlay-Charts', e4_d: 'Dual-Axis- & %-Performance-Vergleich mit integriertem Order- & Zeichenschutz.',
+          e5_t: '⏰ News-Alarme & Schutz', e5_d: 'Countdown direkt in der Order-Leiste + 4-stufiger automatischer News Guard.',
+          e6_t: '🧠 Integrierte ML-Quant-Tools', e6_d: 'HMM-Regime, GARCH-Volatilität, K-Means-Clustering, Anomalie-Erkennung & Trainer.',
+          e7_t: '🤖 AI Copilot & Blueprints', e7_d: 'Visuelle KI-Analyse + 9-Sprachen-Prompts für eigene .ts-Indikatoren & .py-Bots.',
+          e8_t: '⚡ Pro-Ausführung & Optuna', e8_d: 'Gleichzeitig MT5/cTrader/SFX, Stepped-SL, Multi-TP & Bid/Ask Tick-Backtester.',
           f1_t: 'Simultane Multi-Broker-Ausführung', f1_d: 'Handle MT5, cTrader Open API und SimpleFX parallel mit strikt isolierten Feeds und Order-Routing pro Chart.',
           f2_t: 'Multi-Chart & 70+ Werkzeuge', f2_d: 'Flexible 1×1 bis 4×1 Grids mit synchronisiertem Fadenkreuz & Zeitachse, Vergleichsmodus, Fibonacci, Volume Profile und PnL-Lineal.',
           f3_t: 'Chart-HUD & Smarte Automation', f3_d: '1-Klick-Order-HUD, ziehbare SL/TP-Linien, Stepped Trailing SL, Multi-TP-Teilverkäufe und News Guard.',
@@ -1123,7 +1256,15 @@
           hero_title: 'رسوم بيانية احترافية، اختبار خلفي و<span class="gradient-text">أتمتة متعددة الوسطاء</span>',
           hero_sub: 'اتصل بـ MT5 و cTrader و SimpleFX في آنٍ واحد على محطة عمل سطح مكتب فائقة السرعة. أكثر من 70 أداة رسم، اختبار خلفي مع Optuna، وبوتات تداول 24/7.',
           cta_download_exe: '⬇ تحميل QuantDeck Setup (.exe)', cta_discord: '💬 انضم إلى Discord', cta_youtube: '▶ شاهد على YouTube', cta_cloudflare: '🌐 بوابة Cloudflare', hero_trial: 'تجربة مجانية مدمجة لمدة 14 يومًا',
-          feat_kicker: 'القدرات الأساسية', feat_title: 'كل ما يحتاجه المتداولون والمطورون الكميون', feat_sub: 'مبني بـ Python + TypeScript مع تسريع C/C++ (.pyd) ويعمل محليًا بالكامل على جهازك.',
+          feat_kicker: 'بدون إعلانات • بدون اشتراك شهري', feat_title: 'مزايا احترافية يفرض الآخرون عليها رسوماً شهرية — متضمنة هنا', feat_sub: 'صفر إعلانات، صفر اشتراكات شهرية، وبدون قيود مصطنعة. يعمل محلياً بسرعة فائقة على جهازك.',
+          e1_t: '🚫 بدون إعلانات • بدون اشتراك', e1_d: 'تطبيق سطح مكتب نظيف 100%. ادفع مرة واحدة لامتلاك Pro أو Premium مدى الحياة.',
+          e2_t: '♾️ رسومات وتخطيطات غير محدودة', e2_d: 'أدوات رسم ومؤشرات مخصصة وتنبيهات وتخطيطات متعددة بدون أي حدود.',
+          e3_t: '📐 رسوم السبريد والمعادلات', e3_d: 'اعرض الفروقات والنسب التركيبية مثل XAUUSD/XAGUSD مباشرة بالوقت الفعلي.',
+          e4_t: '📊 رسوم المقارنة والتراكب', e4_d: 'مقارنة بمحور مزدوج أو نسبة % مع حماية ذكية تمنع الأوامر الخاطئة.',
+          e5_t: '⏰ تنبيهات الأخبار والحماية', e5_d: 'عد تنازلي للأخبار على شريط الأوامر + حماية آلية من 4 مراحل.',
+          e6_t: '🧠 أدوات ML الكمية المدمجة', e6_d: 'نماذج HMM و GARCH و K-Means وكشف الشذوذ مع نافذة تدريب مدمجة.',
+          e7_t: '🤖 AI Copilot والمخططات', e7_d: 'تحليل بصري بالذكاء الاصطناعي وقوالب بـ 9 لغات لبناء المؤشرات والبوتات.',
+          e8_t: '⚡ تنفيذ احترافي و Optuna', e8_d: 'تداول MT5/cTrader/SFX معاً، وقف متدرج، أهداف متعددة ومختبر Bid/Ask.',
           f1_t: 'تنفيذ متزامن عبر عدة وسطاء', f1_d: 'تداول على MT5 و cTrader Open API و SimpleFX جنبًا إلى جنب مع عزل تام لكل نافذة رسم.',
           f2_t: 'تخطيط متعدد الرسوم و70+ أداة', f2_d: 'شبكات 1×1 إلى 4×1 مع مزامنة المؤشر والوقت، وضع المقارنة، فيبوناتشي، Volume Profile ومسطرة الأرباح.',
           f3_t: 'لوحة تداول على الشارت وأتمتة ذكية', f3_d: 'شراء/بيع بنقرة واحدة، سحب خطوط SL/TP مباشرة، وقف خسارة متدرج، إغلاق متعدد الأهداف وحماية الأخبار.',
