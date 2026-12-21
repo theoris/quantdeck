@@ -477,13 +477,22 @@ class MyCanvasRenderer {
       const height = scope.mediaSize?.height || 0;
       if (!ctx || width <= 0 || height <= 0) return;
 
-      // Safe HUD offsets to avoid overlapping QuantDeck UI:
-      // - Top Left: y >= 44 clears .chart-cell-header & OverlayLegend
-      // - Top Right: y >= 38 clears .main-pane-controls (▲/▼ pane reorder pill)
+      // Safe HUD offsets to avoid overlapping QuantDeck corner UI controls:
+      // - Top Left: y >= 76 clears .chart-cell-header & collapsed OverlayLegend
+      // - Top Right: y >= 48 clears .main-pane-controls (▲/▼ pane reorder pill)
+      // - Bottom Left/Right: y <= height - h - 52 clears Move/Scale/Scroll buttons
+      const SAFE_SIDE_X = 14;
+      const SAFE_TOP_RIGHT_Y = 48;
+      const SAFE_TOP_LEFT_Y = 76;
+      const SAFE_BOTTOM_Y = 52;
       const bannerW = 230;
-      const isTopLeft = ind.params.bannerPosition === 'Top Left';
-      const bannerX = isTopLeft ? 12 : Math.max(10, width - bannerW - 14);
-      const bannerY = isTopLeft ? 44 : 38;
+      const bannerH = 44;
+      const pos = String(ind.params.bannerPosition || 'Top Right');
+      let bannerX = Math.max(SAFE_SIDE_X, width - bannerW - SAFE_SIDE_X);
+      let bannerY = SAFE_TOP_RIGHT_Y;
+      if (pos === 'Top Left') { bannerX = SAFE_SIDE_X; bannerY = SAFE_TOP_LEFT_Y; }
+      else if (pos === 'Bottom Left') { bannerX = SAFE_SIDE_X; bannerY = Math.max(SAFE_TOP_LEFT_Y, height - bannerH - SAFE_BOTTOM_Y); }
+      else if (pos === 'Bottom Right') { bannerX = Math.max(SAFE_SIDE_X, width - bannerW - SAFE_SIDE_X); bannerY = Math.max(SAFE_TOP_RIGHT_Y, height - bannerH - SAFE_BOTTOM_Y); }
 
       // Draw HUD using ctx, bannerX, bannerY, width, height...
     });
@@ -851,11 +860,11 @@ static getPipAndPointSizes(symbol, digits) {
 ```
 
 ### 8.2 Dual Theme Palette & High-Contrast Pill Badges (`getThemePalette` & `drawPillBadge`)
-Never draw bare text directly over candlesticks. Always adapt colors to `themeMode` (`'Dark'` vs `'Light'`) and draw rounded pill badges behind labels:
+Never draw bare text directly over candlesticks. Always adapt colors to `themeMode` (**default `'Light'`**; selectable `'Light'` | `'Dark'`) and draw rounded pill badges behind labels:
 
 ```js
-static getThemePalette(themeMode = 'Dark') {
-  const isDark = String(themeMode).toLowerCase() !== 'light';
+static getThemePalette(themeMode = 'Light') {
+  const isDark = String(themeMode || 'Light').toLowerCase() === 'dark';
   if (!isDark) {
     return {
       isDark: false,
@@ -919,10 +928,17 @@ static drawPillBadge(ctx, text, x, y, options) {
 }
 ```
 
-### 8.3 HUD Auto-Stacking Offset (Collision Avoidance)
-- Default `bannerPosition` to `'Top Right'` (never `'Top Left'`, which is occupied by QuantDeck's symbol/OHLC header).
+### 8.3 HUD Safe-Zone Margins & Auto-Stacking Offset (Collision Avoidance)
+- Default `themeMode` to **`'Light'`** (high-contrast daylight default; always include `'Dark'` option).
+- Default `bannerPosition` to `'Top Right'` (avoid `'Top Left'`, which holds QuantDeck's symbol/OHLC header & legend toggle).
 - Default `dashboardPosition` to `'Bottom Right'`.
-- If both are placed in the same corner, apply `autoStackY = bannerHeight + bannerMargin` so they stack vertically without overlapping.
+- **Mandatory Safe-Zone Corner Margins (never hug chart edges — avoids QuantDeck UI buttons):**
+  - **Side X:** `SAFE_SIDE_X = 14`
+  - **Top Right:** `SAFE_TOP_RIGHT_Y = 48` *(clears `.main-pane-controls` `▲/▼` buttons)*
+  - **Top Left:** `SAFE_TOP_LEFT_Y = 76` *(clears symbol/OHLC header & collapsed `OverlayLegend`)*
+  - **Bottom Left / Right:** `SAFE_BOTTOM_Y = 52` *(clears Move to Left/Right, Scale & Scroll corner buttons)*
+  - **Sub-Pane Legend:** `boxY >= 30` *(clears sub-pane header & arrows)*
+- If Banner and Dashboard share the same corner, apply `autoStackY = bannerHeight + 8` and clamp within `[minTop, height - dashH - SAFE_BOTTOM_Y]`.
 
 ---
 
