@@ -1,0 +1,1241 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="light">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="artifact-type" content="narrative">
+  <meta name="design-style" content="broadsheet">
+  <title>QuantDeck Workstation — Quantitative Research Brief &amp; Competitive Audit</title>
+  <meta name="description" content="Independent architectural and competitive audit of QuantDeck Workstation vs. TradingView, MetaTrader 5, and cTrader — available in 9 languages.">
+  <link rel="icon" type="image/x-icon" href="./favicon.ico">
+  <link rel="icon" type="image/png" sizes="256x256" href="./assets/logo_dark.png">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Bitter:ital,wght@0,500..800;1,400..700&family=IBM+Plex+Mono:wght@400;500;600&family=Noto+Sans+Arabic:wght@400;600;700&family=Noto+Sans+JP:wght@400;600;700&family=Noto+Sans+KR:wght@400;600;700&family=Noto+Sans+SC:wght@400;600;700&family=Noto+Sans+Thai:wght@400;600;700&family=Source+Sans+3:wght@400;600;700&family=Source+Serif+4:ital,opsz,wght@0,8..60,400..700;1,8..60,400..700&display=swap" rel="stylesheet">
+  <script src="https://cdn.jsdelivr.net/npm/chart.js@4.5.1/dist/chart.umd.min.js"></script>
+  <style>
+    :root {
+      color-scheme: light;
+      --background: #f7f3eb;
+      --surface-container-low: #efe8da;
+      --surface-container: #e6ddcc;
+      --surface-container-high: #ddd2be;
+      --on-surface: #181615;
+      --on-surface-variant: #4a4542;
+      --outline: #2b2725;
+      --outline-variant: #cbc0ad;
+      --primary: #8f0e2c;
+      --primary-hover: #6d0920;
+      --on-primary: #ffffff;
+      --primary-container: #f3dde2;
+      --on-primary-container: #5c071b;
+      --secondary: #1e5661;
+      --tertiary: #23476e;
+      --error: #9e1b1b;
+      --positive: #165b33;
+      --warning: #8a5300;
+      --focus: #8f0e2c;
+      --data-1: #8f0e2c;
+      --data-2: #1e5661;
+      --data-3: #23476e;
+      --data-4: #8a5300;
+      --data-context: #b8ae9c;
+      --font-headline: 'Bitter', 'Noto Sans Thai', 'Noto Sans SC', 'Noto Sans JP', 'Noto Sans KR', 'Noto Sans Arabic', Georgia, serif;
+      --font-body: 'Source Serif 4', 'Noto Sans Thai', 'Noto Sans SC', 'Noto Sans JP', 'Noto Sans KR', 'Noto Sans Arabic', Georgia, serif;
+      --font-label: 'Source Sans 3', 'Noto Sans Thai', 'Noto Sans SC', 'Noto Sans JP', 'Noto Sans KR', 'Noto Sans Arabic', sans-serif;
+      --font-mono: 'IBM Plex Mono', monospace;
+      --display-size: clamp(2.05rem, 1.3rem + 2.8vw, 3.45rem);
+      --headline-size: clamp(1.45rem, 1.12rem + 1.3vw, 2.05rem);
+      --subhead-size: clamp(1.1rem, 1.02rem + 0.35vw, 1.28rem);
+      --body-size: clamp(0.98rem, 0.94rem + 0.16vw, 1.08rem);
+      --label-size: clamp(0.75rem, 0.72rem + 0.12vw, 0.8125rem);
+      --space-xs: 0.25rem;
+      --space-sm: 0.5rem;
+      --space-md: 1rem;
+      --space-lg: 1.5rem;
+      --space-xl: 2.5rem;
+      --space-2xl: 4rem;
+      --rule-masthead: 3px double var(--on-surface);
+      --rule-ink: 1px solid var(--on-surface);
+      --rule-section: 2px solid var(--outline);
+      --rule-column: 1px solid var(--outline-variant);
+      --rule-crimson: 2px solid var(--primary);
+      --ease-out: cubic-bezier(0.16, 1, 0.3, 1);
+      --dur-micro: 120ms;
+      --dur-short: 220ms;
+    }
+
+    html[data-theme="dark"] {
+      color-scheme: dark;
+      --background: #0d111a;
+      --surface-container-low: #151b28;
+      --surface-container: #1c2436;
+      --surface-container-high: #242f45;
+      --on-surface: #eef2f7;
+      --on-surface-variant: #a6b3c6;
+      --outline: #52627b;
+      --outline-variant: #2c384e;
+      --primary: #e0526f;
+      --primary-hover: #f06a86;
+      --on-primary: #ffffff;
+      --primary-container: #3d1823;
+      --on-primary-container: #ffd5de;
+      --secondary: #48a7b8;
+      --tertiary: #6096d4;
+      --positive: #34d399;
+      --warning: #fbbf24;
+      --focus: #e0526f;
+      --data-1: #e0526f;
+      --data-2: #48a7b8;
+      --data-3: #6096d4;
+      --data-4: #fbbf24;
+      --data-context: #4b5a72;
+    }
+
+    *, *::before, *::after { box-sizing: border-box; }
+    html, body {
+      overflow-x: clip;
+      margin: 0;
+      padding: 0;
+      background-color: var(--background);
+      color: var(--on-surface);
+      font-family: var(--font-body);
+      font-size: var(--body-size);
+      line-height: 1.62;
+      -webkit-font-smoothing: antialiased;
+      transition: background-color 0.2s ease, color 0.2s ease;
+    }
+    .mono-inline { font-family: var(--font-mono); font-size: 0.88em; }
+    button, input, select { font-family: inherit; }
+    :focus-visible { outline: 2px solid var(--focus); outline-offset: 2px; }
+
+    /* Top utility bar */
+    .utility-bar {
+      position: sticky;
+      top: 0;
+      z-index: 60;
+      background: var(--surface-container-low);
+      border-bottom: 1px solid var(--outline-variant);
+      backdrop-filter: blur(10px);
+    }
+    .utility-inner {
+      max-width: 1120px;
+      margin: 0 auto;
+      padding: 0.5rem var(--space-lg);
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 0.75rem;
+      font-family: var(--font-label);
+    }
+    .back-link {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      font-weight: 700;
+      font-size: 0.85rem;
+      color: var(--primary);
+      text-decoration: none;
+      padding: 6px 10px;
+      border: 1px solid var(--outline-variant);
+      background: var(--background);
+    }
+    .back-link:hover { border-color: var(--primary); }
+    .utility-controls {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+    .util-btn {
+      background: var(--background);
+      border: 1px solid var(--outline-variant);
+      color: var(--on-surface);
+      padding: 6px 10px;
+      font-size: 0.82rem;
+      font-weight: 600;
+      cursor: pointer;
+    }
+    .util-btn:hover { border-color: var(--on-surface); }
+
+    .journal-shell {
+      max-width: 1120px;
+      margin: 0 auto;
+      padding: var(--space-lg) var(--space-lg) var(--space-2xl);
+    }
+    .journal-shell * { min-width: 0; }
+
+    /* Masthead */
+    .masthead-top-bar {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: baseline;
+      gap: var(--space-sm) var(--space-lg);
+      border-top: var(--rule-section);
+      border-bottom: var(--rule-masthead);
+      padding-block: var(--space-sm);
+      font-family: var(--font-label);
+      font-weight: 700;
+      font-size: var(--label-size);
+      text-transform: uppercase;
+      letter-spacing: 0.08em;
+    }
+    .masthead-kicker { color: var(--primary); }
+    .masthead-meta {
+      font-family: var(--font-mono);
+      font-weight: 500;
+      color: var(--on-surface-variant);
+      letter-spacing: 0.04em;
+    }
+    .masthead-body {
+      padding-block: var(--space-xl) var(--space-lg);
+      border-bottom: var(--rule-ink);
+    }
+    h1 {
+      font-family: var(--font-headline);
+      font-weight: 800;
+      font-size: var(--display-size);
+      line-height: 1.09;
+      letter-spacing: -0.02em;
+      margin: 0 0 var(--space-md) 0;
+      max-width: 26ch;
+    }
+    .headline-accent { color: var(--primary); }
+    .standfirst {
+      font-size: var(--subhead-size);
+      line-height: 1.5;
+      color: var(--on-surface-variant);
+      margin: 0 0 var(--space-lg) 0;
+      max-width: 68ch;
+    }
+    .byline-row {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: center;
+      gap: var(--space-sm) var(--space-lg);
+      padding-top: var(--space-md);
+      border-top: var(--rule-column);
+      font-family: var(--font-label);
+      font-size: var(--label-size);
+      color: var(--on-surface-variant);
+    }
+    .byline-strong {
+      color: var(--on-surface);
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+    }
+
+    /* Telemetry Strip */
+    .telemetry-strip {
+      display: grid;
+      grid-template-columns: repeat(4, minmax(0, 1fr));
+      border-bottom: var(--rule-ink);
+      padding-block: var(--space-md);
+    }
+    .telemetry-cell {
+      padding: var(--space-xs) var(--space-lg);
+      border-inline-start: var(--rule-column);
+    }
+    .telemetry-cell:first-child { border-inline-start: 0; padding-inline-start: 0; }
+    .telemetry-label {
+      font-family: var(--font-label);
+      font-weight: 700;
+      font-size: var(--label-size);
+      text-transform: uppercase;
+      letter-spacing: 0.07em;
+      color: var(--on-surface-variant);
+      margin-bottom: var(--space-xs);
+    }
+    .telemetry-val {
+      font-family: var(--font-headline);
+      font-weight: 700;
+      font-size: clamp(1.32rem, 1.12rem + 0.7vw, 1.8rem);
+      line-height: 1.12;
+      font-variant-numeric: lining-nums tabular-nums;
+    }
+    .telemetry-val.crimson { color: var(--primary); }
+    .telemetry-note {
+      font-family: var(--font-label);
+      font-size: var(--label-size);
+      color: var(--secondary);
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+      margin-top: var(--space-xs);
+    }
+
+    /* Jump Index */
+    .folio-index-bar {
+      padding-block: var(--space-md);
+      border-bottom: var(--rule-ink);
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: var(--space-xs) var(--space-sm);
+    }
+    .folio-index-title {
+      font-family: var(--font-label);
+      font-weight: 700;
+      font-size: var(--label-size);
+      text-transform: uppercase;
+      letter-spacing: 0.07em;
+      color: var(--primary);
+      margin-inline-end: var(--space-sm);
+    }
+    .folio-jump-btn {
+      background: transparent;
+      border: 1px solid var(--outline-variant);
+      color: var(--on-surface);
+      font-family: var(--font-mono);
+      font-size: 0.78rem;
+      font-weight: 500;
+      padding: 6px 10px;
+      min-height: 38px;
+      cursor: pointer;
+      transition: background-color var(--dur-micro) var(--ease-out), color var(--dur-micro) var(--ease-out), border-color var(--dur-micro) var(--ease-out);
+    }
+    .folio-jump-btn:hover { background-color: var(--surface-container-low); border-color: var(--on-surface); }
+    .folio-jump-btn.active { background-color: var(--primary); border-color: var(--primary); color: var(--on-primary); }
+
+    /* Folios */
+    .folio {
+      margin-top: var(--space-2xl);
+      border-top: var(--rule-section);
+      padding-top: var(--space-md);
+      scroll-margin-top: 64px;
+    }
+    .folio-header {
+      margin-bottom: var(--space-lg);
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: flex-end;
+      gap: var(--space-sm) var(--space-lg);
+      padding-bottom: var(--space-md);
+      border-bottom: var(--rule-column);
+    }
+    .folio-kicker {
+      font-family: var(--font-label);
+      font-weight: 700;
+      font-size: var(--label-size);
+      text-transform: uppercase;
+      letter-spacing: 0.08em;
+      color: var(--primary);
+      margin-bottom: var(--space-xs);
+    }
+    .folio-tag {
+      font-family: var(--font-label);
+      font-weight: 700;
+      font-size: var(--label-size);
+      text-transform: uppercase;
+      letter-spacing: 0.07em;
+      color: var(--secondary);
+      white-space: nowrap;
+    }
+    h2 {
+      font-family: var(--font-headline);
+      font-weight: 700;
+      font-size: var(--headline-size);
+      line-height: 1.18;
+      letter-spacing: -0.015em;
+      margin: 0;
+    }
+    h3 {
+      font-family: var(--font-headline);
+      font-weight: 700;
+      font-size: var(--subhead-size);
+      line-height: 1.26;
+      margin: var(--space-md) 0 var(--space-xs) 0;
+    }
+    .folio-columns {
+      column-count: 2;
+      column-gap: var(--space-xl);
+      column-rule: var(--rule-column);
+    }
+    .folio-columns p { margin: 0 0 var(--space-md) 0; text-align: start; }
+    .folio-columns p:last-child { margin-bottom: 0; }
+    .run-in { font-weight: 700; color: var(--on-surface); }
+
+    .pull-quote {
+      break-inside: avoid;
+      border-top: var(--rule-crimson);
+      border-bottom: var(--rule-ink);
+      padding-block: var(--space-md);
+      margin-block: var(--space-md);
+      font-family: var(--font-headline);
+      font-style: italic;
+      font-size: 1.08rem;
+      line-height: 1.45;
+    }
+    .pull-quote cite {
+      display: block;
+      margin-top: var(--space-xs);
+      font-style: normal;
+      font-family: var(--font-label);
+      font-weight: 700;
+      font-size: var(--label-size);
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+      color: var(--primary);
+    }
+
+    /* Figures & Tables */
+    .figure-block {
+      margin-top: var(--space-lg);
+      padding-block: var(--space-md);
+      border-top: var(--rule-ink);
+      border-bottom: var(--rule-ink);
+    }
+    .figure-header {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: baseline;
+      gap: var(--space-sm) var(--space-lg);
+      margin-bottom: var(--space-md);
+    }
+    .figure-title { font-family: var(--font-headline); font-weight: 700; font-size: var(--subhead-size); margin: 0; }
+    .figure-caption { font-size: 0.93rem; color: var(--on-surface-variant); margin: var(--space-xs) 0 0 0; }
+    .figure-source { margin-top: var(--space-sm); font-family: var(--font-label); font-size: var(--label-size); color: var(--on-surface-variant); }
+
+    .table-wrap { width: 100%; overflow-x: auto; margin-top: var(--space-md); }
+    table.academic-table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 0.92rem;
+      line-height: 1.45;
+      border-top: var(--rule-section);
+      border-bottom: var(--rule-section);
+    }
+    table.academic-table th {
+      font-family: var(--font-label);
+      font-weight: 700;
+      font-size: var(--label-size);
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+      text-align: start;
+      padding: var(--space-sm) var(--space-md);
+      border-bottom: var(--rule-ink);
+      vertical-align: bottom;
+    }
+    table.academic-table td {
+      padding: var(--space-sm) var(--space-md);
+      border-bottom: var(--rule-column);
+      vertical-align: top;
+    }
+    table.academic-table tbody tr:last-child td { border-bottom: 0; }
+    .col-highlight { background-color: var(--primary-container); color: var(--on-primary-container); font-weight: 600; }
+    th.col-highlight { color: var(--primary); background-color: var(--primary-container); }
+    .status-pro { color: var(--positive); font-weight: 700; font-family: var(--font-label); }
+    .status-gap { color: var(--primary); font-weight: 700; font-family: var(--font-label); }
+
+    /* Interactive Panel */
+    .panel-box {
+      background-color: var(--surface-container-low);
+      border: 1px solid var(--outline);
+      padding: var(--space-lg);
+      margin-top: var(--space-md);
+    }
+    .control-row {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: end;
+      gap: var(--space-md) var(--space-lg);
+      margin-bottom: var(--space-md);
+    }
+    .control-group { display: flex; flex-direction: column; gap: var(--space-xs); }
+    .control-label {
+      font-family: var(--font-label);
+      font-weight: 700;
+      font-size: var(--label-size);
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+    }
+    .btn-group { display: flex; flex-wrap: wrap; gap: var(--space-xs); }
+    .ed-btn {
+      background-color: var(--background);
+      border: 1px solid var(--outline);
+      color: var(--on-surface);
+      font-family: var(--font-label);
+      font-weight: 700;
+      font-size: var(--label-size);
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+      padding: var(--space-sm) var(--space-md);
+      min-height: 40px;
+      cursor: pointer;
+    }
+    .ed-btn:hover { background-color: var(--surface-container); }
+    .ed-btn.active { background-color: var(--primary); border-color: var(--primary); color: var(--on-primary); }
+    .ed-select {
+      background-color: var(--background);
+      border: 1px solid var(--outline);
+      color: var(--on-surface);
+      font-family: var(--font-label);
+      font-weight: 600;
+      font-size: 0.92rem;
+      padding: 8px 14px;
+      min-height: 42px;
+      cursor: pointer;
+    }
+    .slider-pair { display: flex; align-items: center; gap: var(--space-md); }
+    .ed-range { accent-color: var(--primary); width: 210px; max-width: 100%; min-height: 36px; cursor: pointer; }
+    .ed-number {
+      width: 92px;
+      min-height: 40px;
+      padding: 6px 10px;
+      border: 1px solid var(--outline);
+      background-color: var(--background);
+      color: var(--on-surface);
+      font-family: var(--font-mono);
+      font-size: 0.92rem;
+      font-weight: 600;
+    }
+
+    .sim-readout {
+      display: grid;
+      grid-template-columns: repeat(4, minmax(0, 1fr));
+      border-top: var(--rule-ink);
+      border-bottom: var(--rule-ink);
+      padding-block: var(--space-md);
+      margin-bottom: var(--space-md);
+    }
+    .sim-metric { padding: 0 var(--space-md); border-inline-start: var(--rule-column); }
+    .sim-metric:first-child { border-inline-start: 0; padding-inline-start: 0; }
+    .sim-metric-label { font-family: var(--font-label); font-weight: 700; font-size: var(--label-size); text-transform: uppercase; color: var(--on-surface-variant); }
+    .sim-metric-val { font-family: var(--font-mono); font-weight: 600; font-size: 1.15rem; margin-top: 4px; }
+    .sim-metric-val.crimson { color: var(--primary); }
+    .ladder-steps { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(180px, 100%), 1fr)); gap: var(--space-sm); }
+    .ladder-step { background-color: var(--background); border: 1px solid var(--outline-variant); padding: var(--space-sm) var(--space-md); }
+    .ladder-step.armed { border-color: var(--primary); background-color: var(--primary-container); }
+    .ladder-step-head { font-family: var(--font-mono); font-size: var(--label-size); font-weight: 600; color: var(--on-surface-variant); display: flex; justify-content: space-between; }
+    .ladder-step.armed .ladder-step-head { color: var(--on-primary-container); }
+    .ladder-step-body { font-family: var(--font-label); font-weight: 700; font-size: 0.92rem; margin-top: 4px; }
+
+    .chart-box { position: relative; width: 100%; min-height: 300px; margin-top: var(--space-sm); }
+    .running-footer {
+      margin-top: var(--space-lg);
+      padding-top: var(--space-sm);
+      border-top: var(--rule-ink);
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: center;
+      gap: var(--space-sm);
+      font-family: var(--font-label);
+      font-size: var(--label-size);
+      text-transform: uppercase;
+      letter-spacing: 0.07em;
+      color: var(--on-surface-variant);
+    }
+    .running-footer-page { font-family: var(--font-mono); font-weight: 600; color: var(--primary); }
+
+    .audit-grid {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: var(--space-md) var(--space-xl);
+      margin-top: var(--space-md);
+      border-top: var(--rule-ink);
+      padding-top: var(--space-md);
+    }
+    .audit-item { border-bottom: var(--rule-column); padding-bottom: var(--space-md); }
+    .audit-head { display: flex; justify-content: space-between; align-items: baseline; gap: var(--space-sm); margin-bottom: 4px; }
+    .audit-title { font-family: var(--font-headline); font-weight: 700; font-size: 1.04rem; margin: 0; }
+    .audit-severity { font-family: var(--font-mono); font-size: var(--label-size); font-weight: 600; color: var(--primary); text-transform: uppercase; white-space: nowrap; }
+    .audit-desc { margin: 0; font-size: 0.93rem; color: var(--on-surface-variant); }
+
+    .schematic-wrap { width: 100%; overflow-x: auto; margin-top: var(--space-sm); }
+    .schematic-svg { display: block; width: 100%; min-width: 640px; height: auto; }
+
+    .colophon {
+      margin-top: var(--space-2xl);
+      border-top: var(--rule-masthead);
+      padding-top: var(--space-lg);
+      font-size: 0.92rem;
+      color: var(--on-surface-variant);
+    }
+    .colophon-grid { display: grid; grid-template-columns: 2fr 1fr; gap: var(--space-xl); }
+
+    @media (max-width: 780px) {
+      .folio-columns { column-count: 1; }
+      .telemetry-strip, .sim-readout { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: var(--space-md); }
+      .telemetry-cell, .sim-metric { border-inline-start: 0; padding-inline-start: 0; border-bottom: var(--rule-column); padding-bottom: var(--space-sm); }
+      .audit-grid, .colophon-grid { grid-template-columns: 1fr; }
+    }
+    @media (max-width: 640px) {
+      .journal-shell { padding: var(--space-md); }
+      .telemetry-strip, .sim-readout { grid-template-columns: 1fr; }
+      .panel-box { padding: var(--space-md); }
+    }
+    @media print {
+      .utility-bar, .folio-index-bar, .panel-box .control-row { display: none; }
+      .folio { break-inside: avoid-page; }
+    }
+  </style>
+</head>
+<body>
+  <div class="utility-bar">
+    <div class="utility-inner">
+      <a id="backHomeLink" class="back-link" href="./index.html">← Back to QuantDeck</a>
+      <div class="utility-controls">
+        <select id="langSelect" class="util-btn" aria-label="Language">
+          <option value="en">🇺🇸 English</option>
+          <option value="th">🇹🇭 ไทย</option>
+          <option value="zh">🇨🇳 中文</option>
+          <option value="ja">🇯🇵 日本語</option>
+          <option value="ko">🇰🇷 한국어</option>
+          <option value="vi">🇻🇳 Tiếng Việt</option>
+          <option value="es">🇪🇸 Español</option>
+          <option value="de">🇩🇪 Deutsch</option>
+          <option value="ar">🇸🇦 العربية</option>
+        </select>
+        <button id="themeToggle" class="util-btn" type="button" aria-label="Toggle Theme">☀️ / 🌙</button>
+      </div>
+    </div>
+  </div>
+
+  <div class="journal-shell" id="top">
+    <header>
+      <div class="masthead-top-bar">
+        <span class="masthead-kicker" id="m-kicker"></span>
+        <span class="masthead-meta" id="m-meta"></span>
+      </div>
+      <div class="masthead-body">
+        <h1 id="m-h1"></h1>
+        <p class="standfirst" id="m-standfirst"></p>
+        <div class="byline-row">
+          <span><span class="byline-strong" id="m-scope-l"></span> · <span id="m-scope-v"></span></span>
+          <span><span class="byline-strong" id="m-method-l"></span> · <span id="m-method-v"></span></span>
+        </div>
+      </div>
+
+      <div class="telemetry-strip" id="telemetry-strip"></div>
+
+      <nav class="folio-index-bar" aria-label="Folio Section Navigation">
+        <span class="folio-index-title" id="nav-label"></span>
+        <span id="nav-btns-wrap" style="display:flex; flex-wrap:wrap; gap:6px;"></span>
+      </nav>
+    </header>
+
+    <main>
+      <!-- FOLIO 01 -->
+      <section class="folio" id="folio-01">
+        <div class="folio-header">
+          <div><div class="folio-kicker" id="f01-k"></div><h2 id="f01-h2"></h2></div>
+          <span class="folio-tag" id="f01-tag"></span>
+        </div>
+        <div class="folio-columns">
+          <p id="f01-p1"></p>
+          <p id="f01-p2"></p>
+          <p id="f01-p3"></p>
+          <blockquote class="pull-quote"><span id="f01-q"></span><cite id="f01-qc"></cite></blockquote>
+        </div>
+        <footer class="running-footer"><span class="rf-brand"></span><span id="f01-ft"></span><span class="running-footer-page">01 / 10</span></footer>
+      </section>
+
+      <!-- FOLIO 02 -->
+      <section class="folio" id="folio-02">
+        <div class="folio-header">
+          <div><div class="folio-kicker" id="f02-k"></div><h2 id="f02-h2"></h2></div>
+          <span class="folio-tag" id="f02-tag"></span>
+        </div>
+        <div class="folio-columns">
+          <p id="f02-p1"></p>
+          <p id="f02-p2"></p>
+          <p id="f02-p3"></p>
+        </div>
+        <div class="figure-block">
+          <div class="figure-header">
+            <div><h3 class="figure-title" id="fig1-t"></h3><p class="figure-caption" id="fig1-c"></p></div>
+          </div>
+          <div class="schematic-wrap">
+            <svg class="schematic-svg" viewBox="0 0 860 250" role="img" aria-label="Local-first multi-broker topology diagram">
+              <rect x="16" y="18" width="240" height="214" fill="var(--surface-container-low)" stroke="var(--outline)" stroke-width="1.5"/>
+              <text x="30" y="40" font-family="var(--font-label)" font-size="11" font-weight="700" fill="var(--primary)" id="svg-chart-hdr"></text>
+              <rect x="30" y="54" width="212" height="46" fill="var(--background)" stroke="var(--outline)" stroke-width="1"/>
+              <text x="42" y="74" font-family="var(--font-mono)" font-size="11" font-weight="600" fill="var(--on-surface)">SLOT 01 · XAUUSD [MT5]</text>
+              <text x="42" y="90" font-family="var(--font-label)" font-size="11" fill="var(--on-surface-variant)" id="svg-s1-sub"></text>
+              <rect x="30" y="112" width="212" height="46" fill="var(--background)" stroke="var(--outline)" stroke-width="1"/>
+              <text x="42" y="132" font-family="var(--font-mono)" font-size="11" font-weight="600" fill="var(--on-surface)">SLOT 02 · EURUSD [cTrader]</text>
+              <text x="42" y="148" font-family="var(--font-label)" font-size="11" fill="var(--on-surface-variant)" id="svg-s2-sub"></text>
+              <rect x="30" y="170" width="212" height="46" fill="var(--background)" stroke="var(--outline)" stroke-width="1"/>
+              <text x="42" y="190" font-family="var(--font-mono)" font-size="11" font-weight="600" fill="var(--on-surface)">SLOT 03 · BTCUSD [SimpleFX]</text>
+              <text x="42" y="206" font-family="var(--font-label)" font-size="11" fill="var(--on-surface-variant)" id="svg-s3-sub"></text>
+              <line x1="256" y1="77" x2="314" y2="77" stroke="var(--primary)" stroke-width="2"/>
+              <line x1="256" y1="135" x2="314" y2="135" stroke="var(--secondary)" stroke-width="2"/>
+              <line x1="256" y1="193" x2="314" y2="193" stroke="var(--tertiary)" stroke-width="2"/>
+              <rect x="314" y="18" width="250" height="214" fill="var(--background)" stroke="var(--primary)" stroke-width="2"/>
+              <text x="328" y="40" font-family="var(--font-label)" font-size="11" font-weight="700" fill="var(--primary)" id="svg-eng-hdr"></text>
+              <text x="328" y="64" font-family="var(--font-headline)" font-size="13.5" font-weight="700" fill="var(--on-surface)" id="svg-eng-sub"></text>
+              <line x1="328" y1="76" x2="550" y2="76" stroke="var(--outline-variant)" stroke-width="1"/>
+              <text x="328" y="98" font-family="var(--font-body)" font-size="12" fill="var(--on-surface)" id="svg-e1"></text>
+              <text x="328" y="118" font-family="var(--font-body)" font-size="12" fill="var(--on-surface)" id="svg-e2"></text>
+              <text x="328" y="138" font-family="var(--font-body)" font-size="12" fill="var(--on-surface)" id="svg-e3"></text>
+              <text x="328" y="158" font-family="var(--font-body)" font-size="12" fill="var(--on-surface)" id="svg-e4"></text>
+              <rect x="328" y="176" width="222" height="40" fill="var(--primary-container)" stroke="var(--primary)" stroke-width="1"/>
+              <text x="338" y="194" font-family="var(--font-mono)" font-size="10.2" font-weight="600" fill="var(--on-primary-container)" id="svg-vault-h"></text>
+              <text x="338" y="209" font-family="var(--font-label)" font-size="10.5" fill="var(--on-primary-container)" id="svg-vault-s"></text>
+              <line x1="564" y1="62" x2="618" y2="62" stroke="var(--on-surface)" stroke-width="1.5"/>
+              <line x1="564" y1="125" x2="618" y2="125" stroke="var(--on-surface)" stroke-width="1.5"/>
+              <line x1="564" y1="188" x2="618" y2="188" stroke="var(--on-surface)" stroke-width="1.5"/>
+              <rect x="618" y="18" width="226" height="62" fill="var(--surface-container-low)" stroke="var(--outline)" stroke-width="1"/>
+              <text x="632" y="40" font-family="var(--font-label)" font-size="11" font-weight="700" fill="var(--on-surface)" id="svg-b1"></text>
+              <text x="632" y="60" font-family="var(--font-mono)" font-size="11" fill="var(--on-surface-variant)">MT5 IPC · cTrader · SimpleFX</text>
+              <rect x="618" y="94" width="226" height="62" fill="var(--surface-container-low)" stroke="var(--outline)" stroke-width="1"/>
+              <text x="632" y="116" font-family="var(--font-label)" font-size="11" font-weight="700" fill="var(--on-surface)" id="svg-b2"></text>
+              <text x="632" y="136" font-family="var(--font-mono)" font-size="11" fill="var(--on-surface-variant)">SET/TFEX · Binance · Yahoo · Polygon</text>
+              <rect x="618" y="170" width="226" height="62" fill="var(--surface-container-low)" stroke="var(--outline)" stroke-width="1"/>
+              <text x="632" y="192" font-family="var(--font-label)" font-size="11" font-weight="700" fill="var(--on-surface)" id="svg-b3"></text>
+              <text x="632" y="212" font-family="var(--font-mono)" font-size="11" fill="var(--on-surface-variant)">Local Ticks · TwelveData · HMM</text>
+            </svg>
+          </div>
+          <div class="figure-source" id="fig1-s"></div>
+        </div>
+        <footer class="running-footer"><span class="rf-brand"></span><span id="f02-ft"></span><span class="running-footer-page">02 / 10</span></footer>
+      </section>
+
+      <!-- FOLIO 03 -->
+      <section class="folio" id="folio-03">
+        <div class="folio-header">
+          <div><div class="folio-kicker" id="f03-k"></div><h2 id="f03-h2"></h2></div>
+          <span class="folio-tag" id="f03-tag"></span>
+        </div>
+        <div class="folio-columns">
+          <p id="f03-p1"></p>
+          <p id="f03-p2"></p>
+          <p id="f03-p3"></p>
+        </div>
+        <div class="figure-block">
+          <div class="figure-header"><div><h3 class="figure-title" id="fig2-t"></h3><p class="figure-caption" id="fig2-c"></p></div></div>
+          <div class="chart-box" style="min-height:290px;"><canvas id="chartGridCapacity"></canvas></div>
+          <div class="figure-source" id="fig2-s"></div>
+        </div>
+        <footer class="running-footer"><span class="rf-brand"></span><span id="f03-ft"></span><span class="running-footer-page">03 / 10</span></footer>
+      </section>
+
+      <!-- FOLIO 04 -->
+      <section class="folio" id="folio-04">
+        <div class="folio-header">
+          <div><div class="folio-kicker" id="f04-k"></div><h2 id="f04-h2"></h2></div>
+          <span class="folio-tag" id="f04-tag"></span>
+        </div>
+        <div class="folio-columns">
+          <p id="f04-p1"></p>
+          <p id="f04-p2"></p>
+          <p id="f04-p3"></p>
+        </div>
+        <div class="panel-box" id="steppedSlSimulator">
+          <div class="figure-header"><div><h3 class="figure-title" id="sim-t"></h3><p class="figure-caption" id="sim-c"></p></div></div>
+          <div class="control-row">
+            <div class="control-group">
+              <label class="control-label" for="presetSelect" id="sim-preset-l"></label>
+              <select id="presetSelect" class="ed-select">
+                <option value="xau" id="sim-opt-xau"></option>
+                <option value="fx" id="sim-opt-fx"></option>
+                <option value="crypto" id="sim-opt-crypto"></option>
+              </select>
+            </div>
+            <div class="control-group">
+              <label class="control-label" for="excursionSlider" id="sim-exc-l"></label>
+              <div class="slider-pair">
+                <input type="range" id="excursionSlider" class="ed-range" min="0" max="420" step="5" value="215">
+                <input type="number" id="excursionNumber" class="ed-number" min="0" max="420" step="5" value="215">
+              </div>
+            </div>
+            <div class="control-group">
+              <label class="control-label" for="spreadInput" id="sim-spread-l"></label>
+              <input type="number" id="spreadInput" class="ed-number" min="0.5" max="40" step="0.5" value="18">
+            </div>
+          </div>
+          <div class="sim-readout">
+            <div class="sim-metric"><div class="sim-metric-label" id="sim-m1-l"></div><div class="sim-metric-val crimson" id="simActiveStep"></div></div>
+            <div class="sim-metric"><div class="sim-metric-label" id="sim-m2-l"></div><div class="sim-metric-val" id="simLockedSl"></div></div>
+            <div class="sim-metric"><div class="sim-metric-label" id="sim-m3-l"></div><div class="sim-metric-val" id="simSpreadClamp"></div></div>
+            <div class="sim-metric"><div class="sim-metric-label" id="sim-m4-l"></div><div class="sim-metric-val" id="simClearance"></div></div>
+          </div>
+          <div class="ladder-steps" id="ladderStepsGrid"></div>
+        </div>
+        <footer class="running-footer"><span class="rf-brand"></span><span id="f04-ft"></span><span class="running-footer-page">04 / 10</span></footer>
+      </section>
+
+      <!-- FOLIO 05 -->
+      <section class="folio" id="folio-05">
+        <div class="folio-header">
+          <div><div class="folio-kicker" id="f05-k"></div><h2 id="f05-h2"></h2></div>
+          <span class="folio-tag" id="f05-tag"></span>
+        </div>
+        <div class="folio-columns">
+          <p id="f05-p1"></p>
+          <p id="f05-p2"></p>
+        </div>
+        <div class="figure-block">
+          <div class="figure-header"><div><h3 class="figure-title" id="tbl1-t"></h3><p class="figure-caption" id="tbl1-c"></p></div></div>
+          <div class="table-wrap"><table class="academic-table"><thead id="tbl1-head"></thead><tbody id="tbl1-body"></tbody></table></div>
+        </div>
+        <footer class="running-footer"><span class="rf-brand"></span><span id="f05-ft"></span><span class="running-footer-page">05 / 10</span></footer>
+      </section>
+
+      <!-- FOLIO 06 -->
+      <section class="folio" id="folio-06">
+        <div class="folio-header">
+          <div><div class="folio-kicker" id="f06-k"></div><h2 id="f06-h2"></h2></div>
+          <span class="folio-tag" id="f06-tag"></span>
+        </div>
+        <div class="folio-columns">
+          <p id="f06-p1"></p>
+          <p id="f06-p2"></p>
+          <p id="f06-p3"></p>
+        </div>
+        <footer class="running-footer"><span class="rf-brand"></span><span id="f06-ft"></span><span class="running-footer-page">06 / 10</span></footer>
+      </section>
+
+      <!-- FOLIO 07 -->
+      <section class="folio" id="folio-07">
+        <div class="folio-header">
+          <div><div class="folio-kicker" id="f07-k"></div><h2 id="f07-h2"></h2></div>
+          <span class="folio-tag" id="f07-tag"></span>
+        </div>
+        <div class="folio-columns">
+          <p id="f07-p1"></p>
+          <p id="f07-p2"></p>
+        </div>
+        <div class="figure-block">
+          <div class="control-row" style="margin-bottom: var(--space-sm);">
+            <div class="control-group">
+              <span class="control-label" id="mat-filter-l"></span>
+              <div class="btn-group" id="mat-filter-btns">
+                <button type="button" class="ed-btn active" data-cat="all" id="mf-all"></button>
+                <button type="button" class="ed-btn" data-cat="charting" id="mf-charting"></button>
+                <button type="button" class="ed-btn" data-cat="execution" id="mf-execution"></button>
+                <button type="button" class="ed-btn" data-cat="quant" id="mf-quant"></button>
+              </div>
+            </div>
+          </div>
+          <div class="table-wrap"><table class="academic-table"><thead id="mat-head"></thead><tbody id="matrixBody"></tbody></table></div>
+          <div class="figure-source" id="mat-s"></div>
+        </div>
+        <footer class="running-footer"><span class="rf-brand"></span><span id="f07-ft"></span><span class="running-footer-page">07 / 10</span></footer>
+      </section>
+
+      <!-- FOLIO 08 -->
+      <section class="folio" id="folio-08">
+        <div class="folio-header">
+          <div><div class="folio-kicker" id="f08-k"></div><h2 id="f08-h2"></h2></div>
+          <span class="folio-tag" id="f08-tag"></span>
+        </div>
+        <div class="folio-columns">
+          <p id="f08-p1"></p>
+          <p id="f08-p2"></p>
+        </div>
+        <div class="figure-block">
+          <div class="figure-header"><div><h3 class="figure-title" id="fig3-t"></h3><p class="figure-caption" id="fig3-c"></p></div></div>
+          <div class="control-row">
+            <div class="control-group">
+              <label class="control-label" for="horizonSelect" id="fig3-hl"></label>
+              <select id="horizonSelect" class="ed-select">
+                <option value="1" id="h-opt-1"></option>
+                <option value="3" selected id="h-opt-3"></option>
+                <option value="5" id="h-opt-5"></option>
+              </select>
+            </div>
+          </div>
+          <div class="chart-box" style="min-height:300px;"><canvas id="tcoChart"></canvas></div>
+          <div class="figure-source" id="fig3-s"></div>
+        </div>
+        <div class="table-wrap" style="margin-top: var(--space-lg);"><table class="academic-table"><thead id="tier-head"></thead><tbody id="tier-body"></tbody></table></div>
+        <footer class="running-footer"><span class="rf-brand"></span><span id="f08-ft"></span><span class="running-footer-page">08 / 10</span></footer>
+      </section>
+
+      <!-- FOLIO 09 -->
+      <section class="folio" id="folio-09">
+        <div class="folio-header">
+          <div><div class="folio-kicker" id="f09-k"></div><h2 id="f09-h2"></h2></div>
+          <span class="folio-tag" id="f09-tag"></span>
+        </div>
+        <div class="folio-columns">
+          <p id="f09-p1"></p>
+          <p id="f09-p2"></p>
+        </div>
+        <div class="audit-grid" id="audit-grid"></div>
+        <footer class="running-footer"><span class="rf-brand"></span><span id="f09-ft"></span><span class="running-footer-page">09 / 10</span></footer>
+      </section>
+
+      <!-- FOLIO 10 -->
+      <section class="folio" id="folio-10">
+        <div class="folio-header">
+          <div><div class="folio-kicker" id="f10-k"></div><h2 id="f10-h2"></h2></div>
+          <span class="folio-tag" id="f10-tag"></span>
+        </div>
+        <div class="folio-columns">
+          <p id="f10-p1"></p>
+          <p id="f10-p2"></p>
+        </div>
+        <div class="table-wrap" style="margin-top: var(--space-lg);"><table class="academic-table"><thead id="verd-head"></thead><tbody id="verd-body"></tbody></table></div>
+        <footer class="running-footer"><span class="rf-brand"></span><span id="f10-ft"></span><span class="running-footer-page">10 / 10</span></footer>
+      </section>
+    </main>
+
+    <aside class="colophon" aria-label="Sources and Methodology Colophon">
+      <div class="colophon-grid">
+        <div><div class="folio-kicker" style="margin-bottom: var(--space-xs);" id="col-src-t"></div><p style="margin:0;" id="col-src-b"></p></div>
+        <div><div class="folio-kicker" style="margin-bottom: var(--space-xs);" id="col-disc-t"></div><p style="margin:0;" id="col-disc-b"></p></div>
+      </div>
+    </aside>
+  </div>
+
+  <!-- Default EN pack always loaded synchronously so page renders immediately -->
+  <script src="./i18n/research_en.js"></script>
+  <script>
+    (function () {
+      const SUPPORTED = ['en', 'th', 'zh', 'ja', 'ko', 'vi', 'es', 'de', 'ar'];
+      const STEPPED_PRESETS = {
+        xau: { unit: 'pips', steps: [{ trigger: 100, lock: 5 }, { trigger: 200, lock: 105 }, { trigger: 300, lock: 205 }] },
+        fx: { unit: 'pips', steps: [{ trigger: 50, lock: 3 }, { trigger: 100, lock: 45 }, { trigger: 160, lock: 100 }, { trigger: 240, lock: 175 }, { trigger: 340, lock: 265 }] },
+        crypto: { unit: 'pts', steps: [{ trigger: 120, lock: 10 }, { trigger: 250, lock: 120 }, { trigger: 400, lock: 260 }] }
+      };
+
+      const root = document.documentElement;
+      let curLang = 'en';
+      let curDict = window.QD_RESEARCH_I18N.en;
+      let curMatrixCat = 'all';
+      let gridChart = null;
+      let tcoChart = null;
+
+      function getToken(name) {
+        return getComputedStyle(document.documentElement).getPropertyValue(name).trim();
+      }
+      function setHtml(id, html) { const el = document.getElementById(id); if (el) el.innerHTML = html; }
+      function setText(id, txt) { const el = document.getElementById(id); if (el) el.textContent = txt; }
+
+      function detectLang() {
+        try {
+          const q = new URLSearchParams(window.location.search).get('lang');
+          if (q) {
+            const n = q.toLowerCase().split('-')[0];
+            if (SUPPORTED.indexOf(n) !== -1) return n;
+          }
+        } catch (e) {}
+        const saved = localStorage.getItem('qd_landing_lang');
+        if (saved && SUPPORTED.indexOf(saved) !== -1) return saved;
+        const langs = Array.isArray(navigator.languages) && navigator.languages.length ? navigator.languages : [navigator.language || 'en'];
+        for (let i = 0; i < langs.length; i++) {
+          const code = String(langs[i] || '').toLowerCase().split('-')[0];
+          if (SUPPORTED.indexOf(code) !== -1) return code;
+        }
+        return 'en';
+      }
+
+      // Theme sync (defaults to editorial broadsheet light unless user chose dark on this page)
+      const savedTheme = localStorage.getItem('qd_research_theme');
+      if (savedTheme === 'dark' || savedTheme === 'light') {
+        root.setAttribute('data-theme', savedTheme);
+      }
+      document.getElementById('themeToggle').addEventListener('click', function () {
+        const next = root.getAttribute('data-theme') === 'light' ? 'dark' : 'light';
+        root.setAttribute('data-theme', next);
+        localStorage.setItem('qd_research_theme', next);
+        renderCharts();
+        updateSteppedSim();
+      });
+
+      function loadLangScript(lang, cb) {
+        window.QD_RESEARCH_I18N = window.QD_RESEARCH_I18N || {};
+        if (window.QD_RESEARCH_I18N[lang]) { cb(window.QD_RESEARCH_I18N[lang]); return; }
+        const s = document.createElement('script');
+        s.src = './i18n/research_' + lang + '.js';
+        s.onload = function () { cb(window.QD_RESEARCH_I18N[lang] || window.QD_RESEARCH_I18N.en); };
+        s.onerror = function () { cb(window.QD_RESEARCH_I18N.en); };
+        document.head.appendChild(s);
+      }
+
+      function renderMatrix() {
+        const m = curDict.matrix;
+        const head = document.getElementById('mat-head');
+        const body = document.getElementById('matrixBody');
+        if (head) {
+          head.innerHTML = '<tr>' + m.headers.map((h, i) => '<th' + (i === 1 ? ' class="col-highlight"' : '') + '>' + h + '</th>').join('') + '</tr>';
+        }
+        if (body) {
+          const rows = curMatrixCat === 'all' ? m.rows : m.rows.filter(r => r.cat === curMatrixCat);
+          body.innerHTML = rows.map(r => '<tr><td><strong>' + r.dim + '</strong></td><td class="col-highlight">' + r.qd + '</td><td>' + r.tv + '</td><td>' + r.mt5 + '</td><td>' + r.ct + '</td></tr>').join('');
+        }
+      }
+
+      function updateSteppedSim() {
+        const s = curDict.sim;
+        const presetKey = document.getElementById('presetSelect').value || 'xau';
+        const preset = STEPPED_PRESETS[presetKey] || STEPPED_PRESETS.xau;
+        const mfe = Math.max(0, Number(document.getElementById('excursionNumber').value) || 0);
+        const spread = Math.max(0.5, Number(document.getElementById('spreadInput').value) || 0.5);
+        const minGuard = spread * 1.5;
+
+        let activeIdx = -1;
+        for (let i = 0; i < preset.steps.length; i++) {
+          if (mfe >= preset.steps[i].trigger) activeIdx = i;
+        }
+        const activeStep = activeIdx >= 0 ? preset.steps[activeIdx] : null;
+        const activeLabel = s.step_word + ' ' + (activeIdx + 1);
+
+        setText('simActiveStep', activeStep ? s.armed_fmt.replace('{label}', activeLabel) : s.unarmed);
+        setText('simLockedSl', activeStep ? '+' + activeStep.lock.toFixed(1) + ' ' + preset.unit : s.initial_sl);
+        setText('simSpreadClamp', minGuard.toFixed(1) + ' ' + preset.unit + ' (1.5×)');
+
+        const clearEl = document.getElementById('simClearance');
+        if (clearEl) {
+          if (!activeStep) {
+            clearEl.textContent = s.awaiting_fmt.replace('{trigger}', preset.steps[0].trigger).replace('{unit}', preset.unit);
+            clearEl.style.color = getToken('--on-surface-variant');
+          } else {
+            const dist = mfe - activeStep.lock;
+            if (dist >= minGuard) {
+              clearEl.textContent = s.cleared_fmt.replace('{dist}', dist.toFixed(1));
+              clearEl.style.color = getToken('--positive');
+            } else {
+              clearEl.textContent = s.clamped_fmt.replace('{dist}', dist.toFixed(1)).replace('{guard}', minGuard.toFixed(1));
+              clearEl.style.color = getToken('--warning');
+            }
+          }
+        }
+
+        const gridEl = document.getElementById('ladderStepsGrid');
+        if (gridEl) {
+          gridEl.innerHTML = preset.steps.map((st, idx) => {
+            const armed = mfe >= st.trigger;
+            return '<div class="ladder-step ' + (armed ? 'armed' : '') + '">' +
+              '<div class="ladder-step-head"><span>' + s.step_word + ' ' + (idx + 1) + '</span><span>' + (armed ? s.locked_badge : s.pending_badge) + '</span></div>' +
+              '<div class="ladder-step-body">' + s.at_fmt.replace('{trigger}', st.trigger).replace('{lock}', st.lock).replace(/{unit}/g, preset.unit) + '</div>' +
+              '</div>';
+          }).join('');
+        }
+      }
+
+      function renderCharts() {
+        if (typeof Chart === 'undefined') return;
+        const primary = getToken('--data-1');
+        const secondary = getToken('--data-2');
+        const context = getToken('--data-context');
+        const ink = getToken('--on-surface');
+        const muted = getToken('--on-surface-variant');
+        const grid = getToken('--outline-variant');
+
+        const c1 = document.getElementById('chartGridCapacity');
+        if (c1) {
+          if (gridChart) gridChart.destroy();
+          gridChart = new Chart(c1.getContext('2d'), {
+            type: 'bar',
+            data: {
+              labels: curDict.fig2.labels,
+              datasets: [{
+                data: [1, 2, 4, 8, 16, 24],
+                backgroundColor: [context, context, context, context, primary, primary],
+                borderColor: ink, borderWidth: 1, borderRadius: 0
+              }]
+            },
+            options: {
+              indexAxis: 'y', responsive: true, maintainAspectRatio: false,
+              plugins: { legend: { display: false }, tooltip: { callbacks: { label: ctx => ' ' + ctx.parsed.x + curDict.fig2.tooltip_suffix } } },
+              scales: {
+                x: { beginAtZero: true, max: 26, grid: { color: grid }, ticks: { color: muted }, title: { display: true, text: curDict.fig2.x_title, color: muted } },
+                y: { grid: { display: false }, ticks: { color: ink } }
+              }
+            }
+          });
+        }
+
+        const c2 = document.getElementById('tcoChart');
+        const years = Number(document.getElementById('horizonSelect').value) || 3;
+        if (c2) {
+          if (tcoChart) tcoChart.destroy();
+          tcoChart = new Chart(c2.getContext('2d'), {
+            type: 'bar',
+            data: {
+              labels: curDict.fig3.labels,
+              datasets: [{
+                data: [0, 49, 199, Math.round(14.95 * 12 * years), Math.round(29.95 * 12 * years), Math.round(59.95 * 12 * years)],
+                backgroundColor: [secondary, primary, primary, context, context, context],
+                borderColor: ink, borderWidth: 1, borderRadius: 0
+              }]
+            },
+            options: {
+              responsive: true, maintainAspectRatio: false,
+              plugins: { legend: { display: false }, tooltip: { callbacks: { label: ctx => curDict.fig3.tooltip_fmt.replace('{val}', ctx.parsed.y.toLocaleString()).replace('{years}', years) } } },
+              scales: {
+                y: { beginAtZero: true, grid: { color: grid }, ticks: { color: muted, callback: v => '$' + v } },
+                x: { grid: { display: false }, ticks: { color: ink } }
+              }
+            }
+          });
+        }
+      }
+
+      function applyDict(lang, d) {
+        curLang = lang;
+        curDict = d;
+        root.setAttribute('lang', lang);
+        root.setAttribute('dir', lang === 'ar' ? 'rtl' : 'ltr');
+        document.title = d.meta_title;
+        document.getElementById('langSelect').value = lang;
+        const back = document.getElementById('backHomeLink');
+        if (back) { back.textContent = d.back_home; back.href = './index.html?lang=' + lang; }
+
+        setText('m-kicker', d.kicker);
+        setText('m-meta', d.masthead_meta);
+        setHtml('m-h1', d.h1);
+        setText('m-standfirst', d.standfirst);
+        setText('m-scope-l', d.byline_scope_label);
+        setText('m-scope-v', d.byline_scope_val);
+        setText('m-method-l', d.byline_method_label);
+        setText('m-method-v', d.byline_method_val);
+
+        document.getElementById('telemetry-strip').innerHTML = d.tel.map((t, i) =>
+          '<div class="telemetry-cell"><div class="telemetry-label">' + t.label + '</div>' +
+          '<div class="telemetry-val' + (i === 1 ? ' crimson' : '') + '">' + t.val + '</div>' +
+          '<div class="telemetry-note">' + t.note + '</div></div>'
+        ).join('');
+
+        setText('nav-label', d.nav_label);
+        document.getElementById('nav-btns-wrap').innerHTML = d.nav_btns.map((lbl, i) => {
+          const fid = 'folio-' + String(i + 1).padStart(2, '0');
+          return '<button type="button" class="folio-jump-btn' + (i === 0 ? ' active' : '') + '" data-target="' + fid + '">' + lbl + '</button>';
+        }).join('');
+        document.querySelectorAll('.folio-jump-btn').forEach(btn => {
+          btn.addEventListener('click', function () {
+            const el = document.getElementById(this.getAttribute('data-target'));
+            if (el) el.scrollIntoView({ behavior: 'smooth', block: 'start' });
+            document.querySelectorAll('.folio-jump-btn').forEach(b => b.classList.remove('active'));
+            this.classList.add('active');
+          });
+        });
+
+        document.querySelectorAll('.rf-brand').forEach(el => { el.textContent = d.footer_brand; });
+
+        for (let i = 1; i <= 10; i++) {
+          const k = 'f' + String(i).padStart(2, '0');
+          const sec = d[k];
+          if (!sec) continue;
+          setText(k + '-k', sec.kicker);
+          setText(k + '-h2', sec.h2);
+          setText(k + '-tag', sec.tag);
+          setText(k + '-ft', sec.footer_tag);
+          if (sec.p1) setHtml(k + '-p1', sec.p1);
+          if (sec.p2) setHtml(k + '-p2', sec.p2);
+          if (sec.p3) setHtml(k + '-p3', sec.p3);
+        }
+        setText('f01-q', d.f01.quote);
+        setText('f01-qc', d.f01.quote_cite);
+
+        // Fig 1 SVG
+        setText('fig1-t', d.fig1.title); setText('fig1-c', d.fig1.caption); setText('fig1-s', d.fig1.source);
+        ['svg_chart_hdr','svg_s1_sub','svg_s2_sub','svg_s3_sub','svg_eng_hdr','svg_eng_sub','svg_e1','svg_e2','svg_e3','svg_e4','svg_vault_h','svg_vault_s','svg_b1','svg_b2','svg_b3'].forEach(k => {
+          setText(k.replace(/_/g, '-'), d.fig1[k]);
+        });
+
+        // Fig 2
+        setText('fig2-t', d.fig2.title); setText('fig2-c', d.fig2.caption); setText('fig2-s', d.fig2.source);
+
+        // Simulator
+        setText('sim-t', d.sim.title); setText('sim-c', d.sim.caption);
+        setText('sim-preset-l', d.sim.preset_label);
+        setText('sim-opt-xau', d.sim.presets.xau); setText('sim-opt-fx', d.sim.presets.fx); setText('sim-opt-crypto', d.sim.presets.crypto);
+        setText('sim-exc-l', d.sim.exc_label); setText('sim-spread-l', d.sim.spread_label);
+        setText('sim-m1-l', d.sim.m_step); setText('sim-m2-l', d.sim.m_locked); setText('sim-m3-l', d.sim.m_guard); setText('sim-m4-l', d.sim.m_clear);
+
+        // Table 1
+        setText('tbl1-t', d.tbl1.title); setText('tbl1-c', d.tbl1.caption);
+        document.getElementById('tbl1-head').innerHTML = '<tr>' + d.tbl1.headers.map(h => '<th>' + h + '</th>').join('') + '</tr>';
+        document.getElementById('tbl1-body').innerHTML = d.tbl1.rows.map(r => '<tr>' + r.map(c => '<td>' + c + '</td>').join('') + '</tr>').join('');
+
+        // Matrix
+        setText('mat-filter-l', d.matrix.filter_label);
+        setText('mf-all', d.matrix.filters.all); setText('mf-charting', d.matrix.filters.charting);
+        setText('mf-execution', d.matrix.filters.execution); setText('mf-quant', d.matrix.filters.quant);
+        setText('mat-s', d.matrix.source);
+
+        // Fig 3
+        setText('fig3-t', d.fig3.title); setText('fig3-c', d.fig3.caption); setText('fig3-hl', d.fig3.horizon_label); setText('fig3-s', d.fig3.source);
+        setText('h-opt-1', d.fig3.horizons['1']); setText('h-opt-3', d.fig3.horizons['3']); setText('h-opt-5', d.fig3.horizons['5']);
+
+        // Tier Table
+        document.getElementById('tier-head').innerHTML = '<tr>' + d.tbl_tier.headers.map((h, i) => '<th' + (i === 3 ? ' class="col-highlight"' : '') + '>' + h + '</th>').join('') + '</tr>';
+        document.getElementById('tier-body').innerHTML = d.tbl_tier.rows.map(r =>
+          '<tr><td>' + r.cap + '</td>' + r.c.map((v, i) => '<td class="' + (i === 2 ? 'col-highlight ' : '') + 'status-' + r.s[i] + '">' + v + '</td>').join('') + '</tr>'
+        ).join('');
+
+        // Audit Grid
+        document.getElementById('audit-grid').innerHTML = d.audit.map(a =>
+          '<article class="audit-item"><div class="audit-head"><h3 class="audit-title">' + a.title + '</h3><span class="audit-severity">' + a.sev + '</span></div><p class="audit-desc">' + a.desc + '</p></article>'
+        ).join('');
+
+        // Verdict Table
+        document.getElementById('verd-head').innerHTML = '<tr>' + d.tbl_verdict.headers.map(h => '<th>' + h + '</th>').join('') + '</tr>';
+        document.getElementById('verd-body').innerHTML = d.tbl_verdict.rows.map(r =>
+          '<tr><td><strong>' + r.arch + '</strong></td><td' + (r.hl ? ' class="col-highlight"' : '') + '>' + r.stack + '</td><td>' + r.why + '</td></tr>'
+        ).join('');
+
+        // Colophon
+        setText('col-src-t', d.colophon.src_title); setHtml('col-src-b', d.colophon.src_body);
+        setText('col-disc-t', d.colophon.disc_title); setText('col-disc-b', d.colophon.disc_body);
+
+        renderMatrix();
+        updateSteppedSim();
+        renderCharts();
+      }
+
+      function switchLang(lang, persist) {
+        const target = SUPPORTED.indexOf(lang) !== -1 ? lang : 'en';
+        if (persist) localStorage.setItem('qd_landing_lang', target);
+        loadLangScript(target, function (dict) { applyDict(target, dict); });
+      }
+
+      // Bind interactive controls
+      document.getElementById('langSelect').addEventListener('change', function (e) { switchLang(e.target.value, true); });
+      document.getElementById('presetSelect').addEventListener('change', updateSteppedSim);
+      document.getElementById('spreadInput').addEventListener('input', updateSteppedSim);
+      document.getElementById('excursionSlider').addEventListener('input', function (e) {
+        document.getElementById('excursionNumber').value = e.target.value;
+        updateSteppedSim();
+      });
+      document.getElementById('excursionNumber').addEventListener('input', function (e) {
+        document.getElementById('excursionSlider').value = Math.max(0, Math.min(420, Number(e.target.value) || 0));
+        updateSteppedSim();
+      });
+      document.getElementById('horizonSelect').addEventListener('change', renderCharts);
+      document.querySelectorAll('#mat-filter-btns .ed-btn').forEach(btn => {
+        btn.addEventListener('click', function () {
+          document.querySelectorAll('#mat-filter-btns .ed-btn').forEach(b => b.classList.remove('active'));
+          this.classList.add('active');
+          curMatrixCat = this.getAttribute('data-cat');
+          renderMatrix();
+        });
+      });
+
+      // Scroll observer
+      if (typeof IntersectionObserver !== 'undefined') {
+        const obs = new IntersectionObserver(entries => {
+          entries.forEach(en => {
+            if (en.isIntersecting) {
+              const id = en.target.id;
+              document.querySelectorAll('.folio-jump-btn').forEach(b => {
+                b.classList.toggle('active', b.getAttribute('data-target') === id);
+              });
+            }
+          });
+        }, { threshold: 0.22 });
+        document.querySelectorAll('.folio').forEach(f => obs.observe(f));
+      }
+
+      // Initial boot
+      const initLang = detectLang();
+      if (initLang === 'en') {
+        applyDict('en', window.QD_RESEARCH_I18N.en);
+      } else {
+        switchLang(initLang, false);
+      }
+    })();
+  </script>
+</body>
+</html>

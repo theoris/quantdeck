@@ -561,6 +561,7 @@
       <nav class="nav-links">
         <a href="#features" data-i18n="nav_features">Features</a>
         <a href="#videos" data-i18n="nav_videos">Videos</a>
+        <a href="#research" data-i18n="nav_research">Research</a>
         <a href="#pricing" data-i18n="nav_pricing">Pricing</a>
         <a href="#download" data-i18n="nav_download">Download</a>
         <a href="#community" data-i18n="nav_community">Community</a>
@@ -754,6 +755,57 @@
               <span class="video-link" data-i18n="open_channel">Visit @QuantDeck Channel ↗</span>
             </div>
           </a>
+        </div>
+      </div>
+    </section>
+
+    <!-- Research Brief / Analysis -->
+    <section id="research">
+      <div class="container">
+        <div class="sec-head">
+          <div class="sec-kicker" data-i18n="res_kicker">QUANTITATIVE RESEARCH BRIEF • MONOGRAPH NO. 14</div>
+          <h2 data-i18n="res_title">Objective Architectural &amp; Competitive Audit</h2>
+          <p data-i18n="res_sub">An independent 10-folio evaluation weighing QuantDeck candidly against TradingView, MetaTrader 5, and cTrader — complete with interactive simulators and 9-language translations.</p>
+        </div>
+
+        <div class="panel" style="border-color: var(--border-strong); box-shadow: var(--shadow);">
+          <div style="display:flex; flex-wrap:wrap; align-items:flex-start; justify-content:space-between; gap:20px; margin-bottom:22px;">
+            <div style="max-width:680px;">
+              <span class="pill" style="margin-bottom:10px; color:var(--accent); border-color:var(--border-strong);" data-i18n="res_badge">📄 10 Folios • Interactive Models • 9 Languages</span>
+              <h3 style="font-size:22px; font-weight:800; margin-bottom:8px;" data-i18n="res_card_t">QuantDeck Workstation: An Objective Architectural &amp; Competitive Audit</h3>
+              <p style="font-size:14.5px; color:var(--text-muted);" data-i18n="res_card_d">Covers local-first C/C++ (.pyd) performance, slot-isolated multi-broker routing, Stepped-SL Profit Ladder simulator, vectorized True Bid/Ask backtesting, TCO cost modeling (1–5 yr), and six candid limitations.</p>
+            </div>
+            <div style="display:flex; flex-direction:column; gap:8px; align-items:flex-start;">
+              <a id="research-brief-link" class="btn btn-primary" href="./research-brief.html" data-i18n="res_cta">Read Full Research Brief ↗</a>
+              <span style="font-size:12px; color:var(--text-dim);" data-i18n="res_note">Opens interactive broadsheet monograph</span>
+            </div>
+          </div>
+
+          <div class="grid-4" style="margin-bottom:18px;">
+            <div style="background:var(--bg); border:1px solid var(--border); border-radius:10px; padding:12px 14px;">
+              <div style="font-size:11.5px; color:var(--text-dim); font-weight:700; text-transform:uppercase;" data-i18n="res_m1_l">Installer Size</div>
+              <div style="font-size:19px; font-weight:800; margin-top:2px;">4.96–5.04 MB</div>
+            </div>
+            <div style="background:var(--bg); border:1px solid var(--border); border-radius:10px; padding:12px 14px;">
+              <div style="font-size:11.5px; color:var(--text-dim); font-weight:700; text-transform:uppercase;" data-i18n="res_m2_l">Concurrent Charts</div>
+              <div style="font-size:19px; font-weight:800; color:var(--accent); margin-top:2px;">16–24 Slots</div>
+            </div>
+            <div style="background:var(--bg); border:1px solid var(--border); border-radius:10px; padding:12px 14px;">
+              <div style="font-size:11.5px; color:var(--text-dim); font-weight:700; text-transform:uppercase;" data-i18n="res_m3_l">Lifetime License</div>
+              <div style="font-size:19px; font-weight:800; margin-top:2px;">$49 / $199</div>
+            </div>
+            <div style="background:var(--bg); border:1px solid var(--border); border-radius:10px; padding:12px 14px;">
+              <div style="font-size:11.5px; color:var(--text-dim); font-weight:700; text-transform:uppercase;" data-i18n="res_m4_l">Data Gateways</div>
+              <div style="font-size:19px; font-weight:800; margin-top:2px;">9 Gateways</div>
+            </div>
+          </div>
+
+          <div class="grid-4">
+            <div class="edge-pill"><div class="edge-pill-title" data-i18n="res_p1_t">01–03 Architecture</div><div class="edge-pill-desc" data-i18n="res_p1_d">Local-first topology, slot isolation &amp; multi-grid economics.</div></div>
+            <div class="edge-pill"><div class="edge-pill-title" data-i18n="res_p2_t">04 Stepped-SL Lab</div><div class="edge-pill-desc" data-i18n="res_p2_d">Interactive profit ladder &amp; Spread-Guard simulator.</div></div>
+            <div class="edge-pill"><div class="edge-pill-title" data-i18n="res_p3_t">05–08 Matrix &amp; TCO</div><div class="edge-pill-desc" data-i18n="res_p3_d">11-point comparison vs TV/MT5/cTrader &amp; 1–5 yr chart.</div></div>
+            <div class="edge-pill"><div class="edge-pill-title" data-i18n="res_p4_t">09–10 Candid Audit</div><div class="edge-pill-desc" data-i18n="res_p4_d">6 honest limitations &amp; trader archetype verdict.</div></div>
+          </div>
         </div>
       </div>
     </section>
@@ -953,7 +1005,7 @@
       // 9-Language i18n (Default: English 'en')
       const i18n = {
         en: {
-          nav_features: 'Features', nav_videos: 'Videos', nav_pricing: 'Pricing', nav_download: 'Download', nav_community: 'Community', nav_get_exe: '⬇ Download .exe',
+          nav_features: 'Features', nav_videos: 'Videos', nav_research: 'Research', nav_pricing: 'Pricing', nav_download: 'Download', nav_community: 'Community', nav_get_exe: '⬇ Download .exe',
           hero_title: 'Institutional Charting, Backtesting & <span class="gradient-text">Multi-Broker Automation</span>',
           hero_sub: 'Connect MT5, cTrader, and SimpleFX simultaneously on one ultra-fast desktop workstation. Analyze with 70+ drawing tools, run vectorized backtests & Optuna optimization, and deploy 24/7 live bots.',
           cta_download_exe: '⬇ Download QuantDeck Setup (.exe)', cta_discord: '💬 Join Discord Community', cta_youtube: '▶ Watch on YouTube', cta_cloudflare: '🌐 Cloudflare Portal', hero_trial: '14-Day Free Trial Built-In',
@@ -991,10 +1043,11 @@
           pay_usdt_h: '🪙 USDT (USD-Pegged Crypto)', pay_usdt_d: 'Pay in USDT (TRC-20 / BEP-20 / Arbitrum) via <a href="https://discord.gg/E9ZmQx2u3K" target="_blank" rel="noopener noreferrer" style="color:var(--accent); font-weight:700;">Discord Ticket</a> and submit your TXID + Machine ID for instant activation.',
           dl_kicker: 'WINDOWS DESKTOP RELEASE', dl_title: 'Download & Verify from GitHub', dl_sub: 'Direct binaries served straight from official GitHub Releases with SHA-256 integrity verification.',
           dl_exe_h: '1. Standalone Setup (.exe) — Recommended', dl_exe_d: 'Self-contained Windows 10/11 x64 installer & launcher (~5.9 MB). Automatically checks Python 3.12, creates shortcuts, and starts QuantDeck cleanly.',
-          com_kicker: 'COMMUNITY & AI BLUEPRINTS', com_title: 'Join Traders & Quant Developers on Discord', com_sub: 'Get fast support, share custom TypeScript indicators & Python strategies, download AI prompt specs, or request license activation.'
+          com_kicker: 'COMMUNITY & AI BLUEPRINTS', com_title: 'Join Traders & Quant Developers on Discord', com_sub: 'Get fast support, share custom TypeScript indicators & Python strategies, download AI prompt specs, or request license activation.',
+          res_kicker: 'QUANTITATIVE RESEARCH BRIEF • MONOGRAPH NO. 14', res_title: 'Objective Architectural & Competitive Audit', res_sub: 'An independent 10-folio evaluation weighing QuantDeck candidly against TradingView, MetaTrader 5, and cTrader — complete with interactive simulators and 9-language translations.', res_badge: '📄 10 Folios • Interactive Models • 9 Languages', res_card_t: 'QuantDeck Workstation: An Objective Architectural & Competitive Audit', res_card_d: 'Covers local-first C/C++ (.pyd) performance, slot-isolated multi-broker routing, Stepped-SL Profit Ladder simulator, vectorized True Bid/Ask backtesting, TCO cost modeling (1–5 yr), and six candid limitations.', res_cta: 'Read Full Research Brief ↗', res_note: 'Opens interactive broadsheet monograph', res_m1_l: 'Installer Size', res_m2_l: 'Concurrent Charts', res_m3_l: 'Lifetime License', res_m4_l: 'Data Gateways', res_p1_t: '01–03 Architecture', res_p1_d: 'Local-first topology, slot isolation & multi-grid economics.', res_p2_t: '04 Stepped-SL Lab', res_p2_d: 'Interactive profit ladder & Spread-Guard simulator.', res_p3_t: '05–08 Matrix & TCO', res_p3_d: '11-point comparison vs TV/MT5/cTrader & 1–5 yr chart.', res_p4_t: '09–10 Candid Audit', res_p4_d: '6 honest limitations & trader archetype verdict.'
         },
         th: {
-          nav_features: 'ฟีเจอร์หลัก', nav_videos: 'วิดีโอสอนใช้', nav_pricing: 'แพ็กเกจ (USD)', nav_download: 'ดาวน์โหลด', nav_community: 'คอมมูนิตี้', nav_get_exe: '⬇ โหลด .exe',
+          nav_features: 'ฟีเจอร์หลัก', nav_videos: 'วิดีโอสอนใช้', nav_research: 'บทวิเคราะห์', nav_pricing: 'แพ็กเกจ (USD)', nav_download: 'ดาวน์โหลด', nav_community: 'คอมมูนิตี้', nav_get_exe: '⬇ โหลด .exe',
           hero_title: 'แพลตฟอร์มชาร์ต วิเคราะห์ Backtest และ <span class="gradient-text">บอทเทรดหลายโบรกเกอร์</span>',
           hero_sub: 'เชื่อมต่อ MT5, cTrader และ SimpleFX พร้อมกันบนหน้าจอเดียว ครบทั้งเครื่องมือวาดกว่า 70 ชนิด, Backtest + Optuna, และ Live Bot รัน 24/7 บนเครื่องของคุณเอง',
           cta_download_exe: '⬇ ดาวน์โหลด QuantDeck Setup (.exe)', cta_discord: '💬 เข้ากลุ่ม Discord', cta_youtube: '▶ ดูคลิปใน YouTube', cta_cloudflare: '🌐 หน้าเว็บ Cloudflare', hero_trial: 'ทดลองใช้ฟรี 14 วันในตัว',
@@ -1032,10 +1085,11 @@
           pay_usdt_h: '🪙 USDT (Crypto อ้างอิง USD)', pay_usdt_d: 'ชำระด้วย USDT (TRC-20 / BEP-20 / Arbitrum) ผ่าน <a href="https://discord.gg/E9ZmQx2u3K" target="_blank" rel="noopener noreferrer" style="color:var(--accent); font-weight:700;">Discord Ticket</a> และแจ้ง TXID + Machine ID เพื่อรับ Key',
           dl_kicker: 'ดาวน์โหลดสำหรับ WINDOWS PC', dl_title: 'ดาวน์โหลดไฟล์ตรงจาก GitHub Release', dl_sub: 'ไฟล์ติดตั้งทางการจาก GitHub Releases พร้อมไฟล์ SHA256SUMS.txt สำหรับตรวจสอบความถูกต้อง',
           dl_exe_h: '1. ตัวติดตั้ง Standalone Setup (.exe) — แนะนำ', dl_exe_d: 'ไฟล์ติดตั้งสำหรับ Windows 10/11 x64 (~5.9 MB) ตรวจสอบ Python 3.12 และสร้างทางลัดให้พร้อมใช้งานในคลิกเดียว',
-          com_kicker: 'คอมมูนิตี้และคู่มือ AI', com_title: 'เข้าร่วมกลุ่มเทรดเดอร์และนักพัฒนาบน Discord', com_sub: 'สอบถามปัญหาการใช้งาน แชร์อินดิเคเตอร์/กลยุทธ์ โหลดคู่มือ AI หรือเปิดตั๋วขอรับ License Key'
+          com_kicker: 'คอมมูนิตี้และคู่มือ AI', com_title: 'เข้าร่วมกลุ่มเทรดเดอร์และนักพัฒนาบน Discord', com_sub: 'สอบถามปัญหาการใช้งาน แชร์อินดิเคเตอร์/กลยุทธ์ โหลดคู่มือ AI หรือเปิดตั๋วขอรับ License Key',
+          res_kicker: 'บทวิเคราะห์เชิงปริมาณ • รายงานฉบับที่ 14', res_title: 'บทวิเคราะห์สถาปัตยกรรมและการเปรียบเทียบคู่แข่งอย่างตรงไปตรงมา', res_sub: 'รายงานเชิงลึก 10 หัวข้อที่ประเมิน QuantDeck เทียบกับ TradingView, MetaTrader 5 และ cTrader พร้อมโมเดลจำลองโต้ตอบได้ครบ 9 ภาษา', res_badge: '📄 10 หัวข้อ • โมเดลโต้ตอบได้ • ครบ 9 ภาษา', res_card_t: 'QuantDeck Workstation: บทวิเคราะห์สถาปัตยกรรมและการเปรียบเทียบคู่แข่ง', res_card_d: 'ครอบคลุมสถาปัตยกรรม C/C++ (.pyd), การแยก Slot หลายโบรกเกอร์, จำลองบันไดกำไร Stepped-SL, Backtest True Bid/Ask, ต้นทุนรวม 1–5 ปี และข้อจำกัด 6 ข้ออย่างตรงไปตรงมา', res_cta: 'อ่านบทวิเคราะห์ฉบับเต็ม ↗', res_note: 'เปิดหน้ารายงานเชิงลึกแบบโต้ตอบได้', res_m1_l: 'ขนาดไฟล์ติดตั้ง', res_m2_l: 'จำนวนชาร์ตพร้อมกัน', res_m3_l: 'ลิขสิทธิ์ตลอดชีพ', res_m4_l: 'เกตเวย์ข้อมูล', res_p1_t: '01–03 สถาปัตยกรรม', res_p1_d: 'โครงสร้าง Local-First, การแยก Slot และความคุ้มค่า Multi-Grid', res_p2_t: '04 จำลอง Stepped-SL', res_p2_d: 'โมเดลจำลองบันไดกำไรและ Spread-Guard แบบโต้ตอบได้', res_p3_t: '05–08 เทียบคู่แข่ง & TCO', res_p3_d: 'ตาราง 11 มิติเทียบ TV/MT5/cTrader และกราฟต้นทุน 1–5 ปี', res_p4_t: '09–10 ข้อจำกัด & สรุป', res_p4_d: '6 ข้อจำกัดตรงไปตรงมา และคำตัดสินเลือกตามสไตล์เทรด'
         },
         zh: {
-          nav_features: '核心功能', nav_videos: '视频教程', nav_pricing: '价格方案 (USD)', nav_download: '下载', nav_community: '社区', nav_get_exe: '⬇ 下载 .exe',
+          nav_features: '核心功能', nav_videos: '视频教程', nav_research: '研究分析', nav_pricing: '价格方案 (USD)', nav_download: '下载', nav_community: '社区', nav_get_exe: '⬇ 下载 .exe',
           hero_title: '机构级图表、策略回测与 <span class="gradient-text">多券商自动交易</span>',
           hero_sub: '在一个高速桌面终端同时连接 MT5、cTrader 和 SimpleFX。内置 70+ 画线工具、向量化回测与 Optuna 优化，以及 24/7 实盘机器人。',
           cta_download_exe: '⬇ 下载 QuantDeck 安装包 (.exe)', cta_discord: '💬 加入 Discord 社区', cta_youtube: '▶ 观看 YouTube 教程', cta_cloudflare: '🌐 Cloudflare 门户', hero_trial: '内置 14 天免费试用',
@@ -1073,10 +1127,11 @@
           pay_usdt_h: '🪙 USDT（美元锚定稳定币）', pay_usdt_d: '通过 <a href="https://discord.gg/E9ZmQx2u3K" target="_blank" rel="noopener noreferrer" style="color:var(--accent); font-weight:700;">Discord 工单</a> 使用 USDT (TRC-20 / BEP-20 / Arbitrum) 支付并提交 TXID 与 Machine ID。',
           dl_kicker: 'WINDOWS 桌面版下载', dl_title: '从 GitHub 官方发布页下载与校验', dl_sub: '直接从 GitHub Releases 获取安装包并提供 SHA-256 校验文件。',
           dl_exe_h: '1. 独立安装程序 (.exe) — 推荐', dl_exe_d: 'Windows 10/11 x64 一键安装与启动器 (~5.9 MB)，自动检测 Python 3.12 并创建快捷方式。',
-          com_kicker: '社区与 AI 蓝图', com_title: '加入 Discord 交易员与量化开发者社区', com_sub: '获取快速技术支持、分享自定义指标与策略、下载 AI 提示词或申请许可证激活。'
+          com_kicker: '社区与 AI 蓝图', com_title: '加入 Discord 交易员与量化开发者社区', com_sub: '获取快速技术支持、分享自定义指标与策略、下载 AI 提示词或申请许可证激活。',
+          res_kicker: '量化研究简报 • 专论第 14 期', res_title: '客观架构与竞品对比审计', res_sub: '独立 10 章深度评估，将 QuantDeck 与 TradingView、MetaTrader 5 及 cTrader 坦诚对比——含交互模拟器与 9 国语言版本。', res_badge: '📄 10 个章节 • 交互模型 • 9 国语言', res_card_t: 'QuantDeck Workstation：客观架构与竞品对比审计', res_card_d: '涵盖本地 C/C++ (.pyd) 性能、槽位隔离多券商路由、阶梯止损模拟器、True Bid/Ask 回测、1–5 年 TCO 成本模型以及 6 项坦诚局限性。', res_cta: '阅读完整研究简报 ↗', res_note: '打开交互式深度专题报告', res_m1_l: '安装包体积', res_m2_l: '并发图表数', res_m3_l: '终身买断价', res_m4_l: '数据网关', res_p1_t: '01–03 架构', res_p1_d: '本地优先拓扑、槽位隔离与多网格经济学。', res_p2_t: '04 阶梯止损模拟', res_p2_d: '交互式利润阶梯与点差保护模拟器。', res_p3_t: '05–08 矩阵与 TCO', res_p3_d: '11 项横向对比及 1–5 年成本图表。', res_p4_t: '09–10 局限与结论', res_p4_d: '6 项客观限制与交易者适配结论。'
         },
         ja: {
-          nav_features: '主な機能', nav_videos: '動画ガイド', nav_pricing: '料金 (USD)', nav_download: 'ダウンロード', nav_community: 'コミュニティ', nav_get_exe: '⬇ .exe 取得',
+          nav_features: '主な機能', nav_videos: '動画ガイド', nav_research: '調査分析', nav_pricing: '料金 (USD)', nav_download: 'ダウンロード', nav_community: 'コミュニティ', nav_get_exe: '⬇ .exe 取得',
           hero_title: '機関投資家レベルのチャート・バックテスト・<span class="gradient-text">マルチブローカー自動売買</span>',
           hero_sub: 'MT5、cTrader、SimpleFX を1つの高速デスクトップ環境で同時接続。70種類以上の描画ツール、高速バックテスト＋Optuna最適化、24時間稼働ボットを搭載。',
           cta_download_exe: '⬇ QuantDeck Setup (.exe) をダウンロード', cta_discord: '💬 Discord に参加', cta_youtube: '▶ YouTube で視聴', cta_cloudflare: '🌐 Cloudflare ポータル', hero_trial: '14日間無料トライアル内蔵',
@@ -1114,10 +1169,11 @@
           pay_usdt_h: '🪙 USDT（USD連動暗号資産）', pay_usdt_d: '<a href="https://discord.gg/E9ZmQx2u3K" target="_blank" rel="noopener noreferrer" style="color:var(--accent); font-weight:700;">Discord チケット</a> にて USDT (TRC-20 / BEP-20 / Arbitrum) で送金し、TXID と Machine ID をお知らせください。',
           dl_kicker: 'WINDOWS デスクトップ版', dl_title: 'GitHub 公式リリースからダウンロード', dl_sub: 'GitHub Releases から直接配信。SHA-256 ハッシュによる改ざん検証に対応しています。',
           dl_exe_h: '1. スタンドアロンインストーラー (.exe) — 推奨', dl_exe_d: 'Windows 10/11 x64 対応 (~5.9 MB)。Python 3.12 を自動確認しショートカットを作成して起動します。',
-          com_kicker: 'コミュニティ＆AIブループリント', com_title: 'Discord でトレーダー・開発者と交流', com_sub: '技術サポート、自作インジケーター・戦略の共有、AI 仕様書の取得やライセンス発行に対応。'
+          com_kicker: 'コミュニティ＆AIブループリント', com_title: 'Discord でトレーダー・開発者と交流', com_sub: '技術サポート、自作インジケーター・戦略の共有、AI 仕様書の取得やライセンス発行に対応。',
+          res_kicker: 'クオンツ調査ブリーフ • モノグラフ 第14号', res_title: '客観的アーキテクチャ・競合比較監査', res_sub: 'TradingView・MT5・cTrader と率直に比較した全10章の独立評価レポート（対話シミュレーター＆9言語対応）。', res_badge: '📄 全10章 • 対話モデル • 9言語対応', res_card_t: 'QuantDeck Workstation：客観的アーキテクチャ・競合比較監査', res_card_d: 'C/C++ (.pyd) 性能、スロット分離マルチブローカー、段階的 SL シミュレーター、実 Bid/Ask 検証、1〜5年 TCO 分析、6つの制約を網羅。', res_cta: '調査レポート全文を読む ↗', res_note: '対話型レポートページを開きます', res_m1_l: '容量', res_m2_l: '同時チャート', res_m3_l: '買い切り価格', res_m4_l: 'ゲートウェイ', res_p1_t: '01–03 設計構造', res_p1_d: 'ローカル構成・スロット分離・マルチチャート経済性。', res_p2_t: '04 段階的SL検証', res_p2_d: '利益ラダー＆スプレッド保護シミュレーター。', res_p3_t: '05–08 比較＆TCO', res_p3_d: '11項目比較表＆1〜5年累積コスト図。', res_p4_t: '09–10 制約と結論', res_p4_d: '6つの正直な制約と類型別推奨。'
         },
         ko: {
-          nav_features: '핵심 기능', nav_videos: '영상 가이드', nav_pricing: '요금제 (USD)', nav_download: '다운로드', nav_community: '커뮤니티', nav_get_exe: '⬇ .exe 다운로드',
+          nav_features: '핵심 기능', nav_videos: '영상 가이드', nav_research: '리서치 분석', nav_pricing: '요금제 (USD)', nav_download: '다운로드', nav_community: '커뮤니티', nav_get_exe: '⬇ .exe 다운로드',
           hero_title: '기관급 차트, 백테스트 및 <span class="gradient-text">멀티 브로커 자동매매</span>',
           hero_sub: 'MT5, cTrader, SimpleFX를 하나의 초고속 데스크톱에서 동시에 연결하세요. 70+ 드로잉 툴, 벡터 백테스트 + Optuna 최적화, 24/7 라이브 봇을 지원합니다.',
           cta_download_exe: '⬇ QuantDeck 설치 파일 (.exe) 다운로드', cta_discord: '💬 Discord 참여하기', cta_youtube: '▶ YouTube 시청', cta_cloudflare: '🌐 Cloudflare 포털', hero_trial: '14일 무료 체험 기본 탑재',
@@ -1155,10 +1211,11 @@
           pay_usdt_h: '🪙 USDT (USD 연동 암호화폐)', pay_usdt_d: '<a href="https://discord.gg/E9ZmQx2u3K" target="_blank" rel="noopener noreferrer" style="color:var(--accent); font-weight:700;">Discord 티켓</a>을 통해 USDT (TRC-20 / BEP-20 / Arbitrum)로 결제하고 TXID + Machine ID를 제출하세요.',
           dl_kicker: 'WINDOWS 데스크톱 릴리스', dl_title: 'GitHub에서 다운로드 및 무결성 검증', dl_sub: '공식 GitHub Releases에서 직접 제공되며 SHA-256 검증을 지원합니다.',
           dl_exe_h: '1. 독립 실행형 설치 파일 (.exe) — 권장', dl_exe_d: 'Windows 10/11 x64용 통합 설치 프로그램(~5.9 MB)으로 Python 3.12 확인 및 바로가기 생성을 자동 처리합니다.',
-          com_kicker: '커뮤니티 & AI 블루프린트', com_title: 'Discord에서 트레이더 및 퀀트 개발자와 함께하세요', com_sub: '빠른 기술 지원, 커스텀 지표/전략 공유, AI 프롬프트 규격 다운로드 및 라이선스 발급을 지원합니다.'
+          com_kicker: '커뮤니티 & AI 블루프린트', com_title: 'Discord에서 트레이더 및 퀀트 개발자와 함께하세요', com_sub: '빠른 기술 지원, 커스텀 지표/전략 공유, AI 프롬프트 규격 다운로드 및 라이선스 발급을 지원합니다.',
+          res_kicker: '퀀트 리서치 브리프 • 보고서 제14호', res_title: '객관적 아키텍처 및 경쟁력 감사', res_sub: 'TradingView, MT5, cTrader와 솔직하게 비교한 10개 챕터 독립 리포트(인터랙티브 시뮬레이터 & 9개 언어 지원).', res_badge: '📄 10개 챕터 • 인터랙티브 모델 • 9개 언어', res_card_t: 'QuantDeck Workstation: 객관적 아키텍처 및 경쟁력 감사', res_card_d: '로컬 C/C++ (.pyd) 성능, 슬롯 격리 멀티 브로커, 단계별 SL 시뮬레이터, True Bid/Ask 백테스트, 1~5년 TCO 및 6가지 한계점을 다룹니다.', res_cta: '리서치 브리프 전체 읽기 ↗', res_note: '인터랙티브 리포트 페이지 열기', res_m1_l: '설치 크기', res_m2_l: '동시 차트', res_m3_l: '평생 라이선스', res_m4_l: '게이트웨이', res_p1_t: '01–03 아키텍처', res_p1_d: '로컬 우선 구조, 슬롯 격리 및 멀티 그리드 경제성.', res_p2_t: '04 단계별 SL 실험실', res_p2_d: '수익 사다리 & 스프레드 가드 시뮬레이터.', res_p3_t: '05–08 매트릭스 & TCO', res_p3_d: '11개 항목 비교 및 1~5년 비용 차트.', res_p4_t: '09–10 한계 & 결론', res_p4_d: '6가지 솔직한 한계 및 유형별 추천.'
         },
         vi: {
-          nav_features: 'Tính năng', nav_videos: 'Video', nav_pricing: 'Bảng giá (USD)', nav_download: 'Tải xuống', nav_community: 'Cộng đồng', nav_get_exe: '⬇ Tải .exe',
+          nav_features: 'Tính năng', nav_videos: 'Video', nav_research: 'Phân tích', nav_pricing: 'Bảng giá (USD)', nav_download: 'Tải xuống', nav_community: 'Cộng đồng', nav_get_exe: '⬇ Tải .exe',
           hero_title: 'Biểu đồ Chuyên nghiệp, Backtest & <span class="gradient-text">Tự động hóa Đa sàn</span>',
           hero_sub: 'Kết nối đồng thời MT5, cTrader và SimpleFX trên một ứng dụng desktop siêu nhanh. Tích hợp 70+ công cụ vẽ, backtest vector + Optuna và bot chạy 24/7.',
           cta_download_exe: '⬇ Tải QuantDeck Setup (.exe)', cta_discord: '💬 Tham gia Discord', cta_youtube: '▶ Xem trên YouTube', cta_cloudflare: '🌐 Cổng Cloudflare', hero_trial: 'Tích hợp 14 ngày dùng thử',
@@ -1196,10 +1253,11 @@
           pay_usdt_h: '🪙 USDT (Tiền mã hóa neo USD)', pay_usdt_d: 'Thanh toán bằng USDT (TRC-20 / BEP-20 / Arbitrum) qua <a href="https://discord.gg/E9ZmQx2u3K" target="_blank" rel="noopener noreferrer" style="color:var(--accent); font-weight:700;">Discord Ticket</a> kèm TXID + Machine ID.',
           dl_kicker: 'BẢN CÀI ĐẶT WINDOWS PC', dl_title: 'Tải xuống & Xác thực từ GitHub', dl_sub: 'Tải trực tiếp từ GitHub Releases chính thức kèm mã kiểm tra SHA-256.',
           dl_exe_h: '1. Bộ cài đặt Standalone (.exe) — Khuyên dùng', dl_exe_d: 'Trình cài đặt Windows 10/11 x64 (~5.9 MB), tự kiểm tra Python 3.12 và tạo lối tắt.',
-          com_kicker: 'CỘNG ĐỒNG & TÀI LIỆU AI', com_title: 'Tham gia cộng đồng Trader & Quant trên Discord', com_sub: 'Nhận hỗ trợ nhanh, chia sẻ chỉ báo/chiến lược, tải prompt AI hoặc kích hoạt bản quyền.'
+          com_kicker: 'CỘNG ĐỒNG & TÀI LIỆU AI', com_title: 'Tham gia cộng đồng Trader & Quant trên Discord', com_sub: 'Nhận hỗ trợ nhanh, chia sẻ chỉ báo/chiến lược, tải prompt AI hoặc kích hoạt bản quyền.',
+          res_kicker: 'BÁO CÁO NGHIÊN CỨU ĐỊNH LƯỢNG • CHUYÊN KHẢO SỐ 14', res_title: 'Kiểm toán Kiến trúc & So sánh Cạnh tranh Khách quan', res_sub: 'Đánh giá độc lập gồm 10 phần đặt QuantDeck cạnh TradingView, MT5 và cTrader — kèm mô hình tương tác và 9 ngôn ngữ.', res_badge: '📄 10 Phần • Mô hình tương tác • 9 Ngôn ngữ', res_card_t: 'QuantDeck Workstation: Kiểm toán Kiến trúc & So sánh Cạnh tranh', res_card_d: 'Phân tích hiệu năng C/C++ (.pyd), cô lập đa sàn, giả lập Stepped-SL, backtest True Bid/Ask, TCO 1–5 năm và 6 hạn chế thẳng thắn.', res_cta: 'Đọc toàn bộ Báo cáo ↗', res_note: 'Mở trang chuyên khảo tương tác', res_m1_l: 'Dung lượng', res_m2_l: 'Biểu đồ đồng thời', res_m3_l: 'Bản quyền trọn đời', res_m4_l: 'Cổng dữ liệu', res_p1_t: '01–03 Kiến trúc', res_p1_d: 'Local-First, cô lập từng ô & đa khung miễn phí.', res_p2_t: '04 Giả lập Stepped-SL', res_p2_d: 'Mô phỏng bậc thang lợi nhuận & Spread-Guard.', res_p3_t: '05–08 Ma trận & TCO', res_p3_d: 'So sánh 11 tiêu chí & biểu đồ chi phí 1–5 năm.', res_p4_t: '09–10 Hạn chế & Kết luận', res_p4_d: '6 hạn chế thực tế & lựa chọn theo nhóm Trader.'
         },
         es: {
-          nav_features: 'Funciones', nav_videos: 'Videos', nav_pricing: 'Precios (USD)', nav_download: 'Descargar', nav_community: 'Comunidad', nav_get_exe: '⬇ Descargar .exe',
+          nav_features: 'Funciones', nav_videos: 'Videos', nav_research: 'Análisis', nav_pricing: 'Precios (USD)', nav_download: 'Descargar', nav_community: 'Comunidad', nav_get_exe: '⬇ Descargar .exe',
           hero_title: 'Gráficos Institucionales, Backtesting y <span class="gradient-text">Automatización Multi-Broker</span>',
           hero_sub: 'Conecta MT5, cTrader y SimpleFX simultáneamente en una estación de escritorio ultrarrápida. 70+ herramientas de dibujo, backtest vectorizado con Optuna y bots 24/7.',
           cta_download_exe: '⬇ Descargar QuantDeck Setup (.exe)', cta_discord: '💬 Unirse a Discord', cta_youtube: '▶ Ver en YouTube', cta_cloudflare: '🌐 Portal Cloudflare', hero_trial: 'Prueba gratuita de 14 días incluida',
@@ -1237,10 +1295,11 @@
           pay_usdt_h: '🪙 USDT (Cripto referenciada al USD)', pay_usdt_d: 'Paga en USDT (TRC-20 / BEP-20 / Arbitrum) abriendo un <a href="https://discord.gg/E9ZmQx2u3K" target="_blank" rel="noopener noreferrer" style="color:var(--accent); font-weight:700;">Ticket en Discord</a> con tu TXID + Machine ID.',
           dl_kicker: 'VERSIÓN DE ESCRITORIO WINDOWS', dl_title: 'Descarga y Verifica desde GitHub', dl_sub: 'Binarios oficiales servidos directamente desde GitHub Releases con verificación SHA-256.',
           dl_exe_h: '1. Instalador Independiente (.exe) — Recomendado', dl_exe_d: 'Instalador para Windows 10/11 x64 (~5.9 MB). Verifica Python 3.12, crea accesos directos e inicia QuantDeck.',
-          com_kicker: 'COMUNIDAD Y PLANOS IA', com_title: 'Únete a Traders y Quants en Discord', com_sub: 'Obtén soporte rápido, comparte indicadores y estrategias, descarga guías IA o solicita tu licencia.'
+          com_kicker: 'COMUNIDAD Y PLANOS IA', com_title: 'Únete a Traders y Quants en Discord', com_sub: 'Obtén soporte rápido, comparte indicadores y estrategias, descarga guías IA o solicita tu licencia.',
+          res_kicker: 'INFORME DE INVESTIGACIÓN CUANTITATIVA • MONOGRAFÍA N.º 14', res_title: 'Auditoría Arquitectónica y Competitiva Objetiva', res_sub: 'Evaluación independiente de 10 secciones comparando QuantDeck con TradingView, MT5 y cTrader — con simuladores interactivos en 9 idiomas.', res_badge: '📄 10 Secciones • Modelos Interactivos • 9 Idiomas', res_card_t: 'QuantDeck Workstation: Auditoría Arquitectónica y Competitiva', res_card_d: 'Cubre rendimiento C/C++ (.pyd), aislamiento multi-broker, simulador Stepped-SL, backtesting True Bid/Ask, TCO de 1–5 años y 6 limitaciones reales.', res_cta: 'Leer Informe Completo ↗', res_note: 'Abre la monografía interactiva', res_m1_l: 'Tamaño Instalador', res_m2_l: 'Gráficos Simultáneos', res_m3_l: 'Licencia Vitalicia', res_m4_l: 'Pasarelas', res_p1_t: '01–03 Arquitectura', res_p1_d: 'Topología local, aislamiento y economía multigráfica.', res_p2_t: '04 Lab Stepped-SL', res_p2_d: 'Simulador de escalera de ganancias y Spread-Guard.', res_p3_t: '05–08 Matriz y TCO', res_p3_d: 'Comparativa de 11 puntos y costos de 1–5 años.', res_p4_t: '09–10 Límites y Veredicto', res_p4_d: '6 limitaciones honestas y perfil recomendado.'
         },
         de: {
-          nav_features: 'Funktionen', nav_videos: 'Videos', nav_pricing: 'Preise (USD)', nav_download: 'Download', nav_community: 'Community', nav_get_exe: '⬇ .exe laden',
+          nav_features: 'Funktionen', nav_videos: 'Videos', nav_research: 'Analyse', nav_pricing: 'Preise (USD)', nav_download: 'Download', nav_community: 'Community', nav_get_exe: '⬇ .exe laden',
           hero_title: 'Institutionelles Charting, Backtesting & <span class="gradient-text">Multi-Broker-Automation</span>',
           hero_sub: 'Verbinde MT5, cTrader und SimpleFX gleichzeitig auf einer schnellen Desktop-Workstation. 70+ Zeichenwerkzeuge, vektorisiertes Backtesting mit Optuna und 24/7 Live-Bots.',
           cta_download_exe: '⬇ QuantDeck Setup (.exe) laden', cta_discord: '💬 Discord beitreten', cta_youtube: '▶ Auf YouTube ansehen', cta_cloudflare: '🌐 Cloudflare-Portal', hero_trial: '14-Tage-Testversion integriert',
@@ -1278,10 +1337,11 @@
           pay_usdt_h: '🪙 USDT (USD-gebundene Krypto)', pay_usdt_d: 'Zahle in USDT (TRC-20 / BEP-20 / Arbitrum) über ein <a href="https://discord.gg/E9ZmQx2u3K" target="_blank" rel="noopener noreferrer" style="color:var(--accent); font-weight:700;">Discord-Ticket</a> mit TXID + Machine ID.',
           dl_kicker: 'WINDOWS DESKTOP-RELEASE', dl_title: 'Direkt von GitHub laden & prüfen', dl_sub: 'Offizielle Binärdateien direkt von GitHub Releases inklusive SHA-256-Prüfsummen.',
           dl_exe_h: '1. Standalone-Setup (.exe) — Empfohlen', dl_exe_d: 'Eigenständiger Windows 10/11 x64 Installer (~5.9 MB). Prüft Python 3.12 automatisch und erstellt Verknüpfungen.',
-          com_kicker: 'COMMUNITY & KI-BLUEPRINTS', com_title: 'Tritt Tradern & Quants auf Discord bei', com_sub: 'Schneller Support, Austausch von Indikatoren & Strategien, KI-Prompts oder Lizenzaktivierung.'
+          com_kicker: 'COMMUNITY & KI-BLUEPRINTS', com_title: 'Tritt Tradern & Quants auf Discord bei', com_sub: 'Schneller Support, Austausch von Indikatoren & Strategien, KI-Prompts oder Lizenzaktivierung.',
+          res_kicker: 'QUANTITATIVER FORSCHUNGSBERICHT • MONOGRAFIE NR. 14', res_title: 'Objektives Architektur- & Wettbewerbsaudit', res_sub: 'Unabhängige 10-Kapitel-Analyse im direkten Vergleich mit TradingView, MT5 und cTrader — mit Simulatoren in 9 Sprachen.', res_badge: '📄 10 Kapitel • Interaktive Modelle • 9 Sprachen', res_card_t: 'QuantDeck Workstation: Architektur- & Wettbewerbsaudit', res_card_d: 'Behandelt C/C++ (.pyd) Leistung, Slot-Isolation, Stepped-SL-Simulator, True Bid/Ask-Backtesting, 1–5-Jahres-TCO und 6 ehrliche Grenzen.', res_cta: 'Vollständigen Bericht lesen ↗', res_note: 'Öffnet interaktive Monografie', res_m1_l: 'Installer-Größe', res_m2_l: 'Charts Gleichzeitig', res_m3_l: 'Lifetime-Lizenz', res_m4_l: 'Gateways', res_p1_t: '01–03 Architektur', res_p1_d: 'Local-First, Slot-Isolation & Multi-Grid-Ökonomie.', res_p2_t: '04 Stepped-SL Labor', res_p2_d: 'Gewinnleiter- & Spread-Guard-Simulator.', res_p3_t: '05–08 Matrix & TCO', res_p3_d: '11-Punkte-Vergleich & 1–5-Jahres-Kosten.', res_p4_t: '09–10 Grenzen & Fazit', res_p4_d: '6 ehrliche Grenzen & Trader-Empfehlung.'
         },
         ar: {
-          nav_features: 'المميزات', nav_videos: 'الفيديوهات', nav_pricing: 'الأسعار (USD)', nav_download: 'التحميل', nav_community: 'المجتمع', nav_get_exe: '⬇ تحميل .exe',
+          nav_features: 'المميزات', nav_videos: 'الفيديوهات', nav_research: 'التحليل', nav_pricing: 'الأسعار (USD)', nav_download: 'التحميل', nav_community: 'المجتمع', nav_get_exe: '⬇ تحميل .exe',
           hero_title: 'رسوم بيانية احترافية، اختبار خلفي و<span class="gradient-text">أتمتة متعددة الوسطاء</span>',
           hero_sub: 'اتصل بـ MT5 و cTrader و SimpleFX في آنٍ واحد على محطة عمل سطح مكتب فائقة السرعة. أكثر من 70 أداة رسم، اختبار خلفي مع Optuna، وبوتات تداول 24/7.',
           cta_download_exe: '⬇ تحميل QuantDeck Setup (.exe)', cta_discord: '💬 انضم إلى Discord', cta_youtube: '▶ شاهد على YouTube', cta_cloudflare: '🌐 بوابة Cloudflare', hero_trial: 'تجربة مجانية مدمجة لمدة 14 يومًا',
@@ -1319,7 +1379,8 @@
           pay_usdt_h: '🪙 USDT (عملة رقمية مربوطة بالدولار)', pay_usdt_d: 'ادفع بـ USDT (TRC-20 / BEP-20 / Arbitrum) عبر <a href="https://discord.gg/E9ZmQx2u3K" target="_blank" rel="noopener noreferrer" style="color:var(--accent); font-weight:700;">تذكرة Discord</a> مع إرسال TXID و Machine ID.',
           dl_kicker: 'إصدار سطح المكتب لـ WINDOWS', dl_title: 'التحميل والتحقق عبر GitHub', dl_sub: 'ملفات رسمية مباشرة من GitHub Releases مع التحقق عبر بصمة SHA-256.',
           dl_exe_h: '1. المثبت المستقل (.exe) — موصى به', dl_exe_d: 'مثبت Windows 10/11 x64 (~5.9 MB) يتحقق تلقائيًا من Python 3.12 وينشئ الاختصارات.',
-          com_kicker: 'المجتمع ومخططات الذكاء الاصطناعي', com_title: 'انضم إلى المتداولين والمطورين على Discord', com_sub: 'احصل على دعم سريع، شارك المؤشرات والاستراتيجيات، أو اطلب تفعيل الترخيص.'
+          com_kicker: 'المجتمع ومخططات الذكاء الاصطناعي', com_title: 'انضم إلى المتداولين والمطورين على Discord', com_sub: 'احصل على دعم سريع، شارك المؤشرات والاستراتيجيات، أو اطلب تفعيل الترخيص.',
+          res_kicker: 'موجز البحث الكمي • الدراسة رقم 14', res_title: 'تدقيق معماري وتنافسي موضوعي', res_sub: 'تقييم مستقل من 10 فصول يقارن QuantDeck بصراحة مع TradingView و MT5 و cTrader مع محاكيات تفاعلية بـ 9 لغات.', res_badge: '📄 10 فصول • نماذج تفاعلية • 9 لغات', res_card_t: 'QuantDeck Workstation: تدقيق معماري وتنافسي موضوعي', res_card_d: 'يغطي أداء C/C++ (.pyd)، عزل النوافذ المتعددة، محاكي Stepped-SL، اختبار Bid/Ask الحقيقي، تكلفة 1–5 سنوات، و6 قيود صريحة.', res_cta: 'قراءة التقرير الكامل ↗', res_note: 'يفتح الدراسة التفاعلية الكاملة', res_m1_l: 'حجم المثبت', res_m2_l: 'الرسوم المتزامنة', res_m3_l: 'ترخيص مدى الحياة', res_m4_l: 'البوابات', res_p1_t: '01–03 البنية', res_p1_d: 'بنية محلية أولاً وعزل النوافذ.', res_p2_t: '04 مختبر Stepped-SL', res_p2_d: 'محاكي سلم الأرباح وحماية السبريد.', res_p3_t: '05–08 المصفوفة و TCO', res_p3_d: 'مقارنة 11 معيارًا ورسم التكلفة 1–5 سنوات.', res_p4_t: '09–10 القيود والحكم', res_p4_d: '6 قيود صريحة وتوصية حسب المتداول.'
         }
       };
 
@@ -1362,6 +1423,8 @@
           const k = el.getAttribute('data-i18n');
           if (dict[k]) el.innerHTML = dict[k];
         });
+        const rbLink = document.getElementById('research-brief-link');
+        if (rbLink) rbLink.href = './research-brief.html?lang=' + curLang;
       }
       applyLang(curLang, false);
       if (langSelect) {
