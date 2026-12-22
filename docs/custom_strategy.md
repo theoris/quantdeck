@@ -466,6 +466,9 @@ A very common mistake in AI-generated multi-timeframe strategies is **Lookahead 
 3. Resample using `closed="left", label="left"`.
 4. Compute your HTF indicators on the resampled HTF DataFrame.
 5. **MANDATORY: Apply `.shift(1)` to all HTF series BEFORE calling `.reindex(..., method="ffill")`** back to the LTF timestamps. That way, during the `10:00–10:55` LTF bars, the strategy uses the **completed `09:00` HTF bar**.
+6. **MANDATORY: Compute Derived HTF Signals (`slope`, `.diff()`, Crossovers) on the HTF Series BEFORE `.shift(1)` & `.ffill()`**:
+   - ❌ **WRONG (Step-Function Trap):** `htf_ema[i] > htf_ema[i - 1]` on the forward-filled LTF array is `False` on every bar except the very first LTF bar of a new HTF candle (silently restricting entries to e.g. `:15` of each H4 bar!).
+   - ✅ **CORRECT:** Compute `htf_slope = htf_ema_raw.diff()` on the resampled HTF DataFrame first, **then** `.shift(1).reindex(dt_index, method="ffill")`, and check `htf_slope[i] > 0.0` on LTF.
 
 ### 5.2 Copy-Pasteable Multi-Timeframe Helper
 
@@ -998,7 +1001,7 @@ class EmaRsiTrendStrategy(BaseStrategy):
 
 ## ✅ Section 9: Pre-Output Verification Checklist for AI Assistants
 
-Before presenting the generated `.py` file to the user, verify all 17 items:
+Before presenting the generated `.py` file to the user, verify all 20 items:
 1. [ ] **Direct `BaseStrategy` Import & Core SDK Contract**: Imports `from backend.strategies.base import BaseStrategy, coerce_bool` directly (NEVER `base_strategy.py`, disk `os.walk` scanners, or a stub `except ImportError: class BaseStrategy:` fallback), defines `name` / `description` / `version` / `author`, reads ticker via `self.symbol`, and parses UTC hours/days from `df["time"]` (never `df.index.hour`).
 2. [ ] **Both `@classmethod` Parameter Methods**: Implements `get_param_defs(cls) -> List[Dict[str, Any]]` (returning a **List of Dicts** with `"key"`) AND `get_default_params(cls) -> Dict[str, Any]`.
 3. [ ] **2-Tier Library Compliance & ML Serialization / Labeling Parity (No `talib` / `pandas_ta` / `requests` / `NewsGuard`)**: `<strategy_id>.py` uses `pandas`/`numpy`/`math`/stdlib (`pickle`), or lazy-imported Tier 1 bundled libs (`sklearn`, `joblib`, `hmmlearn`, `arch`, `scipy`, `ta`) with batch inference outside loops + `_INFERENCE_CACHE`; if ML/RL is used, outputs BOTH `<strategy_id>.py` (`has_model = True`) and `trainers/train_<strategy_id>.py` (`REQUIRED_PACKAGES` + `train_strategy_model`), strictly matches Pattern A (`joblib.dump` ↔ `joblib.load`, `.joblib`) or Pattern B (`pickle.dump` ↔ `pickle.load`, `.pkl`) 1:1 (**NEVER `pickle.load()` on a `joblib.dump()` bundle**), and labels bidirectional filters direction-aware (TP hit before SL) or via per-direction models.
@@ -1021,6 +1024,9 @@ Before presenting the generated `.py` file to the user, verify all 17 items:
     - If `multi_position = True` reverses on opposite signals: emits explicit **`close_scope`** (`"BUY"` / `"SELL"`) instead of relying on `close_opposite`.
     - If equity-aware (circuit breaker, scaling): reads **`state["equity"]`** inside `on_bar`, never static `self.equity` inside `generate_signals`.
     - **Realistic Optuna Search Space & `close_opposite` Default**: Uses account-realistic `min`/`max` bounds in `get_param_defs()` (e.g., `max_lot` bounded around `0.01–5.0`, **never `50.0`**) and defaults **`close_opposite = False`** on structural / price-action / Fixed-RR strategies.
+18. [ ] **HTF Derived-Series Hygiene (`diff` / `slope` Before `ffill`)**: Never compute `htf_ema[i] > htf_ema[i - 1]`, `.diff()`, or HTF crossovers on an already forward-filled LTF array (causes a step-function bug that only triggers on the first bar of each new HTF candle). Compute derived values on the resampled HTF DataFrame **before** `.shift(1).reindex(..., method="ffill")`.
+19. [ ] **ATR-Relative Proximity / Pullback Tolerance (No `%` Price Constants)**: For pullback touches, breakout buffers, or EMA proximity checks, **NEVER** use hardcoded percentage multipliers like `low <= ema * 1.001` (`0.1%` ≈ `11 pips` on EURUSD). Always expose an ATR-scaled tolerance (e.g., `pullback_atr_tol * atr`, default `0.2–0.3`).
+20. [ ] **Historical Preload Attribute (`warmup_days`)**: Whenever a strategy uses long HTF or rolling indicators (e.g., `H4 EMA(100–200)`, `D1 EMA(100–120)`, `252-day ATR Rank`), declare class attribute `warmup_days = "120"` (for H4) or `"420"` (for D1/252d rolling) so backtests and live runners preload sufficient history before the start date.
 
 ---
 

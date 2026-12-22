@@ -68,6 +68,7 @@ Create a QuantDeck Custom Indicator (.ts) strictly following every rule in the a
 - ❌ **NEVER pass unsorted, duplicate-timestamp, `NaN`, or `Infinity` points to `series.setData(...)`**. Lightweight Charts v4 throws a fatal assertion error if timestamps are out of order, duplicated, or if values are `NaN`. Always pass series arrays through `MathUtils.sanitizeSeriesData()` (Section 3.2).
 - ❌ **NEVER emit timestamps earlier than `bars[0].time` or raw foreign HTF timestamps (`htfBar.time`) into main-chart `series.setData(...)`**. Pre-history timestamps shift the main `TimeScale` relative to sub-panes (e.g., RSI/MACD) and misalign bars. QuantDeck's built-in **X-Axis Timeline Sandbox Guard** drops `< bars[0].time` and snaps off-grid historical timestamps automatically, and every custom indicator must still skip out-of-range bars and snap HTF points onto existing `bars[k].time` timestamps cleanly at the source (Section 6).
 - ❌ **NEVER forget to reset `this.isDestroyed = false` inside `render()`**. When the user switches the Price Scale between Left and Right, QuantDeck calls `destroy(engine)` followed by `render(engine)` on the same indicator instance.
+- ❌ **NEVER put `renderer()` directly on an `ISeriesPrimitive` class, omit `paneViews()` / `attached(param)`, or create a fake `dummySeries` with `lineWidth: 0`**. Lightweight Charts v4 ONLY calls `primitive.paneViews()` → `paneView.renderer().draw(target)` and passes `{ chart, series, requestUpdate }` into `attached(param)`. Missing `paneViews()` causes a silent blank canvas with zero console errors, and `lineWidth: 0` is an invalid Lightweight Charts `LineWidth` (only `1 | 2 | 3 | 4` are valid).
 
 ### 0.3 Architectural Conflict & Escalation Protocol (When Requirements Violate Platform Limits)
 
@@ -456,10 +457,18 @@ ensurePrimitiveAttached() {
 }
 ```
 
-### 5.3 Mandatory `ISeriesPrimitive` Canvas Rendering (`useMediaCoordinateSpace`)
-In **Lightweight Charts v4**, `renderer.draw(target)` receives a `CanvasRenderingTarget2D` object from `fancy-canvas`.
-- ❌ **NEVER** read `target.context` or `target.mediaSize` directly — both are `undefined` in Lightweight Charts v4, causing the HUD to silently skip rendering!
-- ✅ **ALWAYS** wrap all Canvas 2D drawing inside `target.useMediaCoordinateSpace((scope) => { ... })`:
+### 5.3 Mandatory 3-Class `ISeriesPrimitive` Canvas Architecture & `useMediaCoordinateSpace`
+In **Lightweight Charts v4**, custom canvas rendering uses a **strict 3-class call chain**:
+
+`mainSeries.attachPrimitive(primitive)` → `primitive.attached(param)` → `primitive.paneViews()` → `paneView.zOrder()` & `paneView.renderer()` → `renderer.draw(target)`
+
+Follow all **4 critical rules** so your canvas overlay never silently renders blank:
+1. **NEVER put `renderer()` directly on the Primitive class.** Lightweight Charts v4 ignores `primitive.renderer()` completely — it ONLY invokes `primitive.paneViews()`, which must return an array of `PaneView` objects (return `[]` when `!ind || !ind.isVisible || ind.isDestroyed`).
+2. **MUST implement `attached(param)` / `detached()` and wire `requestUpdate()`.** Capture `this._chart = param.chart`, `this._series = param.series`, and `this._requestUpdate = param.requestUpdate` inside `attached(param)`, clear them in `detached()`, and call `this._requestUpdate()` inside `primitive.requestUpdate()`. An empty `requestUpdate() {}` stub will never trigger repaints.
+3. **NEVER read `target.context` or `target.mediaSize` directly.** Both are `undefined` on Lightweight Charts v4's `CanvasRenderingTarget2D` — always draw inside `target.useMediaCoordinateSpace(function(scope) { ... })` (with a `target.useBitmapCoordinateSpace` fallback).
+4. **Validate mapped coordinates strictly.** When calling `timeScale.timeToCoordinate(t)` (with `timeScale.logicalToCoordinate(idx)` fallback) and `series.priceToCoordinate(price)`, check `typeof x === 'number' && Number.isFinite(x)` — NEVER check falsy `!x`, because `0` is a valid screen coordinate.
+
+**Copy-Pasteable 3-Class Pure ES2020 Template (Zero TS Annotations, Zero `?.`, Zero Complex Ternaries):**
 
 ```js
 class MyCanvasRenderer {
@@ -468,41 +477,173 @@ class MyCanvasRenderer {
   }
 
   draw(target) {
-    const ind = this._source._indicator;
+    const primitive = this._source;
+    const ind = primitive._indicator;
     if (!ind || ind.isDestroyed || !ind.isVisible) return;
 
-    target.useMediaCoordinateSpace((scope) => {
-      const ctx = scope.context;
-      const width = scope.mediaSize?.width || 0;
-      const height = scope.mediaSize?.height || 0;
-      if (!ctx || width <= 0 || height <= 0) return;
+    const chart = primitive._chart || (ind.engine && ind.engine.chart);
+    let series = primitive._series;
+    if (!series && ind.engine && typeof ind.engine.getMainSeries === 'function') {
+      series = ind.engine.getMainSeries();
+    }
+    if (!chart || !series) return;
 
-      // Safe HUD offsets to avoid overlapping QuantDeck corner UI controls:
-      // - Top Left: y >= 76 clears .chart-cell-header & collapsed OverlayLegend
-      // - Top Right: y >= 48 clears .main-pane-controls (▲/▼ pane reorder pill)
-      // - Bottom Left/Right: y <= height - h - 52 clears Move/Scale/Scroll buttons
-      const SAFE_SIDE_X = 14;
-      const SAFE_TOP_RIGHT_Y = 48;
-      const SAFE_TOP_LEFT_Y = 76;
-      const SAFE_BOTTOM_Y = 52;
-      const bannerW = 230;
-      const bannerH = 44;
-      const pos = String(ind.params.bannerPosition || 'Top Right');
-      let bannerX = Math.max(SAFE_SIDE_X, width - bannerW - SAFE_SIDE_X);
-      let bannerY = SAFE_TOP_RIGHT_Y;
-      if (pos === 'Top Left') { bannerX = SAFE_SIDE_X; bannerY = SAFE_TOP_LEFT_Y; }
-      else if (pos === 'Bottom Left') { bannerX = SAFE_SIDE_X; bannerY = Math.max(SAFE_TOP_LEFT_Y, height - bannerH - SAFE_BOTTOM_Y); }
-      else if (pos === 'Bottom Right') { bannerX = Math.max(SAFE_SIDE_X, width - bannerW - SAFE_SIDE_X); bannerY = Math.max(SAFE_TOP_RIGHT_Y, height - bannerH - SAFE_BOTTOM_Y); }
+    const self = this;
+    if (typeof target.useMediaCoordinateSpace === 'function') {
+      target.useMediaCoordinateSpace(function(scope) {
+        const ctx = scope.context;
+        const width = (scope.mediaSize && scope.mediaSize.width) || 0;
+        const height = (scope.mediaSize && scope.mediaSize.height) || 0;
+        if (!ctx || width <= 0 || height <= 0) return;
+        self._drawContent(ctx, width, height, chart, series, ind);
+      });
+    } else if (typeof target.useBitmapCoordinateSpace === 'function') {
+      target.useBitmapCoordinateSpace(function(scope) {
+        const ctx = scope.context;
+        const hRatio = scope.horizontalPixelRatio || 1;
+        const vRatio = scope.verticalPixelRatio || 1;
+        const width = ((scope.bitmapSize && scope.bitmapSize.width) || 0) / hRatio;
+        const height = ((scope.bitmapSize && scope.bitmapSize.height) || 0) / vRatio;
+        if (!ctx || width <= 0 || height <= 0) return;
+        ctx.save();
+        ctx.scale(hRatio, vRatio);
+        self._drawContent(ctx, width, height, chart, series, ind);
+        ctx.restore();
+      });
+    }
+  }
 
-      // Draw HUD using ctx, bannerX, bannerY, width, height...
-    });
+  _getBarX(timeScale, barIdx, barTime) {
+    let x = null;
+    if (typeof barTime === 'number' && Number.isFinite(barTime)) {
+      try {
+        x = timeScale.timeToCoordinate(barTime);
+      } catch (_e) {}
+    }
+    if ((x === null || x === undefined || !Number.isFinite(x)) && typeof timeScale.logicalToCoordinate === 'function' && typeof barIdx === 'number' && Number.isFinite(barIdx)) {
+      try {
+        x = timeScale.logicalToCoordinate(barIdx);
+      } catch (_e) {}
+    }
+    if (typeof x === 'number' && Number.isFinite(x)) return x;
+    return null;
+  }
+
+  _getPriceY(series, price) {
+    if (typeof price !== 'number' || !Number.isFinite(price)) return null;
+    try {
+      const y = series.priceToCoordinate(price);
+      if (typeof y === 'number' && Number.isFinite(y)) return y;
+    } catch (_e) {}
+    return null;
+  }
+
+  _drawContent(ctx, width, height, chart, series, ind) {
+    // Safe HUD offsets to avoid overlapping QuantDeck corner UI controls:
+    // - Top Left: y >= 76 clears .chart-cell-header & collapsed OverlayLegend
+    // - Top Right: y >= 48 clears .main-pane-controls (▲/▼ pane reorder pill)
+    // - Bottom Left/Right: y <= height - h - 52 clears Move/Scale/Scroll buttons
+    const SAFE_SIDE_X = 14;
+    const SAFE_TOP_RIGHT_Y = 48;
+    const SAFE_TOP_LEFT_Y = 76;
+    const SAFE_BOTTOM_Y = 52;
+    const bannerW = 230;
+    const bannerH = 44;
+    const pos = String(ind.params.bannerPosition || 'Top Right');
+    let bannerX = Math.max(SAFE_SIDE_X, width - bannerW - SAFE_SIDE_X);
+    let bannerY = SAFE_TOP_RIGHT_Y;
+    if (pos === 'Top Left') {
+      bannerX = SAFE_SIDE_X;
+      bannerY = SAFE_TOP_LEFT_Y;
+    } else if (pos === 'Bottom Left') {
+      bannerX = SAFE_SIDE_X;
+      bannerY = Math.max(SAFE_TOP_LEFT_Y, height - bannerH - SAFE_BOTTOM_Y);
+    } else if (pos === 'Bottom Right') {
+      bannerX = Math.max(SAFE_SIDE_X, width - bannerW - SAFE_SIDE_X);
+      bannerY = Math.max(SAFE_TOP_RIGHT_Y, height - bannerH - SAFE_BOTTOM_Y);
+    }
+
+    ctx.save();
+    // Draw lines, labels, and HUD using ctx, chart.timeScale(), series, bannerX, bannerY...
+    ctx.restore();
+  }
+}
+
+class MyCanvasPaneView {
+  constructor(primitive) {
+    this._primitive = primitive;
+    this._renderer = new MyCanvasRenderer(primitive);
+  }
+
+  zOrder() {
+    return 'top'; // 'bottom' | 'normal' | 'top'
+  }
+
+  renderer() {
+    return this._renderer;
+  }
+}
+
+class MyCanvasPrimitive {
+  constructor(indicator) {
+    this._indicator = indicator;
+    this._chart = null;
+    this._series = null;
+    this._requestUpdate = null;
+    this._paneViews = [new MyCanvasPaneView(this)];
+  }
+
+  attached(param) {
+    if (param) {
+      this._chart = param.chart || null;
+      this._series = param.series || null;
+      if (typeof param.requestUpdate === 'function') {
+        this._requestUpdate = param.requestUpdate;
+      } else {
+        this._requestUpdate = null;
+      }
+    }
+  }
+
+  detached() {
+    this._chart = null;
+    this._series = null;
+    this._requestUpdate = null;
+  }
+
+  paneViews() {
+    const ind = this._indicator;
+    if (!ind || !ind.isVisible || ind.isDestroyed) {
+      return [];
+    }
+    return this._paneViews;
+  }
+
+  priceAxisViews() {
+    return [];
+  }
+
+  timeAxisViews() {
+    return [];
+  }
+
+  updateAllViews() {}
+
+  requestUpdate() {
+    if (typeof this._requestUpdate === 'function') {
+      try {
+        this._requestUpdate();
+      } catch (_e) {}
+    }
   }
 }
 ```
 
-### 5.4 Canvas-Only / Marker-Only Indicators & Right-Side Margin (`rightOffset`)
-- **No Dummy Series Required**: If your indicator only renders Canvas graphics (via `ISeriesPrimitive`) and/or candlestick markers (via `engine.setIndicatorMarkers`) without plotting a continuous line/histogram, **do NOT create a dummy `addLineSeries()`**. Simply call `this.ensurePrimitiveAttached()` inside `render()` and `setData()`, and return a plain state object (e.g., `{ levels, markers }`) from `calculate()`.
-- **Right-Side Label Margin (`rightOffset`)**: When drawing right-side level lines or text badges past the latest candle (`lastX + offset`), expand the chart's right margin inside `render()` so labels are not clipped by the price scale:
+### 5.4 Canvas-Only, Multi-Degree Canvas & Hybrid Main+Sub-Pane Indicators
+- **No Dummy Series Required (FORBIDDEN `lineWidth: 0` Hack):** If your indicator only renders Canvas graphics (via `ISeriesPrimitive`) and/or candlestick markers (via `engine.setIndicatorMarkers`) without plotting a continuous line/histogram, **do NOT create a transparent `dummySeries` via `addLineSeries()` with `lineWidth: 0`** (`lineWidth: 0` is invalid in Lightweight Charts — valid values are `1 | 2 | 3 | 4`). If a canvas indicator draws nothing, the bug is almost always missing `paneViews()` or `attached(param)` / `requestUpdate()` (Section 5.3), NOT a missing dummy series. Simply call `this.ensurePrimitiveAttached()` inside `render()` and `setData()`, and return a plain state object (e.g., `{ levels, markers }`) from `calculate()`.
+- **Multi-Degree / Multi-Layer Canvas Labels:** When multiple degrees or layers share the same swing pivot candle (e.g., Elliott Wave Multi-Degree), stagger each layer's vertical Y offset (e.g., `±14`, `±30`, `±46`, `±62` px) and use distinct notation per degree (e.g., `i–v`, `1–5`, `(1)–(5)`, `[1]–[5]`) so labels never stack invisibly on top of each other.
+- **Hybrid Main Canvas + Optional Sub-Pane Indicators:** If a `pane = 'main'` indicator also opens an optional sub-pane (e.g., Elliott Wave lines on Main + EWO oscillator in Sub-Pane), dynamically create/remove the sub-pane inside `updateParams()` when the toggle changes, call `engine.registerSubPaneSeries(subId, primarySeries, dataMap)` so sub-pane crosshair readouts work, and implement `setPriceScalePosition(pos)` to update `priceScaleId` on every owned sub-pane series.
+- **Right-Side Label Margin (`rightOffset`):** When drawing right-side level lines or text badges past the latest candle (`lastX + offset`), expand the chart's right margin inside `render()` so labels are not clipped by the price scale:
   ```js
   if (typeof engine.chart.timeScale === 'function') {
     try {
@@ -1457,7 +1598,7 @@ Before returning the `.ts` indicator file to the user, verify all 12 items:
 4. [ ] **Series Data & X-Axis Timeline Sanitization**: Every array passed to `.setData()` or `setIndicatorMarkers()` is filtered through `MathUtils.sanitizeSeriesData()` (strictly ascending `time`, deduplicated timestamps, no `NaN` or `Infinity`), emits **no timestamps `< bars[0].time`**, and snaps historical points onto existing `bars[k].time` timestamps cleanly.
 5. [ ] **Centralized Marker Registry**: Uses `engine.setIndicatorMarkers(this.id, ...)` and `engine.clearIndicatorMarkers(this.id)` — never `mainSeries.setMarkers()` directly.
 6. [ ] **`isDestroyed` Reset in `render()`**: Sets `this.isDestroyed = false` at the start of `render()` and `this.isDestroyed = true` in `destroy()`, and cleans up all series / sub-panes / primitives.
-7. [ ] **Safe Primitive Re-Attachment & `useMediaCoordinateSpace`**: If using `ISeriesPrimitive`, calls `this.ensurePrimitiveAttached()` in both `render()` and `setData()`, and draws exclusively inside `target.useMediaCoordinateSpace((scope) => { const ctx = scope.context; ... })` (NEVER `target.context` / `target.mediaSize` directly) with safe HUD offsets (`y >= 44` Top Left, `y >= 38` Top Right).
+7. [ ] **Full 3-Class `ISeriesPrimitive`, `attached(param)`, `useMediaCoordinateSpace` & No Dummy Series**: If using `ISeriesPrimitive`, implements all 3 classes (`Renderer` + `PaneView` + `Primitive` — NEVER `renderer()` directly on the Primitive), returns `[]` from `paneViews()` when hidden/destroyed, implements `attached(param)` / `detached()` / `requestUpdate()`, uses NO fake `dummySeries` (`lineWidth: 0`), calls `this.ensurePrimitiveAttached()` in both `render()` and `setData()`, checks coordinates with `typeof x === 'number' && Number.isFinite(x)`, and draws exclusively inside `target.useMediaCoordinateSpace(...)` (NEVER `target.context` / `target.mediaSize` directly) with safe HUD offsets (`y >= 76` Top Left, `y >= 48` Top Right, `y <= height - h - 52` Bottom).
 8. [ ] **Price Scale & Visibility Sync**: Implements `setPriceScalePosition(pos)` to update `priceScaleId` on all owned series, and `setVisible(visible)` to toggle all owned series, call `applyMarkers()` / `clearMarkers()`, and trigger `_primitive?.requestUpdate()`.
 9. [ ] **Zero-Lookahead & Aligned HTF Mapping**: If fetching `/api/bars` for HTF, wraps `fetch` in `try/catch` with a local resampler fallback, maps closed HTF bars (`htfIdx - 1`), skips pivots outside `[bars[0].time, bars[last].time]`, and always snaps `time` to an existing `bars[k].time` (never raw `hbar.time`).
 10. [ ] **Clean Parameter Scope**: Only adds `bannerPosition`, `dashboardPosition`, `themeMode`, or `priceDigits` in `paramDefs` if they are actually wired and used in the indicator logic/HUD.

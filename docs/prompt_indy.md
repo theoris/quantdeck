@@ -30,6 +30,7 @@ Create a QuantDeck Custom Indicator (.ts) strictly following every rule in the a
 [Strict Output Requirements]
 - Return a single self-contained .ts file using pure ES2020 JS syntax (no TS generics, no type annotations, no runtime imports).
 - Use plain string literals for this.name, this.pane, and this.description.
+- For Case B / Canvas overlays (Section 5.2–5.4): use the 3-class `ISeriesPrimitive` pattern (`Renderer` + `PaneView` + `Primitive` with `paneViews()`, `attached(param)`, `detached()`, and `requestUpdate()` — NEVER put `renderer()` directly on the Primitive and NEVER add a fake `dummySeries` with `lineWidth: 0`).
 - If this indicator uses ML / HMM weights (Section 12): set `this.hasModel = true` and `this.modelSource = 'strategy:<id>'` (shared strategy room) or `'indicator:<id>'` (and output companion `custom_indicators/trainers/train_<id>.py` with `train_indicator_model(...)`), load weights via `this.engine.fetchModelWeights()`, run causal forward-only inference in JS, and include a Heuristic Fallback.
 - Sanitize all series & markers with MathUtils.sanitizeSeriesData() and verify against Section 10–12.
 ```
@@ -60,6 +61,7 @@ Create a QuantDeck Custom Indicator (.ts) strictly following every rule in the a
 [ข้อกำหนดไฟล์ผลลัพธ์]
 - ส่งออกเป็นไฟล์ .ts ไฟล์เดียวที่สมบูรณ์ โดยใช้เฉพาะ Pure ES2020 JS syntax (ห้ามใช้ TS generics, type annotations, หรือ runtime imports)
 - กำหนด this.name, this.pane และ this.description เป็น string literal ('...' หรือ "...")
+- หากเป็น Case B / Canvas overlay (Section 5.2–5.4): ต้องใช้โครงสร้าง `ISeriesPrimitive` ครบ 3 คลาส (`Renderer` + `PaneView` + `Primitive` ที่มี `paneViews()`, `attached(param)`, `detached()`, และ `requestUpdate()` — ห้ามวาง `renderer()` บน Primitive โดยตรง และห้ามใส่ `dummySeries` ที่ `lineWidth: 0`)
 - หาก Indicator มีการใช้ ML / HMM Model (Section 12): ให้ตั้ง `this.hasModel = true` และ `this.modelSource = 'strategy:<id>'` (แชร์โมเดลจาก Strategy) หรือ `'indicator:<id>'` (พร้อมสร้าง `custom_indicators/trainers/train_<id>.py` ที่มี `train_indicator_model(...)` คู่กัน), โหลด weights ผ่าน `this.engine.fetchModelWeights()`, รันแบบ Causal Forward-Only ใน JS และมี Heuristic Fallback เสมอ
 - ผ่านข้อมูลทุก series และ marker ด้วย MathUtils.sanitizeSeriesData() และตรวจสอบครบตาม Section 10–12
 ```
@@ -273,3 +275,11 @@ Erstelle einen QuantDeck Custom Indicator (.ts) und befolge dabei strikt alle Re
 When building an **ML-powered Custom Indicator** (`hasModel = true`), add these lines to `[Strict Output Requirements]`:
 - Declare `this.hasModel = true` and `this.modelSource = 'strategy:<strategy_id>'` (shared strategy `.pkl` + trainer) or `'indicator:<ind_id>'` (with companion `custom_indicators/trainers/train_<ind_id>.py` defining `train_indicator_model(...)`).
 - Load weights via `await this.engine.fetchModelWeights(modelSource, modelFile)`, run causal forward-only inference in JS, read `weights.feature_meta`, and include a deterministic Heuristic Fallback.
+
+---
+
+## 🎨 Canvas / `ISeriesPrimitive` Note (All Languages — `custom_indy.md` Section 5.2–5.4)
+When building any **Canvas overlay, label, zone, or HUD indicator** (`ISeriesPrimitive`), add these rules to `[Strict Output Requirements]`:
+- Always implement the **3-class Lightweight Charts v4 contract**: `Renderer` (`draw(target)` using `target.useMediaCoordinateSpace(...)`) → `PaneView` (`zOrder()` + `renderer()`) → `Primitive` (`attached(param)`, `detached()`, `paneViews()` returning `[]` when hidden/destroyed, `priceAxisViews()`, `timeAxisViews()`, `updateAllViews()`, and `requestUpdate()` invoking `this._requestUpdate()`).
+- **Never** put `renderer()` directly on the Primitive class, and **never** add a transparent `dummySeries` with `lineWidth: 0`.
+- Validate coordinates with `typeof x === 'number' && Number.isFinite(x)` (never falsy `!x`), and stagger Y offsets + distinct notation when rendering multiple degrees/layers.
