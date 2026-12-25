@@ -18,8 +18,8 @@ Create a QuantDeck Custom Python Strategy (.py) strictly following every rule in
 
 [Entry & Exit Logic]
 - <Describe BUY/SELL conditions, indicators, or paste Pine Script / rules here>
-- Execution Architecture: <Single-Order (1 trade at a time) OR Multi-Position (multi_position = True with on_bar + check_intrabar_basket for Grid / Pyramid / Split-TP / Conditional Partial Close)>
-- Multi-Order / Conditional Rules (if Multi-Position): <e.g., max orders, step distance, weighted-avg TP, LIFO pruning, basket equity TP/SL/Trail, close BUY/SELL/IDs conditions>
+- Execution Architecture: <Single-Order (1 trade at a time, supports optional Market / LIMIT / STOP pending via order_types + entry_prices + expire_bars) OR Multi-Position (multi_position = True with on_bar + check_intrabar_basket for Grid / Pyramid / Split-TP / OCO Pending Orders / Conditional Partial Close)>
+- Pending Orders / Multi-Order Rules (if used): <e.g., BUY_LIMIT/SELL_LIMIT/BUY_STOP/SELL_STOP trigger price, expire_bars, oco_group, cancel_pending_scope, native server-side modify_positions (Move SL to BE / Trailing SL), max orders, step distance, weighted-avg TP, LIFO pruning, basket equity TP/SL/Trail>
 - HTF Requirement (if any): <e.g., H1/H4 zero-lookahead resampling>
 - Reversal Mode (if Single-Order): <close_opposite True/False>
 
@@ -50,8 +50,8 @@ Create a QuantDeck Custom Python Strategy (.py) strictly following every rule in
 
 [ตรรกะการเข้า-ออกออเดอร์]
 - <อธิบายเงื่อนไข BUY/SELL, อินดิเคเตอร์, หรือวางโค้ด Pine Script ที่ต้องการแปลง>
-- โครงสร้างการเปิด-ปิดออเดอร์: <Single-Order (ทีละ 1 ไม้) หรือ Multi-Position (multi_position = True ใช้ on_bar + check_intrabar_basket สำหรับ Grid / Pyramid / แบ่ง TP / ปิดรายไม้ตามเงื่อนไข)>
-- เงื่อนไขหลายออเดอร์และการปิดตามเงื่อนไข (ถ้าใช้ Multi-Position): <เช่น จำนวนไม้สูงสุด, ระยะก้าว ATR, ปิดรวมเฉลี่ย BUY/SELL, ตัดไม้กำไรช่วยไม้ลึก (close_ids), หรือ Basket Equity TP/SL/Trail>
+- โครงสร้างการเปิด-ปิดออเดอร์: <Single-Order (ทีละ 1 ไม้ รองรับทั้ง Market และ Pending LIMIT/STOP ผ่าน order_types + entry_prices + expire_bars) หรือ Multi-Position (multi_position = True ใช้ on_bar + check_intrabar_basket สำหรับ Grid / Pyramid / แบ่ง TP / Pending OCO / ปิดรายไม้ตามเงื่อนไข)>
+- เงื่อนไข Pending Orders / หลายออเดอร์และการปิดตามเงื่อนไข (ถ้าใช้): <เช่น BUY_LIMIT/SELL_LIMIT/BUY_STOP/SELL_STOP ราคา trigger, expire_bars, oco_group, cancel_pending_scope, native modify_positions (ย้าย SL บังทุน/Trailing SL บนโบรกเกอร์จริง), จำนวนไม้สูงสุด, ระยะก้าว ATR, ปิดรวมเฉลี่ย BUY/SELL, ตัดไม้กำไรช่วยไม้ลึก (close_ids), หรือ Basket Equity TP/SL/Trail>
 - Multi-Timeframe (ถ้ามี): <เช่น H1/H4 แบบ Zero-Lookahead>
 - โหมดกลับหน้า (ถ้า Single-Order): <close_opposite True/False>
 

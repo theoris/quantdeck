@@ -26,9 +26,9 @@ Welcome to the official **QuantDeck Custom Strategy SDK & AI Prompting Reference
 3. **Lot Sizing Decision**:
    - *User did NOT specify lot sizing logic* ➔ **Always** set `custom_sizing = True` and include the standard `_calculate_lot(entry_price, sl_price)` helper (Section 3.3) so both `"Fixed Lot"` and `"% Risk per Trade"` modes in the QuantDeck UI work out-of-the-box.
    - *User explicitly asked for custom/martingale/volatility lot sizing, a strategy-level `max_lot` hard cap, or drawdown/circuit-breaker lot scaling* ➔ Set `custom_sizing = True`, implement their custom formula inside `sizes` (or `ord_spec["lot"]` in `on_bar`), **write a prominent warning comment inside the generated `.py` file**, AND **explicitly instruct the user to set UI Sizing Mode = `"Strategy"`** (because when UI Sizing Mode = `"Risk %"` with `sl > 0`, the engine overrides strategy lot output and ignores strategy-side `max_lot` caps).
-4. **Execution Mode Decision (Single-Order vs. Multi-Position / Grid / Basket)**:
-   - *Standard 1-trade-at-a-time strategies (no grid, no pyramiding, no partial/basket close, no dynamic equity scaling)* ➔ Keep `multi_position = False` (default) and emit `1` / `-1` signals cleanly from `generate_signals(df)` without tracking an internal `active_positions` list.
-   - *Multi-Order / Grid / DCA / Pyramiding / Split-TP / Hedge / Basket / Partial-Close / Dynamic Equity-Aware strategies (conditional exits by age/layer, basket profit, LIFO pruning, drawdown circuit breakers, or equity-curve compounding)* ➔ Set **`multi_position = True`**, return **`"execution_mode": "multi"`** from `generate_signals(df)`, and implement **`on_bar(self, bar_idx, state)`** (reading dynamic `state["equity"]` / `state["balance"]`) + optional **`check_intrabar_basket(self, state)`** per **Section 10**. Do NOT try to simulate concurrent orders, basket closes, or dynamic equity circuit breakers inside a single-position `generate_signals(df)` vector!
+4. **Execution Mode Decision (Single-Order vs. Multi-Position / Grid / Basket & Native Pending Orders)**:
+   - *Standard 1-trade-at-a-time strategies (no grid, no pyramiding, no partial/basket close, no dynamic equity scaling)* ➔ Keep `multi_position = False` (default) and emit `1` / `-1` signals cleanly from `generate_signals(df)` without tracking an internal `active_positions` list. To enter via **Pending Orders** in single-order mode, optionally return `"order_types"` (`"MARKET"` / `"LIMIT"` / `"STOP"`), `"entry_prices"` (`float` trigger price), and `"expire_bars"` (`int`, `0` = GTC) aligned to `df.index`.
+   - *Multi-Order / Grid / DCA / Pyramiding / Split-TP / Hedge / Basket / Partial-Close / Dynamic Equity-Aware / OCO Pending strategies (conditional exits by age/layer, basket profit, LIFO pruning, drawdown circuit breakers, equity-curve compounding, or `BUY_LIMIT`/`SELL_LIMIT`/`BUY_STOP`/`SELL_STOP` with `expire_bars`, `oco_group`, and `cancel_pending_*`)* ➔ Set **`multi_position = True`**, return **`"execution_mode": "multi"`** from `generate_signals(df)`, and implement **`on_bar(self, bar_idx, state)`** (reading dynamic `state["equity"]`, `state["balance"]`, and `state["pending_orders"]`) + optional **`check_intrabar_basket(self, state)`** per **Section 10** (and **Section 10.7** for Pending Orders). Do NOT try to simulate concurrent orders, basket closes, OCO pending orders, or dynamic equity circuit breakers inside a single-position `generate_signals(df)` vector!
    - *Legacy single-position `max_positions` cooldown note*: Section 7.3 only applies if you intentionally stay in single-signal mode (`multi_position = False`) and want bar spacing between sequential signal triggers; for true simultaneous orders, always use Section 10.
 5. **Opposite Signal Reversal & Optuna Efficiency**:
    - *Single-order Continuous Trend / Indicator-Reversal strategies (`multi_position = False`)* ➔ Include `{"key": "close_opposite", "label": "Close on Opposite Signal", "type": "bool", "default": True}` in `get_param_defs()`. QuantDeck's Backtester (`engine.py`), Optimizer (`optimizer.py`), Live Engine (`live_engine.py`), and External Bot Runner all read `self.params["close_opposite"]` identically **ONLY when `multi_position = False`** (if `multi_position = True` with custom `on_bar`, you **MUST** emit `close_scope` yourself — see Section 10.6).
@@ -1027,6 +1027,7 @@ Before presenting the generated `.py` file to the user, verify all 20 items:
 18. [ ] **HTF Derived-Series Hygiene (`diff` / `slope` Before `ffill`)**: Never compute `htf_ema[i] > htf_ema[i - 1]`, `.diff()`, or HTF crossovers on an already forward-filled LTF array (causes a step-function bug that only triggers on the first bar of each new HTF candle). Compute derived values on the resampled HTF DataFrame **before** `.shift(1).reindex(..., method="ffill")`.
 19. [ ] **ATR-Relative Proximity / Pullback Tolerance (No `%` Price Constants)**: For pullback touches, breakout buffers, or EMA proximity checks, **NEVER** use hardcoded percentage multipliers like `low <= ema * 1.001` (`0.1%` ≈ `11 pips` on EURUSD). Always expose an ATR-scaled tolerance (e.g., `pullback_atr_tol * atr`, default `0.2–0.3`).
 20. [ ] **Historical Preload Attribute (`warmup_days`)**: Whenever a strategy uses long HTF or rolling indicators (e.g., `H4 EMA(100–200)`, `D1 EMA(100–120)`, `252-day ATR Rank`), declare class attribute `warmup_days = "120"` (for H4) or `"420"` (for D1/252d rolling) so backtests and live runners preload sufficient history before the start date.
+21. [ ] **Pending Order & Native SL/TP Amend Parity (`BUY_LIMIT`, `SELL_LIMIT`, `BUY_STOP`, `SELL_STOP`, `modify_positions`)**: When emitting pending orders (Section 10.7), validate trigger prices strictly against current `ask`/`bid` (`BUY_LIMIT < ask`, `SELL_LIMIT > bid`, `BUY_STOP > ask`, `SELL_STOP < bid`), pass finite `sl`/`tp` relative to `trigger_price`, handle `expire_bars` & `oco_group` cleanly, and read `state["pending_orders"]` separately from filled `state["open_positions"]` (never count resting pending orders as open risk positions). When moving SL to Break-Even / Trailing SL / amending TP (Section 10.8), prefer **`modify_positions`** over virtual `close_ids` so stops live server-side on the broker (`LONG SL < bid`, `SHORT SL > ask`).
 
 ---
 
@@ -1071,6 +1072,7 @@ Return `None` to hold, or a `dict` combining any of these keys:
 | **Close One Direction Only** | `{"close_scope": "BUY", "exit_reason": "BUY BE+ATR TP"}` | Closes only `"BUY"` (`"SELL"`) legs while leaving opposite-side hedge legs open. |
 | **Selective / Partial Leg Close (LIFO / Profit Trim / Time-Stop)** | `{"close_ids": [str(newest["id"]), str(worst["id"])], "exit_reason": "LIFO Prune"}` | Closes ONLY matching `p["id"]` positions (e.g., LIFO pair pruning, closing partial TP winner leg while letting runner hold, or time-closing legs where `bar_time - p["entry_time"] >= max_hold_sec`). |
 | **Atomic Flip / Replace in Same Bar** | `{"close_scope": "BUY", "exit_reason": "Trend Flip", "orders": [{"side": "SELL", "lot": 0.02, "sl": sl_p, "tp": tp_p, "tag": "S1"}]}` | Executes closes FIRST, updates post-close equity, then opens the new orders in the same bar. |
+| **Native Server-Side Move SL/TP (BE / Trail)** | `{"modify_positions": [{"id": str(p["id"]), "sl": round(ep, digits), "tp": None}]}` | Validates `LONG SL < bid` / `SHORT SL > ask`, updates `p["sl"]`/`p["tp"]` in backtest (`sltp_modified_count`) and calls broker `amend_sltp()` live (`omitting` or passing `None` preserves existing level). |
 
 ### 10.4 Custom `"lot"` vs. UI `sizing_mode`, Bar Spacing & Live Restart Hygiene
 - **How `ord_spec["lot"]` is used (CRITICAL — Strategy vs. UI Override):**
@@ -1221,6 +1223,115 @@ When writing any `multi_position = True` strategy (`on_bar`), follow these exact
            return {"close_scope": "ALL", "exit_reason": f"Circuit Breaker DD {dd_pct:.1f}%"}
        return None  # Pause new entries until manually reset / cooled down
    ```
+
+### 10.7 Native Pending Orders (`BUY_LIMIT`, `SELL_LIMIT`, `BUY_STOP`, `SELL_STOP`), Expiry, OCO & Single-Order Pending Series
+
+QuantDeck's Backtest Engine (`engine.py`), Live Engine (`live_engine.py`), and External Bot Runner (`external_bot_runner.py`) natively support **Pending Limit & Stop Orders** in **both** `multi_position = True` (`on_bar`) and single-order (`generate_signals`) modes with realistic True Bid/Ask execution physics.
+
+#### A. True Bid/Ask Trigger & Gap-Fill Rules (Conservative Same-Bar Guard)
+| Order Type | Placement Validation (at Bar `i` Open) | Fill Condition (on Bar `i` OHLC) | Fill Price (Gap-Aware) |
+| :--- | :--- | :--- | :--- |
+| **`BUY_LIMIT`** | `trigger_price < ask_open - min_dist` | `ask_low <= trigger_price` | `min(ask_open, trigger_price)` |
+| **`SELL_LIMIT`** | `trigger_price > bid_open + min_dist` | `bid_high >= trigger_price` | `max(bid_open, trigger_price)` |
+| **`BUY_STOP`** | `trigger_price > ask_open + min_dist` | `ask_high >= trigger_price` | `max(ask_open, trigger_price)` *(adverse gap slippage)* |
+| **`SELL_STOP`** | `trigger_price < bid_open - min_dist` | `bid_low <= trigger_price` | `min(bid_open, trigger_price)` *(adverse gap slippage)* |
+
+> **Conservative Same-Bar SL-Only Guard:** If a pending order fills during bar `i`, the engine checks whether its `sl` is hit on that same bar (`bid_low <= sl` for `LONG`, `ask_high >= sl` for `SHORT`, tagged `"SL (Same-Bar)"`), and **never** grants optimistic same-bar TP windfalls without tick order certainty.
+
+#### B. Multi-Position / `on_bar` Pending Order Schema & Cancel Directives
+- **`state` separation:** `state["open_positions"]` / `state["open_count"]` / `state["floating_pnl"]` contain **filled positions only**; resting pending orders live in **`state["pending_orders"]`** and **`state["pending_count"]`** (with `id`, `side`, `order_type`, `full_side`, `trigger_price`, `lot_size`, `sl`, `tp`, `placed_time`, `oco_group`).
+- **Pending order dict keys** (inside `"orders"` or `"pending_orders"` list returned by `on_bar`):
+  - `"side"`: `"BUY_LIMIT"`, `"SELL_LIMIT"`, `"BUY_STOP"`, `"SELL_STOP"` (or `"side": "BUY"` + `"order_type": "LIMIT"` / `"STOP"`)
+  - `"price"` (or `"trigger_price"`): exact positive trigger price (`float`)
+  - `"lot"`, `"sl"`, `"tp"`: position lot (`float`) and stop/target relative to `price`
+  - `"expire_bars"`: optional integer bar lifetime (`0` = Good-Til-Cancelled)
+  - `"oco_group"`: optional string; filling one order automatically cancels all sibling orders sharing the same `oco_group`
+  - `"tag"`: short label (e.g., `"BRK_STP"`, `"RT_LMT"`)
+- **Cancel Directives** (processed **before** new orders on the same bar for atomic cancel-and-replace):
+  - `"cancel_pending_scope"`: `"ALL"`, `"BUY"`, `"SELL"`, `"LIMIT"`, `"STOP"`, `"BUY_LIMIT"`, `"SELL_LIMIT"`, `"BUY_STOP"`, or `"SELL_STOP"`
+  - `"cancel_pending_ids"`: list of pending order IDs (e.g., `[po["id"]]`)
+  - `"cancel_pending_oco"`: string matching `po["oco_group"]`
+- **Summary telemetry:** `summary` automatically reports `pending_placed_count`, `pending_filled_count`, `pending_expired_count`, `pending_cancelled_count`, and `pending_rejected_count`.
+- **Equity Step-Ladder Helper:** `BaseStrategy.step_ladder_max_lot(equity, step_usd=500.0, lot_step=0.01)` computes `$0–$500 -> 0.01`, `$501–$1,000 -> 0.02`, `$1,001–$1,500 -> 0.03`, etc. (Remember to set UI **Sizing Mode = `"Strategy"`** when capping lots dynamically!)
+
+#### C. Recipe: Breakout Stop OCO & Deep-Retest Limit (`on_bar`)
+```python
+# Cancel stale pending orders before placing a fresh OCO bracket around range [box_lo, box_hi]
+if state.get("open_count", 0) == 0 and valid_squeeze_box:
+    return {
+        "cancel_pending_scope": "ALL",
+        "pending_orders": [
+            {
+                "side": "BUY_STOP",
+                "price": round(box_hi + 0.15 * atr, digits),
+                "lot": lot,
+                "sl": round(box_hi - 1.5 * atr, digits),
+                "tp": round(box_hi + 3.0 * atr, digits),
+                "expire_bars": 12,
+                "oco_group": "BOX_OCO",
+                "tag": "B_STP",
+            },
+            {
+                "side": "SELL_STOP",
+                "price": round(box_lo - 0.15 * atr, digits),
+                "lot": lot,
+                "sl": round(box_lo + 1.5 * atr, digits),
+                "tp": round(box_lo - 3.0 * atr, digits),
+                "expire_bars": 12,
+                "oco_group": "BOX_OCO",
+                "tag": "S_STP",
+            },
+        ],
+    }
+
+# Or after an M5 breakout close upward, place a single Deep-Retest BUY_LIMIT at the broken edge:
+if bullish_breakout_close and state.get("open_count", 0) == 0:
+    trig = round(box_hi, digits)
+    return {
+        "cancel_pending_scope": "LIMIT",
+        "pending_orders": [{
+            "side": "BUY_LIMIT",
+            "price": trig,
+            "lot": lot,
+            "sl": round(trig - 1.2 * atr, digits),
+            "tp": round(trig + 3.0 * atr, digits),
+            "expire_bars": 12,
+            "tag": "RT_LMT",
+        }],
+    }
+```
+
+#### D. Single-Order Pending Series (`multi_position = False`)
+Simple single-trade strategies can keep `multi_position = False` and include three optional aligned `pd.Series` in the dict returned by `generate_signals(df)`:
+- `"order_types"`: `"MARKET"`, `"LIMIT"`, or `"STOP"` per bar
+- `"entry_prices"`: trigger price (`float`) on signal bars (`0.0` otherwise)
+- `"expire_bars"`: optional integer bar lifetime (`0` = GTC)
+
+### 10.8 Native Server-Side Move SL to Entry / Trailing SL (`modify_positions`)
+
+Instead of tracking a "virtual stop-loss" in Python and calling `close_ids` at bar close (which leaves positions unprotected if internet disconnects), return **`"modify_positions"`** from `on_bar()` or `check_intrabar_basket()` so QuantDeck updates the **real broker-side SL/TP** via `order_router.amend_sltp()` and mirrors exact intrabar fills in `engine.py`.
+
+- **Schema:** `"modify_positions": [{"id": str(p["id"]), "sl": new_sl_or_none, "tp": new_tp_or_none}]`
+- **Preserve Unchanged Level:** Passing `None` (or omitting `"sl"` / `"tp"`) leaves the existing stop or target untouched.
+- **Safety Validation:** QuantDeck enforces `LONG SL < bid`, `SHORT SL > ask`, and minimum stop-level distance against the current quote; invalid moves are silently rejected without corrupting existing orders.
+- **Summary Telemetry:** `summary["sltp_modified_count"]` counts every accepted modification in Backtest.
+- **Compact Break-Even / Trailing Recipe:**
+```python
+mods = []
+for pos in state.get("open_positions") or []:
+    is_buy = (pos.get("side") == "BUY" or pos.get("type") == "LONG")
+    ep = float(pos["entry_price"])
+    cur_sl = float(pos.get("sl") or 0.0)
+    mfe = (cur_high - ep) if is_buy else (ep - cur_low)
+    if mfe >= trig_r * sl_dist:
+        new_sl = round(ep + (lock_r * sl_dist if is_buy else -lock_r * sl_dist), digits)
+        if (is_buy and new_sl > cur_sl + 1e-6 and new_sl < cur_bid) or (
+            (not is_buy) and (cur_sl == 0.0 or new_sl < cur_sl - 1e-6) and new_sl > cur_ask
+        ):
+            mods.append({"id": str(pos["id"]), "sl": new_sl, "tp": None})
+if mods:
+    return {"modify_positions": mods}
+```
 
 ---
 

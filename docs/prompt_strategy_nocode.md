@@ -20,8 +20,8 @@ I do NOT know how to code. Please help me design and build a QuantDeck Custom Py
 1. First, analyze my idea and DO NOT generate code yet.
 2. Explain your proposed trading rules in simple, non-technical trader language (no programming jargon).
 3. Ask me 3–4 short, easy questions with Recommended options (A / B / C) so I can choose:
-   - Entry confirmation style (e.g., fast crossover vs. trend + pullback filter vs. multi-timeframe trend filter)
-   - Stop Loss & Take Profit style (e.g., ATR-based SL + 1:2 Risk/Reward TP, close on opposite signal, or Basket Equity % TP / Trailing / Hard Stop Loss)
+   - Entry confirmation style (e.g., fast crossover vs. trend + pullback filter vs. multi-timeframe trend filter vs. Pending Stop/Limit orders with expiry/OCO)
+   - Stop Loss & Take Profit style (e.g., ATR-based SL + 1:2 Risk/Reward TP, native server-side Move SL to BE / Trailing via modify_positions, close on opposite signal, or Basket Equity % TP / Trailing / Hard Stop Loss)
    - Position management & conditional closes (1 trade at a time vs. Multi-Order / Grid / Pyramiding / Split-TP, % risk vs. equity-scaled lot, partial pruning or close BUY/SELL/ALL rules)
    - What key settings I should adjust in Backtest / Optuna Optimizer without making optimization too slow
 4. Once I reply with my choices (or say "use recommended"), generate the complete, zero-lookahead .py file following all rules in custom_strategy.md — import directly via `from backend.strategies.base import BaseStrategy, coerce_bool` (never guess `base_strategy.py` or stub fallbacks), read UTC time from `df["time"]` (never `df.index.hour`), and read ticker via `self.symbol` (using Section 10 `multi_position = True` if multiple concurrent orders or conditional/partial closes are requested; if ML/RL model training is needed, follow Section 11 with `has_model = True`, output BOTH `<strategy_id>.py` and `trainers/train_<strategy_id>.py` with English `get_train_guide()` + parameter `"recommended"`/`"help"` explanations + timeframe duration tips, and clearly tell me which folder to put each file into).
@@ -43,8 +43,8 @@ I do NOT know how to code. Please help me design and build a QuantDeck Custom Py
 1. ให้วิเคราะห์ไอเดียของฉันก่อน และ **ยังไม่ต้องเขียนโค้ดทันที**
 2. สรุปกติกาการเทรดที่แนะนำเป็นภาษาเทรดเดอร์ที่เข้าใจง่าย (ไม่ต้องใช้ศัพท์เทคนิคโค้ด)
 3. ตั้งคำถามสั้นๆ 3–4 ข้อ พร้อม **ตัวเลือกแนะนำ (A / B / C)** ให้ฉันเลือกง่ายๆ ได้แก่:
-   - รูปแบบการยืนยันจุดเข้า (เช่น ตัดกันเร็วๆ, รอย่อตัวตามเทรนด์, หรือกรองด้วย Timeframe ใหญ่)
-   - การตั้ง Stop Loss / Take Profit (เช่น SL ตามความผันผวน ATR + TP 1:2, ปิดเมื่อมีสัญญาณกลับทิศ, หรือปิดรวบตะกร้า Basket % Equity / Trailing / Hard Cut-Loss)
+   - รูปแบบการยืนยันจุดเข้า (เช่น ตัดกันเร็วๆ, รอย่อตัวตามเทรนด์, กรองด้วย Timeframe ใหญ่, หรือตั้ง Pending Stop/Limit พร้อม expire_bars/OCO)
+   - การตั้ง Stop Loss / Take Profit (เช่น SL ตามความผันผวน ATR + TP 1:2, ย้าย SL บังทุน/Trailing บนโบรกจริงผ่าน modify_positions, ปิดเมื่อมีสัญญาณกลับทิศ, หรือปิดรวบตะกร้า Basket % Equity / Trailing / Hard Cut-Loss)
    - การคุมจำนวนออเดอร์และเงื่อนไขปิดเฉพาะบางไม้ (เปิดทีละ 1 ออเดอร์ vs หลายออเดอร์แบบ Grid / เติมไม้ / แบ่ง TP / ปิดแยกฝั่ง BUY-SELL หรือตัดไม้ลึก, คำนวณ Lot ตาม % ความเสี่ยง หรือปรับตาม Equity)
    - ค่าที่ควรเปิดให้ปรับจูนในหน้า Backtest / Optimizer โดยไม่ให้พารามิเตอร์รกเกินไป
 4. เมื่อฉันตอบเลือกตัวเลือกแล้ว (หรือบอกว่า "ใช้ตามที่แนะนำได้เลย") ให้สร้างไฟล์ .py ที่สมบูรณ์ ไม่มองอนาคต (Zero-Lookahead) โดย import ตรงด้วย `from backend.strategies.base import BaseStrategy, coerce_bool` (ห้ามเดา `base_strategy.py` หรือสร้างคลาสจำลอง), อ่านเวลา UTC จาก `df["time"]` (ห้ามใช้ `df.index.hour`), ใช้ `self.symbol`, ใช้ Section 10 (`multi_position = True`) หากมีการเปิด-ปิดหลายออเดอร์หรือปิดตามเงื่อนไข, หากต้องเทรนโมเดล ML/RL ให้ใช้ Section 11 (`has_model = True`, สร้างทั้ง `<strategy_id>.py` และ `trainers/train_<strategy_id>.py` พร้อม `get_train_guide()` + `"recommended"`/`"help"` และคำแนะนำระยะเวลาข้อมูลเป็นภาษาอังกฤษ รวมทั้งบอกโฟลเดอร์ที่ต้องนำแต่ละไฟล์ไปวางอย่างชัดเจน) และรองรับ Live Bot และ News Guard ตามกฎทั้งหมดใน custom_strategy.md ทันที
