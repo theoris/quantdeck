@@ -1,4 +1,4 @@
-# QuantDeck v2.4.50 — Institutional Charting & Multi-Broker Trading Workstation
+# QuantDeck v2.5.0 — Institutional Charting & Multi-Broker Trading Workstation
 
 > **One desktop workstation for charting, backtesting, and automated execution.** Covers Forex, Gold, Crypto, Indices, US Equities, and Thai SET/TFEX.
 > Connect **MT5, cTrader, and SimpleFX** simultaneously. Draw with 70+ institutional tools, run visual backtests with Optuna optimization, operate 24/7 live bots, and manage your portfolio from a centralized Execution Toolbox.
@@ -23,6 +23,26 @@
 
 <!-- Workstation Preview Screenshot / Demo GIF -->
 <!-- ![QuantDeck Multi-Broker Workstation](https://raw.githubusercontent.com/theoris/quantdeck/main/docs/assets/quantdeck_preview.png) -->
+
+---
+
+## ✨ What's New in v2.5.0
+
+- **SET & TFEX Order Execution Pro (`settrade_client.py` + `models.py` + `router.py` + `orders-panel.ts`):**
+  - Added full native Thai order types (`Limit`, `ATO`, `ATC`, `MP-MKT`, `MP-MTL`), validity types (`Day`, `Date`/`GTD`, `Cancel`/`GTC`, `FOK`, `IOC`), `valid_till_date`, `iceberg_vol`, and trustee types (`Local` / `NVDR` / `Foreign`).
+  - Added in-place pending order modification (`POST /api/execution/modify-pending` via Settrade `change_order()`) with an **`✎ Price/Qty`** amend modal for `SET_ORD_*` orders without losing queue priority, plus real-time MQTT order status push (`subscribe_equity_order` / `subscribe_derivatives_order` → `set_order_update`).
+- **Pre-Trade Cost Calculator & 5L/10L Interactive Bid/Offer DOM Ladder (`set_quick_service.py` + `set_source.py` + `quick-trade-hud.ts`):**
+  - Enabled native `SET` execution mode in `QuickTradeHUD` with live notional/Margin Required, Commission + VAT 7%, Remaining EE, insufficient-funds warning, and clickable **Max Qty** / **Risk Qty** sizing chips (`GET /api/set/order-estimate`).
+  - Added an interactive 5-Level / 10-Level Bid/Offer Orderbook ladder (`GET /api/set/orderbook`, MQTT + REST fallback) with click-to-fill limit/trigger pricing.
+- **Hybrid Server-Side Stop Guard for TFEX DR (`settrade_client.py` + `router.py` + `quick-trade-hud.ts` + `orders-panel.ts`):**
+  - Added an optional **`🛡️ Srv Stop`** guard that places a broker-side Settrade Stop Order (`position="Close"`, `MP-MTL`) paired with QuantDeck Virtual SL, automatically replacing it on SL amendments and cancelling it on position close, with a **`🛡️ Srv`** badge in Toolbox.
+- **T-Shape Option Chain & Unlimited Saved Strategy Presets (`options_analytics.py` + `options-lab-panel.ts`):**
+  - Added a full **`⛓ Chain`** tab displaying Call | Strike | Put with live MQTT BBO (plus theoretical offline fallback) and unlimited saved strategy presets persisted in `user_data/options_lab_presets.json` (`GET/POST/DELETE /api/options/presets`).
+- **AI SET Portfolio Health & Cross-Asset Hedge Advisor (`set_portfolio_advisor.py` + `ai-panel.ts`):**
+  - Added the **`🏥 SET Health`** tab (`GET/POST /api/set/portfolio-health`) computing a 0–100 Health Score & Grade, Sector HHI Concentration, Weighted 90D Beta, Beta-Weighted Exposure, S50 Futures / Put / SSF hedge sizing, and a 1-click AI Copilot risk review prompt.
+- **Daily SET Corporate Actions (XD/XR/XM), Bilingual News (TH/EN), SETESG & Top 10 Shareholders (`set_source.py` + `data-window.ts` + `main.ts` + `compare-modal.ts`):**
+  - Integrated automated daily/weekly database sync (`symbols_master.db`) plus on-demand intraday **`🔄 Live`** refresh (`GET /api/set/corporate-actions?symbol=...&live=...`), **`📍 Plot XD on Chart`** markers, **`ESG: SETESG`** badges, Top 10 Shareholders table, and TH/EN **`📰 SET News`** switcher in Data Window.
+  - Added Thai/English smart symbol search (`Fullname`, `Thainame`, `sector_shortname`) and a 16-metric side-by-side SETVIZ fundamental comparison table with **`SET_QUICK_PICKS`** (`GET /api/set/compare-fundamentals`).
 
 ---
 
@@ -139,8 +159,8 @@
 ### 🔐 Cryptographic Verification (SHA-256)
 
 ```text
-07933E74736139B11CFFE5378947DE27144C3D6C84A5266415EA35D8273836A8  QuantDeck_Standalone_Release.zip
-28619429DDC47C4925C079A605A16B4C69B5CA1DBEA6D1EBF0B7ED012619EFCC  QuantDeck_Standalone_Setup.exe
+687BDD15B0CCB2558D6AD095ECFE35F75AFBECCF14709C2A1D6D7B4F0A8DAC7D  QuantDeck_Standalone_Release.zip
+A98CF8E4404D679D4ADB8C0410362B660728C5EC00545CD72F8DBE9535B73243  QuantDeck_Standalone_Setup.exe
 ```
 
 To verify the file integrity in Windows PowerShell:
