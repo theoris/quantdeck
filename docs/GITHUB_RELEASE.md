@@ -1,4 +1,4 @@
-# QuantDeck v2.5.0 — Institutional Charting & Multi-Broker Trading Workstation
+# QuantDeck v2.5.1 — Institutional Charting & Multi-Broker Trading Workstation
 
 > **One desktop workstation for charting, backtesting, and automated execution.** Covers Forex, Gold, Crypto, Indices, US Equities, and Thai SET/TFEX.
 > Connect **MT5, cTrader, and SimpleFX** simultaneously. Draw with 70+ institutional tools, run visual backtests with Optuna optimization, operate 24/7 live bots, and manage your portfolio from a centralized Execution Toolbox.
@@ -23,6 +23,20 @@
 
 <!-- Workstation Preview Screenshot / Demo GIF -->
 <!-- ![QuantDeck Multi-Broker Workstation](https://raw.githubusercontent.com/theoris/quantdeck/main/docs/assets/quantdeck_preview.png) -->
+
+---
+
+## ✨ What's New in v2.5.1
+
+- **Native Continuous TFEX Futures Charts & Auto-Roll Routing (`S50_CONT`/`S501!`, `GO_CONT`/`GO1!`, `USD_CONT`/`USD1!`):**
+  - Added TradingView-style virtual continuous futures directly inside `Source: SET` (`set_source.py`) with automatic quarterly (`H/M/U/Z`) front-month resolution (3-day rollover buffer from `symbols_master.db` + calendar fallback).
+  - Implemented additive **basis-offset back-adjustment stitching** combining historical 4-tick archives / `stock_data.db` with live Settrade front-month bars, seamless live MQTT quote & 10-level DOM proxying, and automatic execution routing to the active contract in both Paper and Live modes (`settrade_client.py`, `set_quick_service.py`).
+  - Added a dual-theme **`🔄 S50_CONT → S50H27`** routing badge in `QuickTradeHUD` localized across all 9 UI languages (`trade.set_cont_route_hint`).
+- **Authentic Thai SET & TFEX Backtest Engine & Strategy Panel UI (`engine.py` + `optimizer.py` + `main.py` + `strategy-panel.ts`):**
+  - Added official SET tick ladder (`get_thai_tick_size()`), true TFEX THB multipliers (`S50=200`, `GO=300`, `GF10=10`, `USD=1,000`), proportional round-trip `commission_pct`, flat `commission_per_lot`, and `long_only` execution flags across both Backtest and Optuna Optimizer.
+  - Exposed `Commission % (RT)`, `Commission / Lot (RT)`, `Direction Mode (Long-Only)`, and 1-click **`SET Stock`** / **`TFEX S50`** / **`FX/Gold Default`** presets inside `Execution & Margin Guards` with full Dark/Light theme contrast and 9-language translations.
+- **Exact-Match Subfolder Tick Resolution Fix (`tick_loader.py`):**
+  - Prioritized exact folder matches across nested subfolders (e.g. `F:/Backtest/SET/USD_D1`) before top-level prefix matches (e.g. `USDCAD`).
 
 ---
 
@@ -159,8 +173,8 @@
 ### 🔐 Cryptographic Verification (SHA-256)
 
 ```text
-687BDD15B0CCB2558D6AD095ECFE35F75AFBECCF14709C2A1D6D7B4F0A8DAC7D  QuantDeck_Standalone_Release.zip
-A98CF8E4404D679D4ADB8C0410362B660728C5EC00545CD72F8DBE9535B73243  QuantDeck_Standalone_Setup.exe
+69A6225E48D5B53E67F2EBC3006604411C72B0C850325D7BF50FECA277CF285C  QuantDeck_Standalone_Release.zip
+38B5B8608BF929C36307A33C81D20C344152F10B6A132DC3FF586CDCC2ABA2C2  QuantDeck_Standalone_Setup.exe
 ```
 
 To verify the file integrity in Windows PowerShell:
