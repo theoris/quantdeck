@@ -1,4 +1,4 @@
-# QuantDeck v2.5.8 — Institutional Charting & Multi-Broker Trading Workstation
+# QuantDeck v2.5.9 — Institutional Charting & Multi-Broker Trading Workstation
 
 > **One desktop workstation for charting, backtesting, and automated execution.** Covers Forex, Gold, Crypto, Indices, US Equities, and Thai SET/TFEX.
 > Connect **MT5, cTrader, and SimpleFX** simultaneously. Draw with 70+ institutional tools, run visual backtests with Optuna optimization, operate 24/7 live bots, and manage your portfolio from a centralized Execution Toolbox.
@@ -23,6 +23,25 @@
 
 <!-- Workstation Preview Screenshot / Demo GIF -->
 <!-- ![QuantDeck Multi-Broker Workstation](https://raw.githubusercontent.com/theoris/quantdeck/main/docs/assets/quantdeck_preview.png) -->
+
+---
+
+## ✨ What's New in v2.5.9
+
+- **Built-In `SMC Pro` Indicator (Consolidated & Upgraded):**
+  - Replaced legacy custom SMC indicator scripts with a single, high-performance built-in **`SMC Pro`** indicator integrated directly into QuantDeck (`manager.ts`, `indicator-modal.ts`), including automatic migration for legacy SMC templates.
+- **`Think` Synergy Analysis (`Right Sidebar → Think`):**
+  - Added a non-destructive 1×3 multi-timeframe layout & template setup (`think_synergy`) paired with a **6-pillar probability engine** synthesizing SMC, RSI, TPO, Footprint, Volume Profile, and trend structure into actionable directional probabilities and conditional What-If price triggers.
+- **`SET Play` & `Yahoo Play` 6-Zone Pop-out Workstations (`Right Sidebar → SET Play / Yahoo Play`):**
+  - **Zone 1 (Scanner):** Daily Setups & 2-stage Intraday ORB scanning (Thai SET local DB + Morning/Afternoon ORB; US NDX 100 / S&P 500 / Full Nasdaq SymDir 600).
+  - **Zone 2 (Catalyst & Filings):** SET News, Fundamentals, 4-Group Market Flow, and XD/XR/T1–T3 alerts; US Yahoo Finance RSS & SEC EDGAR 8-K filings with `MOVING ≥ 3%` / `NO NEWS` / `CRITICAL` badges.
+  - **Zone 3 (Entry Timer & Exit Planner):** Closed-Bar Entry confirmation with automatic legal tick snapping (SET 8-tier Spread Table / US `$0.01`) and `OR-Mid` / `OR-Low` / `ATR×` / `%` / `Custom` stops with `1R–3R` targets.
+  - **Zone 4 (Time Machine):** Deterministic 10,000-replay 60-day bootstrap simulator, real 60-day same-rule history, and SVG P05–P95 Fan Chart.
+  - **Zone 5 (4-Limit Budget Sizer & Risk Gatekeeper):** Automatic `max_loss` / `position_cap` / `cash_buffer` / Board Lot sizing (`SET 100` / `US 1`) and 8-rule `PASS` / `BLOCK` safety verification.
+  - **Zone 6 (Action Bar):** 1-click **Open Chart + Plot Plan**, **3-in-1 Plan Alerts** wired to `AlertManager`, **Paper Trade Log** (`TP`/`SL` daily quota tracking), and **Copy Ticket**.
+- **Interactive 9-Language Beginner Guide inside `SET Play` & `Yahoo Play`:**
+  - Added a 2-pane interactive Guide modal (`📘 Guide` header button + per-zone `?` shortcuts) with 7 chapters, worked THB/USD numerical examples, a 15-term plain-language glossary, an in-modal 9-language selector (including RTL support for Arabic), and ultra-detailed Thai & English guides.
+  - Fixed pop-out initial language restore (`quantdeck_lang`) and enforced full Dark / `body.light-theme` contrast across all new components.
 
 ---
 
@@ -173,8 +192,8 @@
 ### 🔐 Cryptographic Verification (SHA-256)
 
 ```text
-78A1425FB10AEA8FD758A7DEDCBE82D3AB8E2349EF87B5E735560D9A51EAE6CF  QuantDeck_Standalone_Release.zip
-CD4CB1D0104649DD655A639BC82489B0009309E78FFB46012B823C9D68DA4F96  QuantDeck_Standalone_Setup.exe
+E3750AB4893DE3EF081D7AD44D22EB0CF4CCE06877CC03EDE922AD34C0C5F08D  QuantDeck_Standalone_Release.zip
+F62A37C90140562639D9A076D6143959E27D8AB9ABC0E21858F2C62DBD3A63BD  QuantDeck_Standalone_Setup.exe
 ```
 
 To verify the file integrity in Windows PowerShell:
