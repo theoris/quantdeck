@@ -1,4 +1,4 @@
-# QuantDeck v2.5.10 — Institutional Charting & Multi-Broker Trading Workstation
+# QuantDeck v2.5.11 — Institutional Charting & Multi-Broker Trading Workstation
 
 > **One desktop workstation for charting, backtesting, and automated execution.** Covers Forex, Gold, Crypto, Indices, US Equities, and Thai SET/TFEX.
 > Connect **MT5, cTrader, and SimpleFX** simultaneously. Draw with 70+ institutional tools, run visual backtests with Optuna optimization, operate 24/7 live bots, and manage your portfolio from a centralized Execution Toolbox.
@@ -23,6 +23,17 @@
 
 <!-- Workstation Preview Screenshot / Demo GIF -->
 <!-- ![QuantDeck Multi-Broker Workstation](https://raw.githubusercontent.com/theoris/quantdeck/main/docs/assets/quantdeck_preview.png) -->
+
+---
+
+## ✨ What's New in v2.5.11
+
+- **cTrader Socket Reconnect Resilience & Race-Condition Fix (`ctrader_source.py`, `ctrader_client.py`, `ctrader_protocol.py`):**
+  - Eliminated `reconfigure()` / `connect()` lock contention and race condition where concurrent reconnect callers killed an in-flight or freshly authorized cTrader socket during temporary network congestion.
+  - Added a single-flight `CTraderClient.start()` guard and already-authorized fast-path, increased connect/auth timeout (`4.5s → 8.5s`) and reconnect grace period (`12s → 18s`), and enabled `TCP_NODELAY` + TCP Keepalive (with Windows `SIO_KEEPALIVE_VALS` 15s idle / 3s interval) on `IsolatedTcpProtocol`.
+- **Non-Blocking DNS Recovery (`dns_resilience.py`):**
+  - Bounded Windows OS DNS lookup timeout (`1.8s` in a daemon worker pool) so ISP IPv6 DNS timeouts fall back to Direct UDP DNS (`1.1.1.1` / `8.8.8.8`) immediately instead of stalling for ~15 seconds.
+  - Added live-session **stale-while-revalidate** caching so broker reconnects during heavy network load resolve with near-zero DNS blocking.
 
 ---
 
@@ -203,8 +214,8 @@
 ### 🔐 Cryptographic Verification (SHA-256)
 
 ```text
-BEA9F46F7A27ACE80DF0A4E7921B901109B990A91A0BFDCB30DFBC3D02E54060  QuantDeck_Standalone_Release.zip
-85791CFC91C2A237EFF49FB71B41237357541DE21DAB5A6E3D31C11EE7DFF153  QuantDeck_Standalone_Setup.exe
+0157E44AF1DE957BD5F50385530CF08874E27CA1F431147C28A9AE6C2C0C0301  QuantDeck_Standalone_Release.zip
+2DB1AEE1E5A964977BD1BC4E75D7C4C81E4473BEEDE0253CA2D9AC6237A92B4F  QuantDeck_Standalone_Setup.exe
 ```
 
 To verify the file integrity in Windows PowerShell:
