@@ -69,6 +69,7 @@ Create a QuantDeck Custom Indicator (.ts) strictly following every rule in the a
 - ❌ **NEVER emit timestamps earlier than `bars[0].time` or raw foreign HTF timestamps (`htfBar.time`) into main-chart `series.setData(...)`**. Pre-history timestamps shift the main `TimeScale` relative to sub-panes (e.g., RSI/MACD) and misalign bars. QuantDeck's built-in **X-Axis Timeline Sandbox Guard** drops `< bars[0].time` and snaps off-grid historical timestamps automatically, and every custom indicator must still skip out-of-range bars and snap HTF points onto existing `bars[k].time` timestamps cleanly at the source (Section 6).
 - ❌ **NEVER forget to reset `this.isDestroyed = false` inside `render()`**. When the user switches the Price Scale between Left and Right, QuantDeck calls `destroy(engine)` followed by `render(engine)` on the same indicator instance.
 - ❌ **NEVER put `renderer()` directly on an `ISeriesPrimitive` class, omit `paneViews()` / `attached(param)`, or create a fake `dummySeries` with `lineWidth: 0`**. Lightweight Charts v4 ONLY calls `primitive.paneViews()` → `paneView.renderer().draw(target)` and passes `{ chart, series, requestUpdate }` into `attached(param)`. Missing `paneViews()` causes a silent blank canvas with zero console errors, and `lineWidth: 0` is an invalid Lightweight Charts `LineWidth` (only `1 | 2 | 3 | 4` are valid).
+- ❌ **NEVER anchor wide right-side level/price pills (`ENTRY`, `SL`, `TP1`, `TP2`, `BSL`, `SSL`, `EQ`, `VWAP`) with `align: 'right'` near `lastBarX`**. Right-aligned pills expand **leftward** over the newest live candlesticks! Always use the **Right-Margin Label Rail** pattern in Section 5.5 (`align: 'left'` strictly right of `lastBarX` with auto-compaction, vertical anti-collision, and dog-leg connectors).
 
 ### 0.3 Architectural Conflict & Escalation Protocol (When Requirements Violate Platform Limits)
 
@@ -651,6 +652,162 @@ class MyCanvasPrimitive {
     } catch (_e) {}
   }
   ```
+
+### 5.5 Right-Margin Label Rail & Vertical Anti-Collision (Zero Overlap on New Bars)
+
+When an indicator plots horizontal lines and price pills near the latest candle (e.g., `ENTRY`, `SL`, `TP1`, `TP2`, `BSL`, `SSL`, `EQ`, `VWAP`), **never** draw them right-aligned (`align: 'right'`) at `lastBarX + offset`. Long labels expand **leftward** directly over newly forming candlesticks and stack on top of each other when prices are close.
+
+Follow these **5 rules** (the exact standard used by QuantDeck's built-in `SMC Pro`):
+
+1. **Exact Bar-Spacing Boundaries**:
+   - Measure `barStepPx` from the last two bars (clamped to `[4, 24]`, fallback `8`).
+   - Stop active OB/FVG zone rectangles cleanly at `zoneRightX = Math.min(width - 8, lastBarX + Math.max(6, Math.round(barStepPx * 0.65)))` so boxes never bleed into the label gutter.
+   - Start the label rail strictly right of the newest bar's wick/body: `railStartX = lastBarX + Math.round(barStepPx * 0.5) + labelGapPx`.
+   - Terminate horizontal lines cleanly right before the rail: `lineEndX = Math.max(zoneRightX, Math.min(width - 8, railStartX - 4))`.
+2. **Left-Anchored Rightward Growth (`align: 'left'`)**:
+   - Anchor right-side pills at `x = railStartX` with `align: 'left'` so text always grows **rightward** into open whitespace (`rightOffset: 14–16`), never leftward over new candles.
+3. **Smart Auto-Compaction When Horizontal Space Is Tight**:
+   - Compute `availRight = width - 4 - railStartX`, plus `fullW` (full label) and `shortW` (short label such as `'ENT'`, `'SL'`, `'TP1'`, `'EQ'`).
+   - If `fullW <= availRight` → draw `text` left-aligned at `railStartX`.
+   - Else if `shortW <= availRight` → draw `shortText` left-aligned at `railStartX` (still 100% right of the last bar).
+   - Else (user scrolled the last bar flush against the price axis) → fall back to `shortText` at `width - 4` (`align: 'right'`, `alpha = 0.85`) so only a tiny edge badge appears instead of covering candles.
+4. **1D Vertical Anti-Collision + Dog-Leg Connectors + Banner Safe Bounds**:
+   - Collect all right-side pills into a single array `{ rawY, y, lineEndX, text, shortText, color, borderColor, priority }`.
+   - Sort ascending by `rawY` (tie-break by `priority` descending: trade levels `3` > liquidity `2` > equilibrium `1`).
+   - Reserve safe vertical bounds (`minY` below any top-right Status Banner; `maxY` above any bottom-right Status Banner).
+   - Run a forward pass ensuring `item[i].y >= item[i - 1].y + 16` (`14px` pill + `2px` gap) and a backward pass clamping back inside `[minY, maxY]`.
+   - Whenever `Math.abs(y - rawY) > 1.5` and `pillLeftX > lineEndX`, draw a crisp `1px` dog-leg connector `(lineEndX, rawY) → (bendX, y) → (pillLeftX - 1, y)` at `0.6` alpha so traders can trace every shifted label back to its exact price line.
+5. **Recommended User Settings & Narrow-Zone Guard**:
+   - Expose `labelPlacement` (`'right-rail'` default | `'right-edge'`), `labelGapPx` (`14`, range `4–80`), and `labelCompact` (`Show: 1` | `Hide: 0`) when your indicator displays 3+ right-side pills.
+   - Skip interior zone labels (OB/FVG) whenever `x2 - x1 <= pillWidth + 12` so freshly formed narrow boxes near `lastBarX` stay clean.
+   - If your indicator also draws a secondary right-side block (e.g., `VWAP/H/L/POC/ADR`), start it at `Math.max(lastBarX + 8, maxRightPillEndX + 6)` so the two label columns never collide.
+
+**Copy-Pasteable Pure ES2020 Helper (Zero TS Annotations, Zero Complex Ternaries):**
+
+```js
+function renderRightMarginLabels(ctx, width, height, lastBarX, railStartX, items, opts) {
+  if (!Array.isArray(items) || items.length === 0) return railStartX;
+  const o = opts || {};
+  const placement = String(o.labelPlacement || 'right-rail');
+  const minY = typeof o.minY === 'number' ? o.minY : 10;
+  const maxY = typeof o.maxY === 'number' ? o.maxY : height - 10;
+  const minSpacing = typeof o.minSpacing === 'number' ? o.minSpacing : 16;
+  const badgeBg = o.badgeBg || 'rgba(15, 23, 42, 0.90)';
+  const font = o.font || 'bold 9px -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif';
+
+  // 1. Sort & 1D vertical anti-collision (forward push + backward clamp)
+  items.sort(function(a, b) {
+    if (a.rawY !== b.rawY) return a.rawY - b.rawY;
+    return (b.priority || 0) - (a.priority || 0);
+  });
+  for (let i = 0; i < items.length; i++) {
+    if (i === 0) items[i].y = Math.max(minY, items[i].rawY);
+    else items[i].y = Math.max(items[i].rawY, items[i - 1].y + minSpacing);
+  }
+  if (maxY >= minY) {
+    for (let i = items.length - 1; i >= 0; i--) {
+      if (i === items.length - 1) items[i].y = Math.min(maxY, items[i].y);
+      else items[i].y = Math.min(items[i].y, items[i + 1].y - minSpacing);
+      items[i].y = Math.max(minY, items[i].y);
+    }
+  }
+
+  // 2. Horizontal placement + auto-compaction + dog-leg connector
+  let maxEndX = railStartX;
+  const availRight = width - 4 - railStartX;
+  ctx.save();
+  ctx.font = font;
+  for (let i = 0; i < items.length; i++) {
+    const it = items[i];
+    const fullW = ctx.measureText(it.text).width + 10;
+    const shortTxt = it.shortText || it.text;
+    const shortW = ctx.measureText(shortTxt).width + 10;
+
+    let drawText = it.text;
+    let pillX = railStartX;
+    let align = 'left';
+    let alpha = 1;
+    let pillLeftX = railStartX;
+    let pillRightX = railStartX + fullW;
+
+    if (placement === 'right-edge') {
+      const maxRightX = width - 6;
+      if (maxRightX - fullW > lastBarX + 8) {
+        drawText = it.text;
+        pillLeftX = maxRightX - fullW;
+      } else {
+        drawText = shortTxt;
+        pillLeftX = maxRightX - shortW;
+        alpha = 0.88;
+      }
+      pillX = maxRightX;
+      align = 'right';
+      pillRightX = maxRightX;
+    } else if (fullW <= availRight) {
+      drawText = it.text;
+      pillX = railStartX;
+      align = 'left';
+      pillLeftX = railStartX;
+      pillRightX = railStartX + fullW;
+    } else if (shortW <= availRight) {
+      drawText = shortTxt;
+      pillX = railStartX;
+      align = 'left';
+      pillLeftX = railStartX;
+      pillRightX = railStartX + shortW;
+    } else {
+      drawText = shortTxt;
+      pillX = width - 4;
+      align = 'right';
+      alpha = 0.85;
+      pillLeftX = pillX - shortW;
+      pillRightX = pillX;
+    }
+
+    if (placement === 'right-edge' && pillLeftX - 3 > it.lineEndX + 2 && Math.abs(it.y - it.rawY) <= 1.5) {
+      ctx.save();
+      ctx.globalAlpha = 0.45;
+      ctx.strokeStyle = it.borderColor || it.color;
+      ctx.lineWidth = 1;
+      ctx.setLineDash([2, 3]);
+      ctx.beginPath();
+      ctx.moveTo(it.lineEndX, it.rawY);
+      ctx.lineTo(pillLeftX - 3, it.rawY);
+      ctx.stroke();
+      ctx.restore();
+    } else if (pillLeftX > it.lineEndX && Math.abs(it.y - it.rawY) > 1.5) {
+      const bendX = Math.min(pillLeftX - 2, it.lineEndX + 4);
+      ctx.save();
+      ctx.globalAlpha = 0.6;
+      ctx.strokeStyle = it.borderColor || it.color;
+      ctx.lineWidth = 1;
+      ctx.setLineDash([]);
+      ctx.beginPath();
+      ctx.moveTo(it.lineEndX, it.rawY);
+      ctx.lineTo(bendX, it.y);
+      ctx.lineTo(pillLeftX - 1, it.y);
+      ctx.stroke();
+      ctx.restore();
+    }
+
+    MathUtils.drawPillBadge(ctx, drawText, pillX, it.y, {
+      align: align,
+      fontSize: 9,
+      paddingX: 5,
+      paddingY: 2.5,
+      borderRadius: 3,
+      bgColor: badgeBg,
+      textColor: it.color,
+      borderColor: it.borderColor || it.color,
+      alpha: alpha,
+    });
+    if (pillRightX > maxEndX) maxEndX = pillRightX;
+  }
+  ctx.restore();
+  return maxEndX;
+}
+```
+*(Note: When passing `alpha` to `MathUtils.drawPillBadge()`, add `ctx.save(); if (typeof opts.alpha === 'number' && opts.alpha < 1) ctx.globalAlpha = opts.alpha; ... ctx.restore();` inside `drawPillBadge()`.)*
 
 ---
 
@@ -1591,7 +1748,7 @@ export default EmaBandsCustomIndicator;
 
 ## ✅ Section 10: Pre-Output Verification Checklist for AI Assistants
 
-Before returning the `.ts` indicator file to the user, verify all 12 items:
+Before returning the `.ts` indicator file to the user, verify all 14 items:
 1. [ ] **Zero Runtime Imports**: No `import { ... } from 'lightweight-charts'` or relative imports.
 2. [ ] **Pure ES2020 Syntax (No TypeScript Generics, Type Annotations, or Complex Ternary Colons)**: Zero `<T>`, `Array<...>`, `Record<...>`, `Map<...>`, `interface`, `public`/`private`, or `: type` annotations — prefer `if / else` over complex `? :` ternaries so the file is 100% safe for both native `Blob URL` execution and the regex fallback transpiler.
 3. [ ] **Metadata String Literals & Dual Export**: Declares `this.name`, `this.pane` (`'main'` or `'sub'`), and `this.description` as plain quoted string literals (not template backticks) in the first 64 KB, and exports the class as both named (`export class ...`) and `default` (`export default ...`).
@@ -1605,6 +1762,7 @@ Before returning the `.ts` indicator file to the user, verify all 12 items:
 11. [ ] **Valid `paramDefs` Types**: Uses only supported `IndicatorParamDef` types (`'number'`, `'color'`, `'select'`, `'text'`, `'boolean'`), preferring `'select'` (`Show: 1` / `Hide: 0`) for On/Off dropdowns.
 12. [ ] **Zero-Lag Intrabar Sync & Whitespace Safety**: If rendering real-time Canvas HUD / live price levels, syncs the forming bar from `engine.allBars` / `series.data()` inside `draw()` (skipping trailing future whitespace `{ time }` points) rather than relying solely on a static copy of `_rawBars`.
 13. [ ] **ML-Powered Indicator Contract (If `hasModel = true`)**: Declares `this.hasModel = true` and `this.modelSource = 'strategy:<id>'` (shared strategy room) or `'indicator:<id>'` as plain literals, loads portable weights via `await this.engine.fetchModelWeights(...)` / `fetchModelList(...)` (never raw external `fetch`), runs **causal forward-only inference** in JS (zero lookahead), reads `weights.feature_meta` for training parity, provides a crash-free **Heuristic Fallback** when no `.pkl` exists, and outputs a companion `custom_indicators/trainers/train_<id>.py` whenever `modelSource` is `'indicator:<id>'`.
+14. [ ] **Right-Margin Label Rail & Anti-Collision (Section 5.5)**: If drawing right-side level/price pills near the latest candle (`ENTRY`, `SL`, `TP`, `BSL`, `SSL`, `EQ`, `VWAP`), anchors them strictly to the right of `lastBarX` (`align: 'left'` growing rightward into empty whitespace — never right-aligned over new bars), stops active OB/FVG rectangles at `zoneRightX`, runs 1D vertical anti-collision (`>= 16px`) avoiding any corner Status Banner with dog-leg connectors, guards narrow interior zone labels, and auto-compacts to short tags when horizontal right whitespace is tight.
 
 ---
 

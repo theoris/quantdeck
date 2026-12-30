@@ -23,7 +23,7 @@ I do NOT know how to code. Please help me design and build a QuantDeck Custom In
    - Visual style (lines, colored zones/boxes, buy/sell arrows, or a summary HUD panel)
    - Sensitivity / signal frequency (fast scalping vs. smooth swing trend)
    - What settings I should be able to adjust later
-4. Once I reply with my choices (or say "use recommended"), generate the complete, crash-free .ts file following all technical rules in custom_indy.md (if ML/HMM weights are used, apply Section 12 with `this.hasModel = true`, `this.modelSource`, `this.engine.fetchModelWeights()`, a Heuristic Fallback, and a companion `custom_indicators/trainers/train_<id>.py` if not sharing a strategy room).
+4. Once I reply with my choices (or say "use recommended"), generate the complete, crash-free .ts file following all technical rules in custom_indy.md (keep any price/level labels cleanly to the right of the latest candle without covering new bars per Section 5.5; if ML/HMM weights are used, apply Section 12 with `this.hasModel = true`, `this.modelSource`, `this.engine.fetchModelWeights()`, a Heuristic Fallback, and a companion `custom_indicators/trainers/train_<id>.py` if not sharing a strategy room).
 ```
 
 ---
@@ -45,7 +45,7 @@ I do NOT know how to code. Please help me design and build a QuantDeck Custom In
    - รูปแบบที่แสดงบนกราฟ (เส้น, โซนสี/กล่อง, ลูกศร Buy/Sell, หรือตารางสรุปมุมจอ)
    - ความไวของสัญญาณ (จับจังหวะเร็วสำหรับ Scalping หรือ กรองสัญญาณให้นิ่งสำหรับดูเทรนด์)
    - ค่าที่อยากให้ปรับแต่งได้เองในหน้า Settings
-4. เมื่อฉันตอบเลือกตัวเลือกแล้ว (หรือบอกว่า "ใช้ตามที่แนะนำได้เลย") ให้สร้างไฟล์ .ts ที่สมบูรณ์พร้อมใช้งานตามกฎทั้งหมดใน custom_indy.md ทันที (หากใช้ ML/HMM ให้ทำตาม Section 12 โดยใส่ `this.hasModel = true`, `this.modelSource`, โหลด weights ผ่าน `this.engine.fetchModelWeights()`, มีสูตรสำรอง Heuristic Fallback และสร้าง `custom_indicators/trainers/train_<id>.py` คู่กันกรณีไม่ได้แชร์ห้องโมเดลกับ Strategy)
+4. เมื่อฉันตอบเลือกตัวเลือกแล้ว (หรือบอกว่า "ใช้ตามที่แนะนำได้เลย") ให้สร้างไฟล์ .ts ที่สมบูรณ์พร้อมใช้งานตามกฎทั้งหมดใน custom_indy.md ทันที (ให้วางป้ายระดับราคา/คำสั่งฝั่งขวาของแท่งล่าสุดและไม่ซ้อนทับแท่งเทียนใหม่ตาม Section 5.5; หากใช้ ML/HMM ให้ทำตาม Section 12 โดยใส่ `this.hasModel = true`, `this.modelSource`, โหลด weights ผ่าน `this.engine.fetchModelWeights()`, มีสูตรสำรอง Heuristic Fallback และสร้าง `custom_indicators/trainers/train_<id>.py` คู่กันกรณีไม่ได้แชร์ห้องโมเดลกับ Strategy)
 ```
 
 ---

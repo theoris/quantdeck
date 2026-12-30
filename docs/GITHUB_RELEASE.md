@@ -1,4 +1,4 @@
-# QuantDeck v2.5.9 — Institutional Charting & Multi-Broker Trading Workstation
+# QuantDeck v2.5.10 — Institutional Charting & Multi-Broker Trading Workstation
 
 > **One desktop workstation for charting, backtesting, and automated execution.** Covers Forex, Gold, Crypto, Indices, US Equities, and Thai SET/TFEX.
 > Connect **MT5, cTrader, and SimpleFX** simultaneously. Draw with 70+ institutional tools, run visual backtests with Optuna optimization, operate 24/7 live bots, and manage your portfolio from a centralized Execution Toolbox.
@@ -23,6 +23,17 @@
 
 <!-- Workstation Preview Screenshot / Demo GIF -->
 <!-- ![QuantDeck Multi-Broker Workstation](https://raw.githubusercontent.com/theoris/quantdeck/main/docs/assets/quantdeck_preview.png) -->
+
+---
+
+## ✨ What's New in v2.5.10
+
+- **Built-In `SMC Pro` Right-Margin Label Rail & Vertical Anti-Collision (`smc-pro.ts`):**
+  - Anchors right-side price/level pills (`ENT`, `SL`, `TP1`, `TP2`, `BSL`, `SSL`, `EQ`) strictly to the right of the newest bar (`align: 'left'`, expanding rightward into open whitespace so newly forming candlesticks are never covered).
+  - Measures live bar spacing (`barStepPx`) to stop active OB/FVG rectangles cleanly at `zoneRightX`, applies 1D vertical anti-collision (`>= 16px`) avoiding top-right/bottom-right Status Banners with crisp dog-leg connectors, auto-compacts long labels when right whitespace is tight, coordinates secondary Precision Right Levels (`VWAP/H/L/POC/ADR`), and hides narrow interior zone pills.
+  - Added 3 configurable Settings options: **`Right Label Placement`** (`Right of Last Bar (Clean)` / `Price-Axis Edge Column`), **`Label Gap from Last Bar (px)`**, and **`Compact Right Labels`**.
+- **Updated Custom Indicator Authoring Guides (`docs/custom_indy.md`, `prompt_indy.md`, `prompt_indy_nocode.md`):**
+  - Added **Section 5.5 (`Right-Margin Label Rail & Vertical Anti-Collision`)** with a copy-pasteable pure ES2020 `renderRightMarginLabels()` helper, added Checklist item **#14**, updated prompt templates, and synchronized all 6 authoring guides.
 
 ---
 
@@ -192,8 +203,8 @@
 ### 🔐 Cryptographic Verification (SHA-256)
 
 ```text
-E3750AB4893DE3EF081D7AD44D22EB0CF4CCE06877CC03EDE922AD34C0C5F08D  QuantDeck_Standalone_Release.zip
-F62A37C90140562639D9A076D6143959E27D8AB9ABC0E21858F2C62DBD3A63BD  QuantDeck_Standalone_Setup.exe
+BEA9F46F7A27ACE80DF0A4E7921B901109B990A91A0BFDCB30DFBC3D02E54060  QuantDeck_Standalone_Release.zip
+85791CFC91C2A237EFF49FB71B41237357541DE21DAB5A6E3D31C11EE7DFF153  QuantDeck_Standalone_Setup.exe
 ```
 
 To verify the file integrity in Windows PowerShell:

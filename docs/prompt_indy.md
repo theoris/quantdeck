@@ -30,7 +30,8 @@ Create a QuantDeck Custom Indicator (.ts) strictly following every rule in the a
 [Strict Output Requirements]
 - Return a single self-contained .ts file using pure ES2020 JS syntax (no TS generics, no type annotations, no runtime imports).
 - Use plain string literals for this.name, this.pane, and this.description.
-- For Case B / Canvas overlays (Section 5.2–5.4): use the 3-class `ISeriesPrimitive` pattern (`Renderer` + `PaneView` + `Primitive` with `paneViews()`, `attached(param)`, `detached()`, and `requestUpdate()` — NEVER put `renderer()` directly on the Primitive and NEVER add a fake `dummySeries` with `lineWidth: 0`).
+- For Case B / Canvas overlays (Section 5.2–5.5): use the 3-class `ISeriesPrimitive` pattern (`Renderer` + `PaneView` + `Primitive` with `paneViews()`, `attached(param)`, `detached()`, and `requestUpdate()` — NEVER put `renderer()` directly on the Primitive and NEVER add a fake `dummySeries` with `lineWidth: 0`).
+- For right-side level/price pills (`ENTRY`, `SL`, `TP`, `BSL`, `SSL`, `EQ`, `VWAP`): use the **Right-Margin Label Rail** (Section 5.5) — left-anchored strictly to the right of `lastBarX` (growing rightward, never covering new bars), with auto-compaction, 1D vertical anti-collision (`>= 16px`), banner safe bounds, and dog-leg connectors.
 - If this indicator uses ML / HMM weights (Section 12): set `this.hasModel = true` and `this.modelSource = 'strategy:<id>'` (shared strategy room) or `'indicator:<id>'` (and output companion `custom_indicators/trainers/train_<id>.py` with `train_indicator_model(...)`), load weights via `this.engine.fetchModelWeights()`, run causal forward-only inference in JS, and include a Heuristic Fallback.
 - Sanitize all series & markers with MathUtils.sanitizeSeriesData() and verify against Section 10–12.
 ```
@@ -61,7 +62,8 @@ Create a QuantDeck Custom Indicator (.ts) strictly following every rule in the a
 [ข้อกำหนดไฟล์ผลลัพธ์]
 - ส่งออกเป็นไฟล์ .ts ไฟล์เดียวที่สมบูรณ์ โดยใช้เฉพาะ Pure ES2020 JS syntax (ห้ามใช้ TS generics, type annotations, หรือ runtime imports)
 - กำหนด this.name, this.pane และ this.description เป็น string literal ('...' หรือ "...")
-- หากเป็น Case B / Canvas overlay (Section 5.2–5.4): ต้องใช้โครงสร้าง `ISeriesPrimitive` ครบ 3 คลาส (`Renderer` + `PaneView` + `Primitive` ที่มี `paneViews()`, `attached(param)`, `detached()`, และ `requestUpdate()` — ห้ามวาง `renderer()` บน Primitive โดยตรง และห้ามใส่ `dummySeries` ที่ `lineWidth: 0`)
+- หากเป็น Case B / Canvas overlay (Section 5.2–5.5): ต้องใช้โครงสร้าง `ISeriesPrimitive` ครบ 3 คลาส (`Renderer` + `PaneView` + `Primitive` ที่มี `paneViews()`, `attached(param)`, `detached()`, และ `requestUpdate()` — ห้ามวาง `renderer()` บน Primitive โดยตรง และห้ามใส่ `dummySeries` ที่ `lineWidth: 0`)
+- หากมีป้ายระดับราคา/คำสั่งฝั่งขวา (`ENTRY`, `SL`, `TP`, `BSL`, `SSL`, `EQ`, `VWAP`): ต้องใช้ **Right-Margin Label Rail** (Section 5.5) — ตรึงชิดซ้าย (`align: 'left'`) ด้านขวาของแท่งล่าสุดให้ขยายออกไปทางขวา (ห้ามบังแท่งเทียนใหม่), ย่อข้อความอัตโนมัติเมื่อพื้นที่ขวาแคบ, กันชนแนวตั้ง `>= 16px` หลบ Banner และลากเส้นหักมุมชี้กลับราคาจริง
 - หาก Indicator มีการใช้ ML / HMM Model (Section 12): ให้ตั้ง `this.hasModel = true` และ `this.modelSource = 'strategy:<id>'` (แชร์โมเดลจาก Strategy) หรือ `'indicator:<id>'` (พร้อมสร้าง `custom_indicators/trainers/train_<id>.py` ที่มี `train_indicator_model(...)` คู่กัน), โหลด weights ผ่าน `this.engine.fetchModelWeights()`, รันแบบ Causal Forward-Only ใน JS และมี Heuristic Fallback เสมอ
 - ผ่านข้อมูลทุก series และ marker ด้วย MathUtils.sanitizeSeriesData() และตรวจสอบครบตาม Section 10–12
 ```
@@ -278,8 +280,9 @@ When building an **ML-powered Custom Indicator** (`hasModel = true`), add these 
 
 ---
 
-## 🎨 Canvas / `ISeriesPrimitive` Note (All Languages — `custom_indy.md` Section 5.2–5.4)
+## 🎨 Canvas / `ISeriesPrimitive` Note (All Languages — `custom_indy.md` Section 5.2–5.5)
 When building any **Canvas overlay, label, zone, or HUD indicator** (`ISeriesPrimitive`), add these rules to `[Strict Output Requirements]`:
 - Always implement the **3-class Lightweight Charts v4 contract**: `Renderer` (`draw(target)` using `target.useMediaCoordinateSpace(...)`) → `PaneView` (`zOrder()` + `renderer()`) → `Primitive` (`attached(param)`, `detached()`, `paneViews()` returning `[]` when hidden/destroyed, `priceAxisViews()`, `timeAxisViews()`, `updateAllViews()`, and `requestUpdate()` invoking `this._requestUpdate()`).
 - **Never** put `renderer()` directly on the Primitive class, and **never** add a transparent `dummySeries` with `lineWidth: 0`.
 - Validate coordinates with `typeof x === 'number' && Number.isFinite(x)` (never falsy `!x`), and stagger Y offsets + distinct notation when rendering multiple degrees/layers.
+- **Right-Margin Label Rail (Section 5.5):** Anchor right-side level/price pills (`ENTRY`, `SL`, `TP`, `BSL`, `SSL`, `EQ`, `VWAP`) strictly to the right of `lastBarX` with `align: 'left'` (expanding rightward into empty whitespace — never covering new bars), stop active OB/FVG boxes at `zoneRightX`, run 1D vertical anti-collision (`>= 16px`) avoiding any Status Banner with dog-leg connectors, hide narrow interior zone pills, and auto-compact to short tags when horizontal space is tight.
