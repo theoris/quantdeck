@@ -286,3 +286,9 @@ When building any **Canvas overlay, label, zone, or HUD indicator** (`ISeriesPri
 - **Never** put `renderer()` directly on the Primitive class, and **never** add a transparent `dummySeries` with `lineWidth: 0`.
 - Validate coordinates with `typeof x === 'number' && Number.isFinite(x)` (never falsy `!x`), and stagger Y offsets + distinct notation when rendering multiple degrees/layers.
 - **Right-Margin Label Rail (Section 5.5):** Anchor right-side level/price pills (`ENTRY`, `SL`, `TP`, `BSL`, `SSL`, `EQ`, `VWAP`) strictly to the right of `lastBarX` with `align: 'left'` (expanding rightward into empty whitespace — never covering new bars), stop active OB/FVG boxes at `zoneRightX`, run 1D vertical anti-collision (`>= 16px`) avoiding any Status Banner with dog-leg connectors, hide narrow interior zone pills, and auto-compact to short tags when horizontal space is tight.
+
+---
+
+## Optional Think Synergy Integration (`getSynergySignal`)
+
+When generating a new custom indicator (`.ts`), optionally include `getSynergySignal(bars, lastPrice)` so **Think Synergy** displays your indicator with a native `★` vote badge and merges its key levels into `U1/U2/D1/D2` triggers.

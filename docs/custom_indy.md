@@ -1865,3 +1865,24 @@ export class MyMlRegimeIndicator {
 }
 export default MyMlRegimeIndicator;
 ```
+
+---
+
+## Optional Think Synergy Voting Hook (`getSynergySignal`)
+
+To allow **Think Synergy** (`Analyze Current only` & `1×3`) to read a custom indicator's exact signal semantics (instead of the automatic line/oscillator fallback), you may optionally implement:
+
+```js
+getSynergySignal(bars, lastPrice) {
+  if (!this.cachedData || this.cachedData.length === 0) return null;
+  const last = this.cachedData[this.cachedData.length - 1];
+  const score = lastPrice >= last.value ? 65 : -65; // -100..+100
+  return {
+    pillar: 'trend', // 'trend' | 'smc' | 'orderflow' | 'profile' | 'momentum' | 'volatility'
+    score,
+    signal: score >= 18 ? 'BULL' : score <= -18 ? 'BEAR' : 'NEUTRAL',
+    summary: `Price ${lastPrice >= last.value ? '>' : '<'} Custom (${last.value.toFixed(2)})`,
+    keyLevels: [{ price: last.value, label: 'MyLevel', strength: 1.6 }],
+  };
+}
+```
