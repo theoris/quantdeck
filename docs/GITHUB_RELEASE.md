@@ -1,4 +1,4 @@
-# QuantDeck v2.5.13 — Institutional Charting & Multi-Broker Trading Workstation
+# QuantDeck v2.5.14 — Institutional Charting & Multi-Broker Trading Workstation
 
 > **One desktop workstation for charting, backtesting, and automated execution.** Covers Forex, Gold, Crypto, Indices, US Equities, and Thai SET/TFEX.
 > Connect **MT5, cTrader, and SimpleFX** simultaneously. Draw with 70+ institutional tools, run visual backtests with Optuna optimization, operate 24/7 live bots, and manage your portfolio from a centralized Execution Toolbox.
@@ -23,6 +23,20 @@
 
 <!-- Workstation Preview Screenshot / Demo GIF -->
 <!-- ![QuantDeck Multi-Broker Workstation](https://raw.githubusercontent.com/theoris/quantdeck/main/docs/assets/quantdeck_preview.png) -->
+
+---
+
+## ✨ What's New in v2.5.14
+
+- **Hierarchical Multi-Timeframe Elliott Wave Core Engine (`backend/ew_engine/`, `POST /api/ew/analyze`):**
+  - Implemented Top-Down cascade presets (`Macro`, `Swing`, `Intraday`, `Scalp`, and `Auto-Align`) with UTC epoch timestamp slicing and exact lower-timeframe candle extremum snapping.
+  - Added Bottom-Up fractal consistency feedback, strict Hard Rules & Parent-to-Child Subdivision Grammar Gate (Impulse, Leading/Ending Diagonals, Zigzag, Regular/Expanded/Running Flats, Contracting/Barrier/Expanding Triangles, W-X-Y/W-X-Y-X-Z Combinations, and developing right-edge prefixes).
+  - Integrated smooth Gaussian Fibonacci + EWO(5-34)/RSI(14) scoring, explicit penalty schedule, structural deduplication (`>85%` overlap), Softmax `Primary / Alt 1 / Alt 2` probabilities, Bifurcation If/Then decision triggers, and Two-Tier LRU caching.
+- **Elliott Wave Studio (`Right Sidebar → EW`, placed directly below `Pattern`):**
+  - Added Dock/Float `EWPanel` (`ew-panel.ts`) and 60fps Lightweight Charts `ISeriesPrimitive` overlay (`ew-overlay-primitive.ts`) featuring Multi-TF Breadcrumb navigation, Scenario Probability Cards, Ghost Alternate Path hover preview, `Pin Wave 0` candle-snap origin pinning, Rule & Guideline Audit accordion, and 1-click Ecosystem Bridges (`To Drawings`, `Pullback Zone`, `Alert`, `Ask AI`).
+  - Verified full Dual-Theme (Dark & `body.light-theme`) contrast and native 9-language localization (`en`, `th`, `zh`, `ja`, `ko`, `de`, `es`, `vi`, `ar`).
+- **Upgraded `Elliotwave_layout` Built-In Indicator (Thin Wrapper):**
+  - Defaulted to the centralized Core Engine (`/api/ew/analyze`) for seamless Indicator Template persistence with a 1-click **`Open EW Studio`** action and optional `Legacy ZigZag` fallback.
 
 ---
 
@@ -214,8 +228,8 @@
 ### 🔐 Cryptographic Verification (SHA-256)
 
 ```text
-4F6141CC5C28B900D1F7D01DD326AA7CC84D6E03DE39C0AB8A5B38AFBB49C559  QuantDeck_Standalone_Release.zip
-406D9D21D6B60F4314DBEB78D718A80699E7EA36A5B589BD4390297A71629AD0  QuantDeck_Standalone_Setup.exe
+CFD5369489CBF39970198355B67B4F402517D67F7E9D86FB3ACA88B20CA19D34  QuantDeck_Standalone_Release.zip
+CD96F694E81AC30A7EEE26DED96FDCC3BE2BC2E7FDBBA96F46E98A5C8AE308B3  QuantDeck_Standalone_Setup.exe
 ```
 
 To verify the file integrity in Windows PowerShell:
