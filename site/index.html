@@ -4,9 +4,9 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>QuantDeck — Institutional Charting, Backtesting & Multi-Broker Workstation</title>
-  <meta name="description" content="One desktop workstation for charting, vectorized backtesting, Optuna optimization, and 24/7 automated execution across MT5, cTrader, SimpleFX, SET/TFEX, Crypto & Stocks." />
+  <meta name="description" content="One desktop workstation for charting, Elliott Wave Studio, SMC Pro, TPO/Footprint, Think Synergy, SET/Yahoo Play, AI Copilot & MCP, vectorized backtesting, and 24/7 multi-broker automation across MT5, cTrader, SimpleFX, SET/TFEX, Crypto & Stocks." />
   <meta property="og:title" content="QuantDeck — Institutional Charting & Multi-Broker Trading Workstation" />
-  <meta property="og:description" content="Connect MT5, cTrader, and SimpleFX simultaneously. 70+ drawing tools, visual backtester, 24/7 live bots, and AI Copilot." />
+  <meta property="og:description" content="Elliott Wave Studio, SMC Pro, TPO & Footprint Pro, Think Synergy, SET/Yahoo Play, Visual RR Execution Shield, AI Screener/MCP, and 24/7 live bots across MT5, cTrader & SimpleFX." />
   <meta property="og:url" content="https://quantdecks.pages.dev/" />
   <meta property="og:type" content="website" />
   <meta property="og:image" content="https://quantdecks.pages.dev/assets/banner.jpg" />
@@ -536,6 +536,83 @@
       line-height: 1.45;
     }
 
+    /* What's New Showcase Cards */
+    .whats-new-card {
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+      border-color: rgba(56, 189, 248, 0.28);
+      background: linear-gradient(160deg, rgba(21, 30, 48, 0.96), rgba(15, 23, 42, 0.92));
+    }
+    .whats-new-card.is-flagship {
+      border-color: rgba(16, 185, 129, 0.45);
+      background: linear-gradient(160deg, rgba(16, 185, 129, 0.08), rgba(21, 30, 48, 0.96));
+    }
+    .wn-card-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+    }
+    .wn-card-head .card-icon {
+      margin-bottom: 0;
+    }
+    .wn-badge {
+      font-size: 10.5px;
+      font-weight: 800;
+      letter-spacing: 0.05em;
+      padding: 3px 9px;
+      border-radius: 999px;
+      background: rgba(56, 189, 248, 0.16);
+      color: #38bdf8;
+      border: 1px solid rgba(56, 189, 248, 0.35);
+      white-space: nowrap;
+    }
+    .wn-badge.is-new {
+      background: rgba(16, 185, 129, 0.18);
+      color: #34d399;
+      border-color: rgba(16, 185, 129, 0.48);
+    }
+    .wn-tags {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+      margin-top: auto;
+      padding-top: 6px;
+    }
+    .wn-tag {
+      font-size: 11px;
+      font-weight: 600;
+      padding: 2px 8px;
+      border-radius: 6px;
+      background: rgba(148, 163, 184, 0.12);
+      color: var(--text-muted);
+      border: 1px solid var(--border);
+    }
+    html[data-theme="light"] .whats-new-card {
+      background: #ffffff;
+      border-color: rgba(37, 99, 235, 0.24);
+    }
+    html[data-theme="light"] .whats-new-card.is-flagship {
+      background: linear-gradient(160deg, rgba(16, 185, 129, 0.08), #ffffff);
+      border-color: rgba(5, 150, 105, 0.4);
+    }
+    html[data-theme="light"] .wn-badge {
+      background: #e0f2fe;
+      color: #0369a1;
+      border-color: #7dd3fc;
+    }
+    html[data-theme="light"] .wn-badge.is-new {
+      background: #d1fae5;
+      color: #047857;
+      border-color: #6ee7b7;
+    }
+    html[data-theme="light"] .wn-tag {
+      background: #f1f5f9;
+      color: #334155;
+      border-color: #cbd5e1;
+    }
+
     @media (max-width: 980px) {
       .grid-4, .edge-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
       .grid-3 { grid-template-columns: repeat(2, minmax(0, 1fr)); }
@@ -559,6 +636,7 @@
         <span>QuantDeck</span>
       </a>
       <nav class="nav-links">
+        <a href="#whats-new" data-i18n="nav_whats_new">What's New</a>
         <a href="#features" data-i18n="nav_features">Features</a>
         <a href="#videos" data-i18n="nav_videos">Videos</a>
         <a href="#research" data-i18n="nav_research">Research</a>
@@ -589,7 +667,7 @@
     <section class="hero">
       <div class="container hero-inner">
         <div class="pill-row">
-          <span class="pill pill-live" id="gh-version-pill">● Latest: v2.4.50 (GitHub)</span>
+          <span class="pill pill-live" id="gh-version-pill">● Latest: v2.5.13 (GitHub)</span>
           <span class="pill">Windows 10 / 11 x64</span>
           <span class="pill">9 Languages • Local First</span>
         </div>
@@ -615,7 +693,7 @@
           </a>
         </div>
         <div class="hero-meta">
-          <span id="gh-size-meta">Installer ~5.9 MB • Portable .zip available</span>
+          <span id="gh-size-meta">Installer ~5.8 MB • Portable .zip available</span>
           <span>•</span>
           <span id="gh-downloads-meta">Hosted &amp; Verified via GitHub Releases</span>
           <span>•</span>
@@ -623,6 +701,109 @@
         </div>
         <div class="hero-banner">
           <img src="./assets/banner.jpg" alt="QuantDeck — Institutional Trading Platform" loading="eager" />
+        </div>
+      </div>
+    </section>
+
+    <!-- What's New v2.5+ Showcase -->
+    <section id="whats-new">
+      <div class="container">
+        <div class="sec-head">
+          <div class="sec-kicker" data-i18n="wn_kicker">LATEST RELEASE HIGHLIGHTS • v2.5 SUITE</div>
+          <h2 data-i18n="wn_title">New Institutional Capabilities Built Into QuantDeck</h2>
+          <p data-i18n="wn_sub">From Top-Down Multi-Timeframe Elliott Wave Studio to Built-In SMC Pro / TPO / Footprint, Think Synergy, SET &amp; Yahoo Play Desks, Visual RR Execution Shield, and AI/MCP automation.</p>
+        </div>
+
+        <div class="grid-3">
+          <article class="card whats-new-card is-flagship">
+            <div class="wn-card-head">
+              <div class="card-icon">🌊</div>
+              <span class="wn-badge is-new" data-i18n="wn_badge_new">NEW • STUDIO</span>
+            </div>
+            <h3 data-i18n="wn1_t">Elliott Wave Studio (Multi-TF Engine)</h3>
+            <p data-i18n="wn1_d">Top-Down Macro→Micro cascade with Bottom-Up fractal verification, strict hard-rule grammar gate, Softmax Primary/Alt1/Alt2 probabilities, Ghost alt-path hover, Pin Wave 0, Bifurcation If/Then triggers, and 1-click export to Drawings, Pullback Zone, Alerts &amp; AI Copilot.</p>
+            <div class="wn-tags">
+              <span class="wn-tag">Top-Down Multi-TF</span>
+              <span class="wn-tag">Ghost Alt Paths</span>
+              <span class="wn-tag">Pin Wave 0</span>
+              <span class="wn-tag">Rule Audit</span>
+            </div>
+          </article>
+
+          <article class="card whats-new-card">
+            <div class="wn-card-head">
+              <div class="card-icon">🏛️</div>
+              <span class="wn-badge">v2.5.10</span>
+            </div>
+            <h3 data-i18n="wn2_t">Built-In Pro Suite: SMC Pro, TPO &amp; Footprint</h3>
+            <p data-i18n="wn2_d">Consolidated SMC Pro with clean Right-Margin Label Rail &amp; vertical anti-collision, institutional TPO Market Profile Value Area, real-time Footprint &amp; Order Flow Pro, plus fixed-height zero-flicker Indicator Tiles HUD across multi-chart layouts.</p>
+            <div class="wn-tags">
+              <span class="wn-tag">SMC Pro</span>
+              <span class="wn-tag">TPO Profile</span>
+              <span class="wn-tag">Footprint Pro</span>
+              <span class="wn-tag">Indicator Tiles</span>
+            </div>
+          </article>
+
+          <article class="card whats-new-card">
+            <div class="wn-card-head">
+              <div class="card-icon">🧠</div>
+              <span class="wn-badge">v2.5.13</span>
+            </div>
+            <h3 data-i18n="wn3_t">Think Synergy &amp; FX Strength HUD</h3>
+            <p data-i18n="wn3_d">Dynamic 6-pillar multi-timeframe probability engine synthesizing active chart indicators into conditional What-If scenarios, paired with a centralized 8-currency FX Strength &amp; Impulse Meter directly in the Right Sidebar.</p>
+            <div class="wn-tags">
+              <span class="wn-tag">6-Pillar Synergy</span>
+              <span class="wn-tag">1×3 MTF</span>
+              <span class="wn-tag">8-Currency FX</span>
+              <span class="wn-tag">Impulse Meter</span>
+            </div>
+          </article>
+
+          <article class="card whats-new-card">
+            <div class="wn-card-head">
+              <div class="card-icon">🚀</div>
+              <span class="wn-badge">v2.5.9</span>
+            </div>
+            <h3 data-i18n="wn4_t">SET Play, Yahoo Play &amp; Continuous TFEX</h3>
+            <p data-i18n="wn4_d">6-zone pop-out day-trade desks with ORB Scanner, Catalyst/SEC 8-K filings, 10,000-replay Time Machine Fan Chart, and 4-limit Risk Gatekeeper — plus native continuous TFEX futures (S50_CONT, GO_CONT), 5L/10L DOM ladder, Option Chain &amp; 5-Tab SET Market Hub.</p>
+            <div class="wn-tags">
+              <span class="wn-tag">6-Zone Desk</span>
+              <span class="wn-tag">Time Machine</span>
+              <span class="wn-tag">S50_CONT</span>
+              <span class="wn-tag">5L/10L DOM</span>
+            </div>
+          </article>
+
+          <article class="card whats-new-card">
+            <div class="wn-card-head">
+              <div class="card-icon">🛡️</div>
+              <span class="wn-badge">v2.5.12</span>
+            </div>
+            <h3 data-i18n="wn5_t">Visual RR Ticket, Execution Shield &amp; Resilience</h3>
+            <p data-i18n="wn5_d">Interactive on-chart Risk/Reward order ticket, Execution Shield, Synergy Scanner &amp; Portfolio Exposure Matrix, backed by single-flight cTrader socket reconnect resilience and non-blocking Direct UDP DNS failover.</p>
+            <div class="wn-tags">
+              <span class="wn-tag">Visual RR</span>
+              <span class="wn-tag">Exposure Matrix</span>
+              <span class="wn-tag">cTrader Guard</span>
+              <span class="wn-tag">DNS Failover</span>
+            </div>
+          </article>
+
+          <article class="card whats-new-card">
+            <div class="wn-card-head">
+              <div class="card-icon">🤖</div>
+              <span class="wn-badge">v2.5.4+</span>
+            </div>
+            <h3 data-i18n="wn6_t">AI Screener, AI Range, MCP Server &amp; Auto-Alerts</h3>
+            <p data-i18n="wn6_d">Natural-language AI Screener, 2-click chart AI Range analysis, built-in MCP Server exposing live chart tools to external AI agents, automated Alert-to-Order execution, and a Floating ML/RL Model Trainer workstation.</p>
+            <div class="wn-tags">
+              <span class="wn-tag">AI Screener</span>
+              <span class="wn-tag">AI Range</span>
+              <span class="wn-tag">MCP Server</span>
+              <span class="wn-tag">Alert Auto-Exec</span>
+            </div>
+          </article>
         </div>
       </div>
     </section>
@@ -922,7 +1103,7 @@
           <div class="panel">
             <h3 style="font-size: 19px; margin-bottom: 8px;" data-i18n="dl_exe_h">1. Standalone Setup (.exe) — Recommended</h3>
             <p style="font-size: 14px; color: var(--text-muted); margin-bottom: 16px;" data-i18n="dl_exe_d">
-              Self-contained Windows 10/11 x64 installer &amp; launcher (~5.9 MB). Automatically checks Python 3.12, creates shortcuts, and starts QuantDeck cleanly.
+              Self-contained Windows 10/11 x64 installer &amp; launcher (~5.8 MB). Automatically checks Python 3.12, creates shortcuts, and starts QuantDeck cleanly.
             </p>
             <div style="display:flex; flex-wrap:wrap; gap:10px;">
               <a id="dl-exe-link" class="btn btn-primary" href="https://github.com/theoris/quantdeck/releases/latest/download/QuantDeck_Standalone_Setup.exe">
@@ -1044,7 +1225,8 @@
           dl_kicker: 'WINDOWS DESKTOP RELEASE', dl_title: 'Download & Verify from GitHub', dl_sub: 'Direct binaries served straight from official GitHub Releases with SHA-256 integrity verification.',
           dl_exe_h: '1. Standalone Setup (.exe) — Recommended', dl_exe_d: 'Self-contained Windows 10/11 x64 installer & launcher (~5.9 MB). Automatically checks Python 3.12, creates shortcuts, and starts QuantDeck cleanly.',
           com_kicker: 'COMMUNITY & AI BLUEPRINTS', com_title: 'Join Traders & Quant Developers on Discord', com_sub: 'Get fast support, share custom TypeScript indicators & Python strategies, download AI prompt specs, or request license activation.',
-          res_kicker: 'QUANTITATIVE RESEARCH BRIEF • MONOGRAPH NO. 14', res_title: 'Objective Architectural & Competitive Audit', res_sub: 'An independent 10-folio evaluation weighing QuantDeck candidly against TradingView, MetaTrader 5, and cTrader — complete with interactive simulators and 9-language translations.', res_badge: '📄 10 Folios • Interactive Models • 9 Languages', res_card_t: 'QuantDeck Workstation: An Objective Architectural & Competitive Audit', res_card_d: 'Covers local-first C/C++ (.pyd) performance, slot-isolated multi-broker routing, Stepped-SL Profit Ladder simulator, vectorized True Bid/Ask backtesting, TCO cost modeling (1–5 yr), and six candid limitations.', res_cta: 'Read Full Research Brief ↗', res_note: 'Opens interactive broadsheet monograph', res_m1_l: 'Installer Size', res_m2_l: 'Concurrent Charts', res_m3_l: 'Lifetime License', res_m4_l: 'Data Gateways', res_p1_t: '01–03 Architecture', res_p1_d: 'Local-first topology, slot isolation & multi-grid economics.', res_p2_t: '04 Stepped-SL Lab', res_p2_d: 'Interactive profit ladder & Spread-Guard simulator.', res_p3_t: '05–08 Matrix & TCO', res_p3_d: '11-point comparison vs TV/MT5/cTrader & 1–5 yr chart.', res_p4_t: '09–10 Candid Audit', res_p4_d: '6 honest limitations & trader archetype verdict.'
+          res_kicker: 'QUANTITATIVE RESEARCH BRIEF • MONOGRAPH NO. 14', res_title: 'Objective Architectural & Competitive Audit', res_sub: 'An independent 10-folio evaluation weighing QuantDeck candidly against TradingView, MetaTrader 5, and cTrader — complete with interactive simulators and 9-language translations.', res_badge: '📄 10 Folios • Interactive Models • 9 Languages', res_card_t: 'QuantDeck Workstation: An Objective Architectural & Competitive Audit', res_card_d: 'Covers local-first C/C++ (.pyd) performance, slot-isolated multi-broker routing, Stepped-SL Profit Ladder simulator, vectorized True Bid/Ask backtesting, TCO cost modeling (1–5 yr), and six candid limitations.', res_cta: 'Read Full Research Brief ↗', res_note: 'Opens interactive broadsheet monograph', res_m1_l: 'Installer Size', res_m2_l: 'Concurrent Charts', res_m3_l: 'Lifetime License', res_m4_l: 'Data Gateways', res_p1_t: '01–03 Architecture', res_p1_d: 'Local-first topology, slot isolation & multi-grid economics.', res_p2_t: '04 Stepped-SL Lab', res_p2_d: 'Interactive profit ladder & Spread-Guard simulator.', res_p3_t: '05–08 Matrix & TCO', res_p3_d: '11-point comparison vs TV/MT5/cTrader & 1–5 yr chart.', res_p4_t: '09–10 Candid Audit', res_p4_d: '6 honest limitations & trader archetype verdict.',
+          nav_whats_new: "What's New", wn_kicker: "LATEST RELEASE HIGHLIGHTS • v2.5 SUITE", wn_title: "New Institutional Capabilities Built Into QuantDeck", wn_sub: "From Top-Down Multi-Timeframe Elliott Wave Studio to Built-In SMC Pro / TPO / Footprint, Think Synergy, SET & Yahoo Play Desks, Visual RR Execution Shield, and AI/MCP automation.", wn_badge_new: "NEW • STUDIO", wn1_t: "Elliott Wave Studio (Multi-TF Engine)", wn1_d: "Top-Down Macro→Micro cascade with Bottom-Up fractal verification, strict hard-rule grammar gate, Softmax Primary/Alt1/Alt2 probabilities, Ghost alt-path hover, Pin Wave 0, Bifurcation If/Then triggers, and 1-click export to Drawings, Pullback Zone, Alerts & AI Copilot.", wn2_t: "Built-In Pro Suite: SMC Pro, TPO & Footprint", wn2_d: "Consolidated SMC Pro with clean Right-Margin Label Rail & vertical anti-collision, institutional TPO Market Profile Value Area, real-time Footprint & Order Flow Pro, plus fixed-height zero-flicker Indicator Tiles HUD across multi-chart layouts.", wn3_t: "Think Synergy & FX Strength HUD", wn3_d: "Dynamic 6-pillar multi-timeframe probability engine synthesizing active chart indicators into conditional What-If scenarios, paired with a centralized 8-currency FX Strength & Impulse Meter directly in the Right Sidebar.", wn4_t: "SET Play, Yahoo Play & Continuous TFEX", wn4_d: "6-zone pop-out day-trade desks with ORB Scanner, Catalyst/SEC 8-K filings, 10,000-replay Time Machine Fan Chart, and 4-limit Risk Gatekeeper — plus native continuous TFEX futures (S50_CONT, GO_CONT), 5L/10L DOM ladder, Option Chain & 5-Tab SET Market Hub.", wn5_t: "Visual RR Ticket, Execution Shield & Resilience", wn5_d: "Interactive on-chart Risk/Reward order ticket, Execution Shield, Synergy Scanner & Portfolio Exposure Matrix, backed by single-flight cTrader socket reconnect resilience and non-blocking Direct UDP DNS failover.", wn6_t: "AI Screener, AI Range, MCP Server & Auto-Alerts", wn6_d: "Natural-language AI Screener, 2-click chart AI Range analysis, built-in MCP Server exposing live chart tools to external AI agents, automated Alert-to-Order execution, and a Floating ML/RL Model Trainer workstation."
         },
         th: {
           nav_features: 'ฟีเจอร์หลัก', nav_videos: 'วิดีโอสอนใช้', nav_research: 'บทวิเคราะห์', nav_pricing: 'แพ็กเกจ (USD)', nav_download: 'ดาวน์โหลด', nav_community: 'คอมมูนิตี้', nav_get_exe: '⬇ โหลด .exe',
@@ -1086,7 +1268,8 @@
           dl_kicker: 'ดาวน์โหลดสำหรับ WINDOWS PC', dl_title: 'ดาวน์โหลดไฟล์ตรงจาก GitHub Release', dl_sub: 'ไฟล์ติดตั้งทางการจาก GitHub Releases พร้อมไฟล์ SHA256SUMS.txt สำหรับตรวจสอบความถูกต้อง',
           dl_exe_h: '1. ตัวติดตั้ง Standalone Setup (.exe) — แนะนำ', dl_exe_d: 'ไฟล์ติดตั้งสำหรับ Windows 10/11 x64 (~5.9 MB) ตรวจสอบ Python 3.12 และสร้างทางลัดให้พร้อมใช้งานในคลิกเดียว',
           com_kicker: 'คอมมูนิตี้และคู่มือ AI', com_title: 'เข้าร่วมกลุ่มเทรดเดอร์และนักพัฒนาบน Discord', com_sub: 'สอบถามปัญหาการใช้งาน แชร์อินดิเคเตอร์/กลยุทธ์ โหลดคู่มือ AI หรือเปิดตั๋วขอรับ License Key',
-          res_kicker: 'บทวิเคราะห์เชิงปริมาณ • รายงานฉบับที่ 14', res_title: 'บทวิเคราะห์สถาปัตยกรรมและการเปรียบเทียบคู่แข่งอย่างตรงไปตรงมา', res_sub: 'รายงานเชิงลึก 10 หัวข้อที่ประเมิน QuantDeck เทียบกับ TradingView, MetaTrader 5 และ cTrader พร้อมโมเดลจำลองโต้ตอบได้ครบ 9 ภาษา', res_badge: '📄 10 หัวข้อ • โมเดลโต้ตอบได้ • ครบ 9 ภาษา', res_card_t: 'QuantDeck Workstation: บทวิเคราะห์สถาปัตยกรรมและการเปรียบเทียบคู่แข่ง', res_card_d: 'ครอบคลุมสถาปัตยกรรม C/C++ (.pyd), การแยก Slot หลายโบรกเกอร์, จำลองบันไดกำไร Stepped-SL, Backtest True Bid/Ask, ต้นทุนรวม 1–5 ปี และข้อจำกัด 6 ข้ออย่างตรงไปตรงมา', res_cta: 'อ่านบทวิเคราะห์ฉบับเต็ม ↗', res_note: 'เปิดหน้ารายงานเชิงลึกแบบโต้ตอบได้', res_m1_l: 'ขนาดไฟล์ติดตั้ง', res_m2_l: 'จำนวนชาร์ตพร้อมกัน', res_m3_l: 'ลิขสิทธิ์ตลอดชีพ', res_m4_l: 'เกตเวย์ข้อมูล', res_p1_t: '01–03 สถาปัตยกรรม', res_p1_d: 'โครงสร้าง Local-First, การแยก Slot และความคุ้มค่า Multi-Grid', res_p2_t: '04 จำลอง Stepped-SL', res_p2_d: 'โมเดลจำลองบันไดกำไรและ Spread-Guard แบบโต้ตอบได้', res_p3_t: '05–08 เทียบคู่แข่ง & TCO', res_p3_d: 'ตาราง 11 มิติเทียบ TV/MT5/cTrader และกราฟต้นทุน 1–5 ปี', res_p4_t: '09–10 ข้อจำกัด & สรุป', res_p4_d: '6 ข้อจำกัดตรงไปตรงมา และคำตัดสินเลือกตามสไตล์เทรด'
+          res_kicker: 'บทวิเคราะห์เชิงปริมาณ • รายงานฉบับที่ 14', res_title: 'บทวิเคราะห์สถาปัตยกรรมและการเปรียบเทียบคู่แข่งอย่างตรงไปตรงมา', res_sub: 'รายงานเชิงลึก 10 หัวข้อที่ประเมิน QuantDeck เทียบกับ TradingView, MetaTrader 5 และ cTrader พร้อมโมเดลจำลองโต้ตอบได้ครบ 9 ภาษา', res_badge: '📄 10 หัวข้อ • โมเดลโต้ตอบได้ • ครบ 9 ภาษา', res_card_t: 'QuantDeck Workstation: บทวิเคราะห์สถาปัตยกรรมและการเปรียบเทียบคู่แข่ง', res_card_d: 'ครอบคลุมสถาปัตยกรรม C/C++ (.pyd), การแยก Slot หลายโบรกเกอร์, จำลองบันไดกำไร Stepped-SL, Backtest True Bid/Ask, ต้นทุนรวม 1–5 ปี และข้อจำกัด 6 ข้ออย่างตรงไปตรงมา', res_cta: 'อ่านบทวิเคราะห์ฉบับเต็ม ↗', res_note: 'เปิดหน้ารายงานเชิงลึกแบบโต้ตอบได้', res_m1_l: 'ขนาดไฟล์ติดตั้ง', res_m2_l: 'จำนวนชาร์ตพร้อมกัน', res_m3_l: 'ลิขสิทธิ์ตลอดชีพ', res_m4_l: 'เกตเวย์ข้อมูล', res_p1_t: '01–03 สถาปัตยกรรม', res_p1_d: 'โครงสร้าง Local-First, การแยก Slot และความคุ้มค่า Multi-Grid', res_p2_t: '04 จำลอง Stepped-SL', res_p2_d: 'โมเดลจำลองบันไดกำไรและ Spread-Guard แบบโต้ตอบได้', res_p3_t: '05–08 เทียบคู่แข่ง & TCO', res_p3_d: 'ตาราง 11 มิติเทียบ TV/MT5/cTrader และกราฟต้นทุน 1–5 ปี', res_p4_t: '09–10 ข้อจำกัด & สรุป', res_p4_d: '6 ข้อจำกัดตรงไปตรงมา และคำตัดสินเลือกตามสไตล์เทรด',
+          nav_whats_new: "ฟังก์ชันใหม่", wn_kicker: "ไฮไลต์อัปเดตล่าสุด • ชุด v2.5", wn_title: "ฟังก์ชันระดับสถาบันใหม่ล่าสุดที่เพิ่มเข้ามาใน QuantDeck", wn_sub: "ตั้งแต่ Elliott Wave Studio ไล่ระดับ Multi-TF ลงมาจนถึง Built-In SMC Pro / TPO / Footprint, Think Synergy, SET & Yahoo Play, Visual RR Execution Shield และระบบ AI / MCP ครบวงจร", wn_badge_new: "ใหม่ • STUDIO", wn1_t: "Elliott Wave Studio (เอนจิน Multi-TF)", wn1_d: "วิเคราะห์ไล่ระดับจาก TF ใหญ่ลงเล็ก พร้อมตรวจย้อนกลับคลื่นย่อย, กรองด้วยกฎเหล็กและ Grammar Gate, แสดงความน่าจะเป็น Primary/Alt1/Alt2, Ghost Overlay เทียบเส้นทางสำรอง, ปักหมุด Wave 0, จุดแตกแขนง If/Then และส่งออก 1-Click ไป Drawing/Pullback/Alert/AI", wn2_t: "Built-In Pro Suite: SMC Pro, TPO & Footprint", wn2_d: "รวม SMC Pro พร้อมป้ายราคาชิดขอบขวาไม่ทับแท่งเทียนและกันชนอัตโนมัติ, กราฟ TPO Market Profile Value Area, Footprint & Order Flow Pro แบบเรียลไทม์ และ Indicator Tiles คงที่ไร้การกระพริบ", wn3_t: "Think Synergy & มาตรวัด FX Strength", wn3_d: "เอนจินความน่าจะเป็น 6 เสาหลักแบบ Dynamic ที่ดึงอินดิเคเตอร์ที่เปิดอยู่จริงมาสังเคราะห์สถานการณ์ What-If หลาย TF คู่กับมาตรวัดกำลังค่าเงิน 8 สกุลใน Right Sidebar", wn4_t: "SET Play, Yahoo Play & Continuous TFEX", wn4_d: "หน้าต่างเดย์เทรด 6 โซน (ORB Scanner, ข่าว/SEC 8-K, Time Machine จำลอง 10,000 รอบ, Risk Gatekeeper 4 ชั้น) พร้อมฟิวเจอร์สต่อเนื่อง S50_CONT/GO_CONT, ตาราง DOM 5L/10L, Option Chain และ SET Market Hub 5 แท็บ", wn5_t: "Visual RR Ticket, Execution Shield & ความเสถียร", wn5_d: "ตั๋วส่งคำสั่ง Risk/Reward บนกราฟโดยตรง, เกราะ Execution Shield, Synergy Scanner & Exposure Matrix เสริมด้วยระบบต่อเชื่อม cTrader และ Direct UDP DNS Failover ไม่ค้าง", wn6_t: "AI Screener, AI Range, MCP Server & Auto-Alerts", wn6_d: "สแกนหุ้น/สินทรัพย์ด้วยภาษาธรรมชาติ, วิเคราะห์ช่วงกราฟด้วยคลิก 2 จุด (AI Range), MCP Server ในตัวให้ AI ภายนอกเรียกเครื่องมือกราฟได้, Alert สั่งเทรดอัตโนมัติ และหน้าต่างเทรนโมเดล ML/RL แบบลอยตัว"
         },
         zh: {
           nav_features: '核心功能', nav_videos: '视频教程', nav_research: '研究分析', nav_pricing: '价格方案 (USD)', nav_download: '下载', nav_community: '社区', nav_get_exe: '⬇ 下载 .exe',
@@ -1128,7 +1311,8 @@
           dl_kicker: 'WINDOWS 桌面版下载', dl_title: '从 GitHub 官方发布页下载与校验', dl_sub: '直接从 GitHub Releases 获取安装包并提供 SHA-256 校验文件。',
           dl_exe_h: '1. 独立安装程序 (.exe) — 推荐', dl_exe_d: 'Windows 10/11 x64 一键安装与启动器 (~5.9 MB)，自动检测 Python 3.12 并创建快捷方式。',
           com_kicker: '社区与 AI 蓝图', com_title: '加入 Discord 交易员与量化开发者社区', com_sub: '获取快速技术支持、分享自定义指标与策略、下载 AI 提示词或申请许可证激活。',
-          res_kicker: '量化研究简报 • 专论第 14 期', res_title: '客观架构与竞品对比审计', res_sub: '独立 10 章深度评估，将 QuantDeck 与 TradingView、MetaTrader 5 及 cTrader 坦诚对比——含交互模拟器与 9 国语言版本。', res_badge: '📄 10 个章节 • 交互模型 • 9 国语言', res_card_t: 'QuantDeck Workstation：客观架构与竞品对比审计', res_card_d: '涵盖本地 C/C++ (.pyd) 性能、槽位隔离多券商路由、阶梯止损模拟器、True Bid/Ask 回测、1–5 年 TCO 成本模型以及 6 项坦诚局限性。', res_cta: '阅读完整研究简报 ↗', res_note: '打开交互式深度专题报告', res_m1_l: '安装包体积', res_m2_l: '并发图表数', res_m3_l: '终身买断价', res_m4_l: '数据网关', res_p1_t: '01–03 架构', res_p1_d: '本地优先拓扑、槽位隔离与多网格经济学。', res_p2_t: '04 阶梯止损模拟', res_p2_d: '交互式利润阶梯与点差保护模拟器。', res_p3_t: '05–08 矩阵与 TCO', res_p3_d: '11 项横向对比及 1–5 年成本图表。', res_p4_t: '09–10 局限与结论', res_p4_d: '6 项客观限制与交易者适配结论。'
+          res_kicker: '量化研究简报 • 专论第 14 期', res_title: '客观架构与竞品对比审计', res_sub: '独立 10 章深度评估，将 QuantDeck 与 TradingView、MetaTrader 5 及 cTrader 坦诚对比——含交互模拟器与 9 国语言版本。', res_badge: '📄 10 个章节 • 交互模型 • 9 国语言', res_card_t: 'QuantDeck Workstation：客观架构与竞品对比审计', res_card_d: '涵盖本地 C/C++ (.pyd) 性能、槽位隔离多券商路由、阶梯止损模拟器、True Bid/Ask 回测、1–5 年 TCO 成本模型以及 6 项坦诚局限性。', res_cta: '阅读完整研究简报 ↗', res_note: '打开交互式深度专题报告', res_m1_l: '安装包体积', res_m2_l: '并发图表数', res_m3_l: '终身买断价', res_m4_l: '数据网关', res_p1_t: '01–03 架构', res_p1_d: '本地优先拓扑、槽位隔离与多网格经济学。', res_p2_t: '04 阶梯止损模拟', res_p2_d: '交互式利润阶梯与点差保护模拟器。', res_p3_t: '05–08 矩阵与 TCO', res_p3_d: '11 项横向对比及 1–5 年成本图表。', res_p4_t: '09–10 局限与结论', res_p4_d: '6 项客观限制与交易者适配结论。',
+          nav_whats_new: "最新功能", wn_kicker: "最新版本亮点 • v2.5 套件", wn_title: "QuantDeck 全新机构级功能矩阵", wn_sub: "涵盖多周期艾略特波浪工作台、内置 SMC Pro / TPO / Footprint、Think Synergy、SET/Yahoo Play 日内工作台、可视化 RR 风控与 AI/MCP 自动化。", wn_badge_new: "全新 • STUDIO", wn1_t: "Elliott Wave Studio（多周期波浪引擎）", wn1_d: "自上而下大周期到小周期级联标注，结合自下而上分形验证、硬性规则与语法门控、Softmax 主/备选概率卡片、幽灵路径对比、锚定 W0、If/Then 分叉触发及一键导出至绘图/回调区/警报/AI。", wn2_t: "内置专业套件：SMC Pro、TPO 与 Footprint", wn2_d: "升级版 SMC Pro（右侧净空标签轨与防重叠算法）、TPO 市场轮廓价值区、实时 Footprint 订单流以及多图表固定高度零闪烁指标瓷砖 HUD。", wn3_t: "Think Synergy 与 FX 货币强弱仪", wn3_d: "基于当前活动指标的 6 支柱多周期动态概率引擎与条件推演，搭配右侧边栏集中式 8 大货币强弱与动量仪表。", wn4_t: "SET Play、Yahoo Play 与连续 TFEX 期货", wn4_d: "6 区独立日内交易台（ORB 扫描、公告/SEC 8-K、10,000 次时光机扇形图、4 重风控闸门），以及连续期货 S50_CONT/GO_CONT、5/10 档盘口、期权链与 5 标签市场中心。", wn5_t: "可视化 RR 下单票、执行护盾与高可用连接", wn5_d: "图表交互式盈亏比下单票、Execution Shield、协同扫描器与敞口矩阵，并具备单飞 cTrader 重连恢复与无阻塞 UDP DNS 容灾。", wn6_t: "AI 选股器、AI Range、MCP 服务与自动警报", wn6_d: "自然语言 AI 选股、两点式图表区间分析、内置 MCP Server 供外部 AI Agent 调用图表工具、警报自动下单及浮动 ML/RL 训练工作台。"
         },
         ja: {
           nav_features: '主な機能', nav_videos: '動画ガイド', nav_research: '調査分析', nav_pricing: '料金 (USD)', nav_download: 'ダウンロード', nav_community: 'コミュニティ', nav_get_exe: '⬇ .exe 取得',
@@ -1170,7 +1354,8 @@
           dl_kicker: 'WINDOWS デスクトップ版', dl_title: 'GitHub 公式リリースからダウンロード', dl_sub: 'GitHub Releases から直接配信。SHA-256 ハッシュによる改ざん検証に対応しています。',
           dl_exe_h: '1. スタンドアロンインストーラー (.exe) — 推奨', dl_exe_d: 'Windows 10/11 x64 対応 (~5.9 MB)。Python 3.12 を自動確認しショートカットを作成して起動します。',
           com_kicker: 'コミュニティ＆AIブループリント', com_title: 'Discord でトレーダー・開発者と交流', com_sub: '技術サポート、自作インジケーター・戦略の共有、AI 仕様書の取得やライセンス発行に対応。',
-          res_kicker: 'クオンツ調査ブリーフ • モノグラフ 第14号', res_title: '客観的アーキテクチャ・競合比較監査', res_sub: 'TradingView・MT5・cTrader と率直に比較した全10章の独立評価レポート（対話シミュレーター＆9言語対応）。', res_badge: '📄 全10章 • 対話モデル • 9言語対応', res_card_t: 'QuantDeck Workstation：客観的アーキテクチャ・競合比較監査', res_card_d: 'C/C++ (.pyd) 性能、スロット分離マルチブローカー、段階的 SL シミュレーター、実 Bid/Ask 検証、1〜5年 TCO 分析、6つの制約を網羅。', res_cta: '調査レポート全文を読む ↗', res_note: '対話型レポートページを開きます', res_m1_l: '容量', res_m2_l: '同時チャート', res_m3_l: '買い切り価格', res_m4_l: 'ゲートウェイ', res_p1_t: '01–03 設計構造', res_p1_d: 'ローカル構成・スロット分離・マルチチャート経済性。', res_p2_t: '04 段階的SL検証', res_p2_d: '利益ラダー＆スプレッド保護シミュレーター。', res_p3_t: '05–08 比較＆TCO', res_p3_d: '11項目比較表＆1〜5年累積コスト図。', res_p4_t: '09–10 制約と結論', res_p4_d: '6つの正直な制約と類型別推奨。'
+          res_kicker: 'クオンツ調査ブリーフ • モノグラフ 第14号', res_title: '客観的アーキテクチャ・競合比較監査', res_sub: 'TradingView・MT5・cTrader と率直に比較した全10章の独立評価レポート（対話シミュレーター＆9言語対応）。', res_badge: '📄 全10章 • 対話モデル • 9言語対応', res_card_t: 'QuantDeck Workstation：客観的アーキテクチャ・競合比較監査', res_card_d: 'C/C++ (.pyd) 性能、スロット分離マルチブローカー、段階的 SL シミュレーター、実 Bid/Ask 検証、1〜5年 TCO 分析、6つの制約を網羅。', res_cta: '調査レポート全文を読む ↗', res_note: '対話型レポートページを開きます', res_m1_l: '容量', res_m2_l: '同時チャート', res_m3_l: '買い切り価格', res_m4_l: 'ゲートウェイ', res_p1_t: '01–03 設計構造', res_p1_d: 'ローカル構成・スロット分離・マルチチャート経済性。', res_p2_t: '04 段階的SL検証', res_p2_d: '利益ラダー＆スプレッド保護シミュレーター。', res_p3_t: '05–08 比較＆TCO', res_p3_d: '11項目比較表＆1〜5年累積コスト図。', res_p4_t: '09–10 制約と結論', res_p4_d: '6つの正直な制約と類型別推奨。',
+          nav_whats_new: "新機能", wn_kicker: "最新リリースハイライト • v2.5 スイート", wn_title: "QuantDeck に追加された機関投資家向け新機能", wn_sub: "マルチTFエリオット波動スタジオ、内蔵 SMC Pro / TPO / Footprint、Think Synergy、SET & Yahoo Play、ビジュアルRR実行シールド、AI/MCP 自動化を網羅。", wn_badge_new: "NEW • STUDIO", wn1_t: "Elliott Wave Studio（マルチTF波動エンジン）", wn1_d: "トップダウン階層カスケードとボトムアップ副波検証、厳格ルール・文法ゲート、Softmax 確率カード、ゴースト代替経路、W0 固定、If/Then 分岐トリガー、描画/押目/アラート/AI へのワンクリック連携を搭載。", wn2_t: "内蔵 Pro スイート：SMC Pro・TPO・Footprint", wn2_d: "右余白ラベルレール＆自動衝突回避付き SMC Pro、TPO マーケットプロファイル、リアルタイム Footprint オーダーフロー、固定高・無点滅 Indicator Tiles を標準搭載。", wn3_t: "Think Synergy & FX 通貨強弱メーター", wn3_d: "稼働中インジケーターを動的に統合する 6 柱マルチTF確率エンジンと、右サイドバーに集約された 8 通貨強弱・インパルス計測器。", wn4_t: "SET Play・Yahoo Play・連続 TFEX 先物", wn4_d: "6ゾーン独立デイトレデスク（ORB スキャン、決算/SEC 8-K、10,000回タイムマシン、4重リスクゲート）、連続先物 S50_CONT/GO_CONT、5L/10L 板情報、オプションチェーンを搭載。", wn5_t: "ビジュアル RR チケット・実行シールド・耐障害性", wn5_d: "チャート直結の RR 注文チケット、Execution Shield、シナジースキャナー、エクスポージャーマトリックスに加え、cTrader 再接続保護と高速 UDP DNS フェイルオーバーを実装。", wn6_t: "AI スクリーナー・AI Range・MCP・自動アラート", wn6_d: "自然言語 AI スクリーナー、2クリック区間分析、外部 AI エージェント向け内蔵 MCP Server、アラート自動発注、フローティング ML/RL 学習ウィンドウを搭載。"
         },
         ko: {
           nav_features: '핵심 기능', nav_videos: '영상 가이드', nav_research: '리서치 분석', nav_pricing: '요금제 (USD)', nav_download: '다운로드', nav_community: '커뮤니티', nav_get_exe: '⬇ .exe 다운로드',
@@ -1212,7 +1397,8 @@
           dl_kicker: 'WINDOWS 데스크톱 릴리스', dl_title: 'GitHub에서 다운로드 및 무결성 검증', dl_sub: '공식 GitHub Releases에서 직접 제공되며 SHA-256 검증을 지원합니다.',
           dl_exe_h: '1. 독립 실행형 설치 파일 (.exe) — 권장', dl_exe_d: 'Windows 10/11 x64용 통합 설치 프로그램(~5.9 MB)으로 Python 3.12 확인 및 바로가기 생성을 자동 처리합니다.',
           com_kicker: '커뮤니티 & AI 블루프린트', com_title: 'Discord에서 트레이더 및 퀀트 개발자와 함께하세요', com_sub: '빠른 기술 지원, 커스텀 지표/전략 공유, AI 프롬프트 규격 다운로드 및 라이선스 발급을 지원합니다.',
-          res_kicker: '퀀트 리서치 브리프 • 보고서 제14호', res_title: '객관적 아키텍처 및 경쟁력 감사', res_sub: 'TradingView, MT5, cTrader와 솔직하게 비교한 10개 챕터 독립 리포트(인터랙티브 시뮬레이터 & 9개 언어 지원).', res_badge: '📄 10개 챕터 • 인터랙티브 모델 • 9개 언어', res_card_t: 'QuantDeck Workstation: 객관적 아키텍처 및 경쟁력 감사', res_card_d: '로컬 C/C++ (.pyd) 성능, 슬롯 격리 멀티 브로커, 단계별 SL 시뮬레이터, True Bid/Ask 백테스트, 1~5년 TCO 및 6가지 한계점을 다룹니다.', res_cta: '리서치 브리프 전체 읽기 ↗', res_note: '인터랙티브 리포트 페이지 열기', res_m1_l: '설치 크기', res_m2_l: '동시 차트', res_m3_l: '평생 라이선스', res_m4_l: '게이트웨이', res_p1_t: '01–03 아키텍처', res_p1_d: '로컬 우선 구조, 슬롯 격리 및 멀티 그리드 경제성.', res_p2_t: '04 단계별 SL 실험실', res_p2_d: '수익 사다리 & 스프레드 가드 시뮬레이터.', res_p3_t: '05–08 매트릭스 & TCO', res_p3_d: '11개 항목 비교 및 1~5년 비용 차트.', res_p4_t: '09–10 한계 & 결론', res_p4_d: '6가지 솔직한 한계 및 유형별 추천.'
+          res_kicker: '퀀트 리서치 브리프 • 보고서 제14호', res_title: '객관적 아키텍처 및 경쟁력 감사', res_sub: 'TradingView, MT5, cTrader와 솔직하게 비교한 10개 챕터 독립 리포트(인터랙티브 시뮬레이터 & 9개 언어 지원).', res_badge: '📄 10개 챕터 • 인터랙티브 모델 • 9개 언어', res_card_t: 'QuantDeck Workstation: 객관적 아키텍처 및 경쟁력 감사', res_card_d: '로컬 C/C++ (.pyd) 성능, 슬롯 격리 멀티 브로커, 단계별 SL 시뮬레이터, True Bid/Ask 백테스트, 1~5년 TCO 및 6가지 한계점을 다룹니다.', res_cta: '리서치 브리프 전체 읽기 ↗', res_note: '인터랙티브 리포트 페이지 열기', res_m1_l: '설치 크기', res_m2_l: '동시 차트', res_m3_l: '평생 라이선스', res_m4_l: '게이트웨이', res_p1_t: '01–03 아키텍처', res_p1_d: '로컬 우선 구조, 슬롯 격리 및 멀티 그리드 경제성.', res_p2_t: '04 단계별 SL 실험실', res_p2_d: '수익 사다리 & 스프레드 가드 시뮬레이터.', res_p3_t: '05–08 매트릭스 & TCO', res_p3_d: '11개 항목 비교 및 1~5년 비용 차트.', res_p4_t: '09–10 한계 & 결론', res_p4_d: '6가지 솔직한 한계 및 유형별 추천.',
+          nav_whats_new: "새 기능", wn_kicker: "최신 릴리스 하이라이트 • v2.5 스위트", wn_title: "QuantDeck에 추가된 새로운 기관급 기능", wn_sub: "다중 타임프레임 엘리어트 파동 스튜디오, 내장 SMC Pro / TPO / Footprint, Think Synergy, SET & Yahoo Play, 비주얼 RR 실행 쉴드 및 AI/MCP 자동화.", wn_badge_new: "NEW • STUDIO", wn1_t: "Elliott Wave Studio (멀티-TF 엔진)", wn1_d: "상위→하위 계층 캐스케이드와 하위파 검증, 엄격한 규칙·문법 게이트, Softmax 확률 카드, 고스트 대체 경로, W0 고정, If/Then 분기 트리거 및 그리기/눌림목/알림/AI 원클릭 연동.", wn2_t: "내장 Pro 스위트: SMC Pro, TPO & Footprint", wn2_d: "우측 여백 라벨 레일과 충돌 방지가 적용된 SMC Pro, TPO 마켓 프로파일, 실시간 Footprint 오더플로우, 고정 높이 Indicator Tiles HUD.", wn3_t: "Think Synergy & FX 통화 강도 HUD", wn3_d: "활성 지표를 동적으로 결합하는 6축 멀티-TF 확률 엔진과 우측 사이드바의 8개 통화 강도 및 임펄스 미터.", wn4_t: "SET Play, Yahoo Play & 연속 TFEX 선물", wn4_d: "6구역 팝아웃 데이트레이딩 데스크(ORB 스캐너, SEC 8-K, 10,000회 타임머신, 4단계 리스크 게이트), S50_CONT/GO_CONT 연속 선물, 5L/10L 호가창 및 옵션 체인.", wn5_t: "비주얼 RR 티켓, 실행 쉴드 & 복원력", wn5_d: "차트 위 Risk/Reward 주문 티켓, Execution Shield, 시너지 스캐너, 익스포저 매트릭스 및 cTrader 소켓 복구/UDP DNS 페일오버.", wn6_t: "AI 스크리너, AI Range, MCP 서버 & 자동 알림", wn6_d: "자연어 AI 스크리너, 2클릭 구간 분석, 외부 AI 에이전트용 내장 MCP 서버, 알림 기반 자동 주문 및 플로팅 ML/RL 모델 트레이너."
         },
         vi: {
           nav_features: 'Tính năng', nav_videos: 'Video', nav_research: 'Phân tích', nav_pricing: 'Bảng giá (USD)', nav_download: 'Tải xuống', nav_community: 'Cộng đồng', nav_get_exe: '⬇ Tải .exe',
@@ -1254,7 +1440,8 @@
           dl_kicker: 'BẢN CÀI ĐẶT WINDOWS PC', dl_title: 'Tải xuống & Xác thực từ GitHub', dl_sub: 'Tải trực tiếp từ GitHub Releases chính thức kèm mã kiểm tra SHA-256.',
           dl_exe_h: '1. Bộ cài đặt Standalone (.exe) — Khuyên dùng', dl_exe_d: 'Trình cài đặt Windows 10/11 x64 (~5.9 MB), tự kiểm tra Python 3.12 và tạo lối tắt.',
           com_kicker: 'CỘNG ĐỒNG & TÀI LIỆU AI', com_title: 'Tham gia cộng đồng Trader & Quant trên Discord', com_sub: 'Nhận hỗ trợ nhanh, chia sẻ chỉ báo/chiến lược, tải prompt AI hoặc kích hoạt bản quyền.',
-          res_kicker: 'BÁO CÁO NGHIÊN CỨU ĐỊNH LƯỢNG • CHUYÊN KHẢO SỐ 14', res_title: 'Kiểm toán Kiến trúc & So sánh Cạnh tranh Khách quan', res_sub: 'Đánh giá độc lập gồm 10 phần đặt QuantDeck cạnh TradingView, MT5 và cTrader — kèm mô hình tương tác và 9 ngôn ngữ.', res_badge: '📄 10 Phần • Mô hình tương tác • 9 Ngôn ngữ', res_card_t: 'QuantDeck Workstation: Kiểm toán Kiến trúc & So sánh Cạnh tranh', res_card_d: 'Phân tích hiệu năng C/C++ (.pyd), cô lập đa sàn, giả lập Stepped-SL, backtest True Bid/Ask, TCO 1–5 năm và 6 hạn chế thẳng thắn.', res_cta: 'Đọc toàn bộ Báo cáo ↗', res_note: 'Mở trang chuyên khảo tương tác', res_m1_l: 'Dung lượng', res_m2_l: 'Biểu đồ đồng thời', res_m3_l: 'Bản quyền trọn đời', res_m4_l: 'Cổng dữ liệu', res_p1_t: '01–03 Kiến trúc', res_p1_d: 'Local-First, cô lập từng ô & đa khung miễn phí.', res_p2_t: '04 Giả lập Stepped-SL', res_p2_d: 'Mô phỏng bậc thang lợi nhuận & Spread-Guard.', res_p3_t: '05–08 Ma trận & TCO', res_p3_d: 'So sánh 11 tiêu chí & biểu đồ chi phí 1–5 năm.', res_p4_t: '09–10 Hạn chế & Kết luận', res_p4_d: '6 hạn chế thực tế & lựa chọn theo nhóm Trader.'
+          res_kicker: 'BÁO CÁO NGHIÊN CỨU ĐỊNH LƯỢNG • CHUYÊN KHẢO SỐ 14', res_title: 'Kiểm toán Kiến trúc & So sánh Cạnh tranh Khách quan', res_sub: 'Đánh giá độc lập gồm 10 phần đặt QuantDeck cạnh TradingView, MT5 và cTrader — kèm mô hình tương tác và 9 ngôn ngữ.', res_badge: '📄 10 Phần • Mô hình tương tác • 9 Ngôn ngữ', res_card_t: 'QuantDeck Workstation: Kiểm toán Kiến trúc & So sánh Cạnh tranh', res_card_d: 'Phân tích hiệu năng C/C++ (.pyd), cô lập đa sàn, giả lập Stepped-SL, backtest True Bid/Ask, TCO 1–5 năm và 6 hạn chế thẳng thắn.', res_cta: 'Đọc toàn bộ Báo cáo ↗', res_note: 'Mở trang chuyên khảo tương tác', res_m1_l: 'Dung lượng', res_m2_l: 'Biểu đồ đồng thời', res_m3_l: 'Bản quyền trọn đời', res_m4_l: 'Cổng dữ liệu', res_p1_t: '01–03 Kiến trúc', res_p1_d: 'Local-First, cô lập từng ô & đa khung miễn phí.', res_p2_t: '04 Giả lập Stepped-SL', res_p2_d: 'Mô phỏng bậc thang lợi nhuận & Spread-Guard.', res_p3_t: '05–08 Ma trận & TCO', res_p3_d: 'So sánh 11 tiêu chí & biểu đồ chi phí 1–5 năm.', res_p4_t: '09–10 Hạn chế & Kết luận', res_p4_d: '6 hạn chế thực tế & lựa chọn theo nhóm Trader.',
+          nav_whats_new: "Tính năng mới", wn_kicker: "NỔI BẬT PHÁT HÀNH MỚI • BỘ v2.5", wn_title: "Các Tính Năng Cấp Tổ Chức Mới Trên QuantDeck", wn_sub: "Từ Elliott Wave Studio đa khung thời gian đến SMC Pro / TPO / Footprint tích hợp sẵn, Think Synergy, SET & Yahoo Play, Visual RR Shield và AI/MCP.", wn_badge_new: "MỚI • STUDIO", wn1_t: "Elliott Wave Studio (Động cơ Đa khung)", wn1_d: "Phân tầng từ khung lớn xuống nhỏ kèm xác thực phân dạng ngược, cổng kiểm tra quy tắc cứng & ngữ pháp, thẻ xác suất Softmax Primary/Alt1/Alt2, xem Ghost path, ghim Wave 0, điểm phân nhánh If/Then và xuất 1-Click.", wn2_t: "Bộ Pro Tích Hợp: SMC Pro, TPO & Footprint", wn2_d: "SMC Pro với thanh nhãn lề phải chống đè, TPO Market Profile Value Area, Footprint & Order Flow thời gian thực và Indicator Tiles không nhấp nháy.", wn3_t: "Think Synergy & Đo Sức Mạnh FX", wn3_d: "Động cơ xác suất 6 trụ cột đa khung tổng hợp từ các chỉ báo đang bật, kết hợp thước đo sức mạnh & xung lượng 8 đồng tiền FX ngay trên thanh bên phải.", wn4_t: "SET Play, Yahoo Play & Hợp Đồng Liên Tục TFEX", wn4_d: "Bàn giao dịch 6 vùng tách rời (ORB Scanner, tin/SEC 8-K, Time Machine 10.000 lượt, Risk Gatekeeper 4 giới hạn), S50_CONT/GO_CONT, bảng giá 5L/10L DOM & chuỗi Quyền chọn.", wn5_t: "Phiếu Lệnh Visual RR, Execution Shield & Độ Bền", wn5_d: "Phiếu lệnh Risk/Reward trực quan trên biểu đồ, lá chắn thực thi, Synergy Scanner, Exposure Matrix, phục hồi kết nối cTrader và DNS UDP dự phòng không chặn.", wn6_t: "AI Screener, AI Range, MCP Server & Tự Động Cảnh Báo", wn6_d: "Bộ lọc AI ngôn ngữ tự nhiên, phân tích vùng biểu đồ 2 cú nhấp, MCP Server tích hợp cho AI Agent bên ngoài, cảnh báo tự khớp lệnh và cửa sổ huấn luyện ML/RL."
         },
         es: {
           nav_features: 'Funciones', nav_videos: 'Videos', nav_research: 'Análisis', nav_pricing: 'Precios (USD)', nav_download: 'Descargar', nav_community: 'Comunidad', nav_get_exe: '⬇ Descargar .exe',
@@ -1296,7 +1483,8 @@
           dl_kicker: 'VERSIÓN DE ESCRITORIO WINDOWS', dl_title: 'Descarga y Verifica desde GitHub', dl_sub: 'Binarios oficiales servidos directamente desde GitHub Releases con verificación SHA-256.',
           dl_exe_h: '1. Instalador Independiente (.exe) — Recomendado', dl_exe_d: 'Instalador para Windows 10/11 x64 (~5.9 MB). Verifica Python 3.12, crea accesos directos e inicia QuantDeck.',
           com_kicker: 'COMUNIDAD Y PLANOS IA', com_title: 'Únete a Traders y Quants en Discord', com_sub: 'Obtén soporte rápido, comparte indicadores y estrategias, descarga guías IA o solicita tu licencia.',
-          res_kicker: 'INFORME DE INVESTIGACIÓN CUANTITATIVA • MONOGRAFÍA N.º 14', res_title: 'Auditoría Arquitectónica y Competitiva Objetiva', res_sub: 'Evaluación independiente de 10 secciones comparando QuantDeck con TradingView, MT5 y cTrader — con simuladores interactivos en 9 idiomas.', res_badge: '📄 10 Secciones • Modelos Interactivos • 9 Idiomas', res_card_t: 'QuantDeck Workstation: Auditoría Arquitectónica y Competitiva', res_card_d: 'Cubre rendimiento C/C++ (.pyd), aislamiento multi-broker, simulador Stepped-SL, backtesting True Bid/Ask, TCO de 1–5 años y 6 limitaciones reales.', res_cta: 'Leer Informe Completo ↗', res_note: 'Abre la monografía interactiva', res_m1_l: 'Tamaño Instalador', res_m2_l: 'Gráficos Simultáneos', res_m3_l: 'Licencia Vitalicia', res_m4_l: 'Pasarelas', res_p1_t: '01–03 Arquitectura', res_p1_d: 'Topología local, aislamiento y economía multigráfica.', res_p2_t: '04 Lab Stepped-SL', res_p2_d: 'Simulador de escalera de ganancias y Spread-Guard.', res_p3_t: '05–08 Matriz y TCO', res_p3_d: 'Comparativa de 11 puntos y costos de 1–5 años.', res_p4_t: '09–10 Límites y Veredicto', res_p4_d: '6 limitaciones honestas y perfil recomendado.'
+          res_kicker: 'INFORME DE INVESTIGACIÓN CUANTITATIVA • MONOGRAFÍA N.º 14', res_title: 'Auditoría Arquitectónica y Competitiva Objetiva', res_sub: 'Evaluación independiente de 10 secciones comparando QuantDeck con TradingView, MT5 y cTrader — con simuladores interactivos en 9 idiomas.', res_badge: '📄 10 Secciones • Modelos Interactivos • 9 Idiomas', res_card_t: 'QuantDeck Workstation: Auditoría Arquitectónica y Competitiva', res_card_d: 'Cubre rendimiento C/C++ (.pyd), aislamiento multi-broker, simulador Stepped-SL, backtesting True Bid/Ask, TCO de 1–5 años y 6 limitaciones reales.', res_cta: 'Leer Informe Completo ↗', res_note: 'Abre la monografía interactiva', res_m1_l: 'Tamaño Instalador', res_m2_l: 'Gráficos Simultáneos', res_m3_l: 'Licencia Vitalicia', res_m4_l: 'Pasarelas', res_p1_t: '01–03 Arquitectura', res_p1_d: 'Topología local, aislamiento y economía multigráfica.', res_p2_t: '04 Lab Stepped-SL', res_p2_d: 'Simulador de escalera de ganancias y Spread-Guard.', res_p3_t: '05–08 Matriz y TCO', res_p3_d: 'Comparativa de 11 puntos y costos de 1–5 años.', res_p4_t: '09–10 Límites y Veredicto', res_p4_d: '6 limitaciones honestas y perfil recomendado.',
+          nav_whats_new: "Novedades", wn_kicker: "LO MÁS NUEVO • SUITE v2.5", wn_title: "Nuevas Capacidades Institucionales en QuantDeck", wn_sub: "Desde Elliott Wave Studio Multi-TF hasta SMC Pro / TPO / Footprint integrados, Think Synergy, SET & Yahoo Play, Visual RR Shield y automatización AI/MCP.", wn_badge_new: "NUEVO • STUDIO", wn1_t: "Elliott Wave Studio (Motor Multi-TF)", wn1_d: "Cascada de marco mayor a menor con verificación fractal ascendente, reglas estrictas, probabilidades Softmax Primary/Alt1/Alt2, vista fantasma, anclaje W0, disparadores If/Then y exportación en 1 clic.", wn2_t: "Suite Pro Integrada: SMC Pro, TPO y Footprint", wn2_d: "SMC Pro consolidado con riel derecho anticolisión, perfil de mercado TPO, Footprint y Order Flow en vivo, más Indicator Tiles sin parpadeos.", wn3_t: "Think Synergy y Medidor de Fuerza FX", wn3_d: "Motor dinámico de probabilidad de 6 pilares que sintetiza indicadores activos en escenarios What-If, junto al medidor de fuerza e impulso de 8 divisas.", wn4_t: "SET Play, Yahoo Play y Futuros Continuos TFEX", wn4_d: "Escritorios intradía de 6 zonas (ORB Scanner, SEC 8-K, Time Machine 10,000 simulaciones, Risk Gatekeeper), futuros continuos S50_CONT/GO_CONT, libro DOM 5L/10L y cadena de opciones.", wn5_t: "Ticket RR Visual, Escudo y Resiliencia", wn5_d: "Ticket de órdenes Risk/Reward en el gráfico, Execution Shield, Synergy Scanner, Matriz de Exposición, reconexión cTrader resiliente y failover DNS UDP sin bloqueo.", wn6_t: "AI Screener, AI Range, MCP y Auto-Alertas", wn6_d: "Buscador AI en lenguaje natural, análisis de rango con 2 clics, servidor MCP integrado para agentes externos, alertas autoejecutables y entrenador flotante ML/RL."
         },
         de: {
           nav_features: 'Funktionen', nav_videos: 'Videos', nav_research: 'Analyse', nav_pricing: 'Preise (USD)', nav_download: 'Download', nav_community: 'Community', nav_get_exe: '⬇ .exe laden',
@@ -1338,7 +1526,8 @@
           dl_kicker: 'WINDOWS DESKTOP-RELEASE', dl_title: 'Direkt von GitHub laden & prüfen', dl_sub: 'Offizielle Binärdateien direkt von GitHub Releases inklusive SHA-256-Prüfsummen.',
           dl_exe_h: '1. Standalone-Setup (.exe) — Empfohlen', dl_exe_d: 'Eigenständiger Windows 10/11 x64 Installer (~5.9 MB). Prüft Python 3.12 automatisch und erstellt Verknüpfungen.',
           com_kicker: 'COMMUNITY & KI-BLUEPRINTS', com_title: 'Tritt Tradern & Quants auf Discord bei', com_sub: 'Schneller Support, Austausch von Indikatoren & Strategien, KI-Prompts oder Lizenzaktivierung.',
-          res_kicker: 'QUANTITATIVER FORSCHUNGSBERICHT • MONOGRAFIE NR. 14', res_title: 'Objektives Architektur- & Wettbewerbsaudit', res_sub: 'Unabhängige 10-Kapitel-Analyse im direkten Vergleich mit TradingView, MT5 und cTrader — mit Simulatoren in 9 Sprachen.', res_badge: '📄 10 Kapitel • Interaktive Modelle • 9 Sprachen', res_card_t: 'QuantDeck Workstation: Architektur- & Wettbewerbsaudit', res_card_d: 'Behandelt C/C++ (.pyd) Leistung, Slot-Isolation, Stepped-SL-Simulator, True Bid/Ask-Backtesting, 1–5-Jahres-TCO und 6 ehrliche Grenzen.', res_cta: 'Vollständigen Bericht lesen ↗', res_note: 'Öffnet interaktive Monografie', res_m1_l: 'Installer-Größe', res_m2_l: 'Charts Gleichzeitig', res_m3_l: 'Lifetime-Lizenz', res_m4_l: 'Gateways', res_p1_t: '01–03 Architektur', res_p1_d: 'Local-First, Slot-Isolation & Multi-Grid-Ökonomie.', res_p2_t: '04 Stepped-SL Labor', res_p2_d: 'Gewinnleiter- & Spread-Guard-Simulator.', res_p3_t: '05–08 Matrix & TCO', res_p3_d: '11-Punkte-Vergleich & 1–5-Jahres-Kosten.', res_p4_t: '09–10 Grenzen & Fazit', res_p4_d: '6 ehrliche Grenzen & Trader-Empfehlung.'
+          res_kicker: 'QUANTITATIVER FORSCHUNGSBERICHT • MONOGRAFIE NR. 14', res_title: 'Objektives Architektur- & Wettbewerbsaudit', res_sub: 'Unabhängige 10-Kapitel-Analyse im direkten Vergleich mit TradingView, MT5 und cTrader — mit Simulatoren in 9 Sprachen.', res_badge: '📄 10 Kapitel • Interaktive Modelle • 9 Sprachen', res_card_t: 'QuantDeck Workstation: Architektur- & Wettbewerbsaudit', res_card_d: 'Behandelt C/C++ (.pyd) Leistung, Slot-Isolation, Stepped-SL-Simulator, True Bid/Ask-Backtesting, 1–5-Jahres-TCO und 6 ehrliche Grenzen.', res_cta: 'Vollständigen Bericht lesen ↗', res_note: 'Öffnet interaktive Monografie', res_m1_l: 'Installer-Größe', res_m2_l: 'Charts Gleichzeitig', res_m3_l: 'Lifetime-Lizenz', res_m4_l: 'Gateways', res_p1_t: '01–03 Architektur', res_p1_d: 'Local-First, Slot-Isolation & Multi-Grid-Ökonomie.', res_p2_t: '04 Stepped-SL Labor', res_p2_d: 'Gewinnleiter- & Spread-Guard-Simulator.', res_p3_t: '05–08 Matrix & TCO', res_p3_d: '11-Punkte-Vergleich & 1–5-Jahres-Kosten.', res_p4_t: '09–10 Grenzen & Fazit', res_p4_d: '6 ehrliche Grenzen & Trader-Empfehlung.',
+          nav_whats_new: "Neuheiten", wn_kicker: "NEUESTE HIGHLIGHTS • v2.5 SUITE", wn_title: "Neue Institutionelle Funktionen in QuantDeck", wn_sub: "Vom Multi-TF Elliott-Wellen-Studio über integriertes SMC Pro / TPO / Footprint, Think Synergy, SET & Yahoo Play und Visual RR Shield bis zur KI/MCP-Automation.", wn_badge_new: "NEU • STUDIO", wn1_t: "Elliott Wave Studio (Multi-TF Engine)", wn1_d: "Top-Down-Kaskade mit Bottom-Up-Fraktalprüfung, strikter Regel- & Grammatikprüfung, Softmax-Wahrscheinlichkeiten (Primary/Alt1/Alt2), Ghost-Pfad-Vorschau, Wave-0-Pin, If/Then-Triggern & 1-Klick-Export.", wn2_t: "Integrierte Pro-Suite: SMC Pro, TPO & Footprint", wn2_d: "SMC Pro mit sauberer Rechtsrand-Label-Schiene & Kollisionsschutz, TPO Market Profile, Live-Footprint-Orderflow und flackerfreien Indicator Tiles.", wn3_t: "Think Synergy & FX-Stärke-HUD", wn3_d: "Dynamische 6-Säulen-Wahrscheinlichkeits-Engine aus aktiven Indikatoren sowie zentrales 8-Währungen-FX-Stärke- & Impuls-Meter in der rechten Seitenleiste.", wn4_t: "SET Play, Yahoo Play & Continuous TFEX", wn4_d: "6-Zonen-Daytrade-Desks (ORB-Scanner, SEC 8-K, 10.000-Replay-Time-Machine, 4-Limit-Risk-Gatekeeper), kontinuierliche TFEX-Futures, 5L/10L DOM & Optionskette.", wn5_t: "Visuelles RR-Ticket, Shield & Resilienz", wn5_d: "Interaktives Chart-RR-Orderticket, Execution Shield, Synergy Scanner, Exposure Matrix, robuste cTrader-Wiederverbindung und blockierungsfreies UDP-DNS-Failover.", wn6_t: "AI Screener, AI Range, MCP & Auto-Alerts", wn6_d: "Natürlichsprachlicher KI-Screener, 2-Klick-Bereichsanalyse, integrierter MCP-Server für externe KI-Agenten, automatische Alert-Ausführung & ML/RL-Trainer."
         },
         ar: {
           nav_features: 'المميزات', nav_videos: 'الفيديوهات', nav_research: 'التحليل', nav_pricing: 'الأسعار (USD)', nav_download: 'التحميل', nav_community: 'المجتمع', nav_get_exe: '⬇ تحميل .exe',
@@ -1380,7 +1569,8 @@
           dl_kicker: 'إصدار سطح المكتب لـ WINDOWS', dl_title: 'التحميل والتحقق عبر GitHub', dl_sub: 'ملفات رسمية مباشرة من GitHub Releases مع التحقق عبر بصمة SHA-256.',
           dl_exe_h: '1. المثبت المستقل (.exe) — موصى به', dl_exe_d: 'مثبت Windows 10/11 x64 (~5.9 MB) يتحقق تلقائيًا من Python 3.12 وينشئ الاختصارات.',
           com_kicker: 'المجتمع ومخططات الذكاء الاصطناعي', com_title: 'انضم إلى المتداولين والمطورين على Discord', com_sub: 'احصل على دعم سريع، شارك المؤشرات والاستراتيجيات، أو اطلب تفعيل الترخيص.',
-          res_kicker: 'موجز البحث الكمي • الدراسة رقم 14', res_title: 'تدقيق معماري وتنافسي موضوعي', res_sub: 'تقييم مستقل من 10 فصول يقارن QuantDeck بصراحة مع TradingView و MT5 و cTrader مع محاكيات تفاعلية بـ 9 لغات.', res_badge: '📄 10 فصول • نماذج تفاعلية • 9 لغات', res_card_t: 'QuantDeck Workstation: تدقيق معماري وتنافسي موضوعي', res_card_d: 'يغطي أداء C/C++ (.pyd)، عزل النوافذ المتعددة، محاكي Stepped-SL، اختبار Bid/Ask الحقيقي، تكلفة 1–5 سنوات، و6 قيود صريحة.', res_cta: 'قراءة التقرير الكامل ↗', res_note: 'يفتح الدراسة التفاعلية الكاملة', res_m1_l: 'حجم المثبت', res_m2_l: 'الرسوم المتزامنة', res_m3_l: 'ترخيص مدى الحياة', res_m4_l: 'البوابات', res_p1_t: '01–03 البنية', res_p1_d: 'بنية محلية أولاً وعزل النوافذ.', res_p2_t: '04 مختبر Stepped-SL', res_p2_d: 'محاكي سلم الأرباح وحماية السبريد.', res_p3_t: '05–08 المصفوفة و TCO', res_p3_d: 'مقارنة 11 معيارًا ورسم التكلفة 1–5 سنوات.', res_p4_t: '09–10 القيود والحكم', res_p4_d: '6 قيود صريحة وتوصية حسب المتداول.'
+          res_kicker: 'موجز البحث الكمي • الدراسة رقم 14', res_title: 'تدقيق معماري وتنافسي موضوعي', res_sub: 'تقييم مستقل من 10 فصول يقارن QuantDeck بصراحة مع TradingView و MT5 و cTrader مع محاكيات تفاعلية بـ 9 لغات.', res_badge: '📄 10 فصول • نماذج تفاعلية • 9 لغات', res_card_t: 'QuantDeck Workstation: تدقيق معماري وتنافسي موضوعي', res_card_d: 'يغطي أداء C/C++ (.pyd)، عزل النوافذ المتعددة، محاكي Stepped-SL، اختبار Bid/Ask الحقيقي، تكلفة 1–5 سنوات، و6 قيود صريحة.', res_cta: 'قراءة التقرير الكامل ↗', res_note: 'يفتح الدراسة التفاعلية الكاملة', res_m1_l: 'حجم المثبت', res_m2_l: 'الرسوم المتزامنة', res_m3_l: 'ترخيص مدى الحياة', res_m4_l: 'البوابات', res_p1_t: '01–03 البنية', res_p1_d: 'بنية محلية أولاً وعزل النوافذ.', res_p2_t: '04 مختبر Stepped-SL', res_p2_d: 'محاكي سلم الأرباح وحماية السبريد.', res_p3_t: '05–08 المصفوفة و TCO', res_p3_d: 'مقارنة 11 معيارًا ورسم التكلفة 1–5 سنوات.', res_p4_t: '09–10 القيود والحكم', res_p4_d: '6 قيود صريحة وتوصية حسب المتداول.',
+          nav_whats_new: "الجديد", wn_kicker: "أبرز التحديثات • حزمة v2.5", wn_title: "قدرات مؤسسية جديدة مدمجة في QuantDeck", wn_sub: "من استوديو موجات إليوت متعدد الأطر إلى SMC Pro وTPO وFootprint المدمجة، وThink Synergy، ومكاتب SET/Yahoo Play، وحماية RR البصرية، وأتمتة AI/MCP.", wn_badge_new: "جديد • STUDIO", wn1_t: "استوديو موجات إليوت (محرك متعدد الأطر)", wn1_d: "تسلسل هرمي من الإطار الأكبر إلى الأصغر مع تحقق كسري صاعد، بوابة قواعد صارمة، بطاقات احتمالات Softmax، معاينة المسار البديل الشفاف، تثبيت W0، ومحفزات If/Then وتصدير بنقرة واحدة.", wn2_t: "حزمة Pro المدمجة: SMC Pro وTPO وFootprint", wn2_d: "مؤشر SMC Pro بشريط تسميات جانبي مانع للتداخل، وبروفايل السوق TPO، وتدفق أوامر Footprint الفوري، وبطاقات Indicator Tiles ثابتة بدون وميض.", wn3_t: "Think Synergy ومقياس قوة العملات FX", wn3_d: "محرك احتمالات ديناميكي من 6 ركائز يدمج المؤشرات النشطة مع مقياس قوة وزخم 8 عملات مباشرة في الشريط الجانبي الأيمن.", wn4_t: "SET Play وYahoo Play وعقود TFEX المستمرة", wn4_d: "مكاتب تداول يومي من 6 مناطق (ماسح ORB، إفصاحات SEC 8-K، آلة زمن 10,000 محاكاة، حارس مخاطر بـ 4 حدود) مع العقود المستمرة S50_CONT/GO_CONT وعمق السوق 5L/10L وسلسلة الخيارات.", wn5_t: "تذكرة RR المرئية ودرع التنفيذ والاستقرار", wn5_d: "تذكرة أوامر Risk/Reward تفاعلية على الشارت، درع التنفيذ، مصفوفة التعرض، واستعادة اتصال cTrader مع تحويل DNS UDP فوري دون تعليق.", wn6_t: "ماسح AI وتحليل النطاق وخادم MCP والتنبيهات الآلية", wn6_d: "ماسح باللغة الطبيعية، تحليل نطاق بنقرتين، خادم MCP مدمج لوكلاء الذكاء الاصطناعي الخارجيين، تنفيذ تلقائي للتنبيهات، ونافذة تدريب ML/RL."
         }
       };
 
